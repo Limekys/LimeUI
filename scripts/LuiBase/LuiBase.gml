@@ -1923,8 +1923,11 @@ function LuiBase(_params = {}) constructor {
 	///@ignore
 	static _calculateLayout = function() {
 		if !is_undefined(self.main_ui) {
-			flexpanel_calculate_layout(self.main_ui.flex_node, self.main_ui.width, self.main_ui.height, flexpanel_direction.LTR);
-			self.main_ui._layout_revision++;
+			var _ui = self.main_ui;
+			var _available_width = is_string(_ui._requested_width) ? display_get_gui_width() : _ui.width;
+			var _available_height = is_string(_ui._requested_height) ? display_get_gui_height() : _ui.height;
+			flexpanel_calculate_layout(_ui.flex_node, _available_width, _available_height, flexpanel_direction.LTR);
+			_ui._layout_revision++;
 			return true;
 		}
 		return false;

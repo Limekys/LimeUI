@@ -1,7 +1,10 @@
 ///@desc Main UI container which would control and render your UI.
-function LuiMain() : LuiBase() constructor {
+/// Available parameters:
+/// width (w), height (h) - Initial size in pixels or as a percentage of the GUI. Defaults to GUI dimensions.
+/// auto_fit_gui - Follow the GUI dimensions on update. Defaults to true when no initial dimensions are specified.
+///@arg {Struct} [_params] Root UI parameters
+function LuiMain(_params = {}) : LuiBase() constructor {
 	// Root state
-	self.is_initialized = true;
 	self.name = "_LUI_MAIN_UI";
 	self.main_ui = self;
 	self.element_id = 0;
@@ -15,8 +18,11 @@ function LuiMain() : LuiBase() constructor {
 	self._next_z = 1;
 
 	// Layout and screen grid
-	self.width = display_get_gui_width();
-	self.height = display_get_gui_height();
+	var _width = _params[$ "width"] ?? _params[$ "w"] ?? LUI_AUTO;
+	var _height = _params[$ "height"] ?? _params[$ "h"] ?? LUI_AUTO;
+	self.auto_fit_gui = _params[$ "auto_fit_gui"] ?? (_width == LUI_AUTO && _height == LUI_AUTO);
+	self._last_gui_width = display_get_gui_width();
+	self._last_gui_height = display_get_gui_height();
 	self._flex_layout_dirty = true;
 	self._layout_revision = 0;
 	self._pending_scroll_areas = [];
@@ -61,9 +67,21 @@ function LuiMain() : LuiBase() constructor {
 	self.show_debug_grid = false;
 	self._debug_cursor_index = 0;
 
-	// Init Flex size
-	flexpanel_node_style_set_width(self.flex_node, self.width, flexpanel_unit.point);
-	flexpanel_node_style_set_height(self.flex_node, self.height, flexpanel_unit.point);
+	// Initial size
+	self.setSize(
+		_width == LUI_AUTO ? self._last_gui_width : _width,
+		_height == LUI_AUTO ? self._last_gui_height : _height
+	);
+	if is_undefined(self._requested_width) || is_undefined(self._requested_height) {
+		self.setSize(
+			is_undefined(self._requested_width) ? self._last_gui_width : LUI_AUTO,
+			is_undefined(self._requested_height) ? self._last_gui_height : LUI_AUTO
+		);
+	}
+	// Percentage dimensions resolve during the first layout pass.
+	if self.width == LUI_AUTO self.width = self._last_gui_width;
+	if self.height == LUI_AUTO self.height = self._last_gui_height;
+	self.is_initialized = true;
 
 	// LAYOUT AND SCREEN GRID
 
@@ -232,12 +250,29 @@ function LuiMain() : LuiBase() constructor {
 		self.show_debug_grid = !self.show_debug_grid;
 	}
 
+	///@desc Sets the root size to the current GUI dimensions.
+	///@return {Struct} This LuiMain instance
+	static fitToGui = function() {
+		return self.setSize(display_get_gui_width(), display_get_gui_height());
+	}
+
 	// FRAME UPDATE
 
 	self._base_update = method(self, update);
 	///@arg {Real} [_delta_time] Frame delta in seconds, defaults to 1.
 	///@arg {Struct} [_metrics] Optional output for tree and layout CPU timings in microseconds
 	self.update = function(_delta_time = 1, _metrics = undefined) {
+		var _gui_width = display_get_gui_width();
+		var _gui_height = display_get_gui_height();
+		if self.auto_fit_gui {
+			self.setSize(_gui_width, _gui_height);
+		} else if (is_string(self._requested_width) && _gui_width != self._last_gui_width)
+			|| (is_string(self._requested_height) && _gui_height != self._last_gui_height) {
+			self.requestFlexLayout();
+		}
+		self._last_gui_width = _gui_width;
+		self._last_gui_height = _gui_height;
+
 		var _measure = is_struct(_metrics);
 		var _tree_start = _measure ? get_timer() : 0;
 		

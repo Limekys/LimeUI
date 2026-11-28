@@ -7,7 +7,7 @@ my_style = new LuiStyle()
 	.setSprites(sUI_button, sUI_button)	// The same sprite for panels and for elements
 	.setSounds(sndBasicClick); // Click sound
 
-game_ui = new LuiMain().setStyle(my_style).centerContent();
+game_ui = new LuiMain({auto_fit_gui: false}).setStyle(my_style).centerContent();
 
 hello_button = new LuiButton({text: "Hello world!", width: 100, height: 100});
 second_button = new LuiButton({text: "Second button", width: 128}).addEvent(LUI_EV_CLICK, function() {room_goto(rDemo)});

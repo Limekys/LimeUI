@@ -23,7 +23,7 @@ demo2_style = new LuiStyle()
 
 
 // Create the main ui container
-game_ui = new LuiMain().setStyle(demo2_style).centerContent();
+game_ui = new LuiMain({auto_fit_gui: false}).setStyle(demo2_style).centerContent();
 
 // Create panels
 panel_menu = new LuiPanel({width: 300});

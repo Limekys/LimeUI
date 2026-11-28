@@ -85,7 +85,6 @@ if render_benchmark_frames > 0 {
 } else {
 	my_ui.update(DT);
 }
-luiRescale(my_ui, display_get_gui_width(), display_get_gui_height());
 
 if demo_loading_state {
 	demo_loading_value = ApproachDelta(demo_loading_value, 100, 10);
