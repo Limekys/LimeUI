@@ -7,16 +7,16 @@ function _luiDrawDiagnostics(_ui) {
 	var _halign = draw_get_halign();
 	var _valign = draw_get_valign();
 
-	if _ui.visible && _ui.current_debug_mode != 0 {
+	if _ui.visible && _ui.debug_overlay_mode != 0 {
 		for (var i = 0, n = array_length(_ui.content); i < n; i++) {
 			var _element = _ui.content[i];
-			_luiRenderDebug(_element, _ui.current_debug_mode);
+			_luiRenderDebug(_element, _ui.debug_overlay_mode);
 		}
 	}
-	if _ui.debug_render_grid {
+	if _ui.show_debug_grid {
 		_luiDrawScreenGrid(_ui);
 	}
-	if _ui.visible && _ui.current_debug_mode != 0 {
+	if _ui.visible && _ui.debug_overlay_mode != 0 {
 		_luiDrawCursorInspector(_ui);
 	} else {
 		_ui._debug_cursor_index = 0;
@@ -122,7 +122,7 @@ function _luiDrawCursorInspector(_ui) {
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);
 	var _detail = _luiGetDebugInfo(_ui, _selected);
-	if _ui.current_debug_mode == 3 {
+	if _ui.debug_overlay_mode == 3 {
 		draw_set_color(c_yellow);
 		var _bounds = _selected._visible_bounds;
 		draw_rectangle(_bounds.x1, _bounds.y1, _bounds.x2, _bounds.y2, true);
@@ -179,7 +179,7 @@ function _luiGetDebugInfo(_ui, _node) {
 		+ "\nFocus: " + (_node.has_focus ? "yes" : "no")
 		+ "   Pressed: " + (_node.is_pressed ? "yes" : "no");
 
-	if _ui.current_debug_mode == 3 {
+	if _ui.debug_overlay_mode == 3 {
 		var _cache = "off";
 		if _node.cache_as_surface {
 			_cache = _node._is_cache_dirty ? "dirty" : "clean";

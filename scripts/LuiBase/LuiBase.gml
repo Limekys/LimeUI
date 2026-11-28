@@ -293,10 +293,10 @@ function LuiBase(_params = {}) constructor {
 
 	///@desc Set element unique identificator name (Used for get element from main ui container via getElement())
 	static setName = function(_string) {
-		if is_undefined(self.main_ui) || !variable_struct_exists(self.main_ui, "element_names") {
+		if is_undefined(self.main_ui) || !variable_struct_exists(self.main_ui, "_elements_by_name") {
 			self.name = _string;
 		} else {
-			if !variable_struct_exists(self.main_ui.element_names, _string) {
+			if !variable_struct_exists(self.main_ui._elements_by_name, _string) {
 				self._deleteElementName();
 				self.name = _string;
 				self._registerElementName();
@@ -1518,8 +1518,8 @@ function LuiBase(_params = {}) constructor {
 
 	///@ignore
 	static _registerElementName = function() {
-		if !variable_struct_exists(self.main_ui.element_names, self.name) && self.name != LUI_AUTO_NAME {
-			variable_struct_set(self.main_ui.element_names, self.name, self);
+		if !variable_struct_exists(self.main_ui._elements_by_name, self.name) && self.name != LUI_AUTO_NAME {
+			variable_struct_set(self.main_ui._elements_by_name, self.name, self);
 		} else {
 			if self.name != LUI_AUTO_NAME {
 				_luiPrintWarning($"Element name \"{self.name}\" already exists! A new name will be given automatically.");
@@ -1528,7 +1528,7 @@ function LuiBase(_params = {}) constructor {
 				self.name = "";
 			}
 			var _new_name = self.name + "_" + string(self.element_id) + "_" + md5_string_utf8(self.name + string(self.element_id));
-			variable_struct_set(self.main_ui.element_names, _new_name, self);
+			variable_struct_set(self.main_ui._elements_by_name, _new_name, self);
 			self.name = _new_name;
 		}
 	}
@@ -1536,8 +1536,8 @@ function LuiBase(_params = {}) constructor {
 	///@ignore
 	static _deleteElementName = function() {
 		if !is_undefined(self.main_ui) && self != self.main_ui {
-			if self.main_ui.element_names[$ self.name] == self {
-				variable_struct_remove(self.main_ui.element_names, self.name);
+			if self.main_ui._elements_by_name[$ self.name] == self {
+				variable_struct_remove(self.main_ui._elements_by_name, self.name);
 			}
 		}
 	}
@@ -1584,7 +1584,7 @@ function LuiBase(_params = {}) constructor {
 		if is_undefined(self._debug_param_keys) return;
 		var _keys = self._debug_param_keys;
 		self._debug_param_keys = undefined;
-		if !LUI_DEBUG_VALIDATE_PARAMS && (is_undefined(self.main_ui) || self.main_ui.current_debug_mode == 0) return;
+		if !LUI_DEBUG_VALIDATE_PARAMS && (is_undefined(self.main_ui) || self.main_ui.debug_overlay_mode == 0) return;
 		var _allowed = _luiGetConstructorKeys(instanceof(self));
 		if is_undefined(_allowed) return;
 		for (var i = 0, n = array_length(_keys); i < n; i++) {

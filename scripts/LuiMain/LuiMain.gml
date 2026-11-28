@@ -1,51 +1,65 @@
 ///@desc Main UI container which would control and render your UI.
 function LuiMain() : LuiBase() constructor {
-	// STATE AND INITIALIZATION
-
+	// Root state
 	self.is_initialized = true;
-	self.ignore_mouse = true;
-
 	self.name = "_LUI_MAIN_UI";
-	self.width = display_get_gui_width();
-	self.height = display_get_gui_height();
-	self._intersects_clip_region = true;
-	self.pre_draw_list = [];
-	self.element_names = {};
-	self._elements_by_tag = {};
 	self.main_ui = self;
 	self.element_id = 0;
+	self.ignore_mouse = true;
+
+	// Element lookup and depth
 	self.element_count = 1;
+	self._elements_by_name = {};
+	self._elements_by_tag = {};
 	self._next_element_id = 1;
 	self._next_z = 1;
-	self.element_in_focus = undefined;
+
+	// Layout and screen grid
+	self.width = display_get_gui_width();
+	self.height = display_get_gui_height();
+	self._flex_layout_dirty = true;
+	self._layout_revision = 0;
+	self._pending_scroll_areas = [];
+	self._screen_grid = [];
+
+	// Pointer input and dragging
 	self.topmost_hovered_element = undefined;
 	self.dragging_element = undefined;
-	self._show_focus_frame = false;
+	self._right_press_target = undefined;
+	self._prev_drag_mouse_x = -1;
+	self._prev_drag_mouse_y = -1;
+
+	// Keyboard input and focus
+	self.element_in_focus = undefined;
 	self._keyboard_navigation_active = false;
 	self._keyboard_edit_target = undefined;
+	self._text_input_active = false;
 	self._keyboard_shortcuts = [];
 	self._shortcut_elements = [];
+	self._show_focus_frame = false;
 	self._focus_frame_bounds = undefined;
-	self._text_input_active = false;
-	self._flex_layout_dirty = true;
-	self.current_debug_mode = 0;
-	self.debug_render_grid = false;
-	self._debug_cursor_index = 0;
-	self.active_animations = [];
-	self.prev_mouse_x = -1;
-	self.prev_mouse_y = -1;
-	self._screen_grid = [];
-	self._pending_scroll_areas = [];
-	self._layout_revision = 0;
+
+	// Modals and popups
+	self._modal_stack = [];
+	self._open_popups = [];
+
+	// Animations
+	self._active_tweens = [];
+
+	// Rendering and clipping
+	self.pre_draw_list = [];
+	self._intersects_clip_region = true;
+	self._clip_stack = [];     // Reusable clip rectangles, one per clipping depth
+	self._clip_depth = -1;
 	self._is_rendering_to_surface = false;
 	self._backdrop_surface = -1;
 	self._backdrop_blur_surface = -1;
-	self._modal_stack = [];
-	self._open_popups = [];
-	self._right_pressed_element = undefined;
 	self._cache_bakes = 0;
-	self._clip_stack = [];     // Reusable clip rectangles, one per clipping depth
-	self._clip_depth = -1;
+
+	// Diagnostics
+	self.debug_overlay_mode = 0;
+	self.show_debug_grid = false;
+	self._debug_cursor_index = 0;
 
 	// Init Flex size
 	flexpanel_node_style_set_width(self.flex_node, self.width, flexpanel_unit.point);
@@ -116,8 +130,8 @@ function LuiMain() : LuiBase() constructor {
 	///@arg {Bool} [_warn] Log a warning when the name is absent
 	///@return {Struct|Real} Element or -1 when absent
 	static getElement = function(_name, _warn = false) {
-		if variable_struct_exists(self.element_names, _name) {
-			return variable_struct_get(self.element_names, _name);
+		if variable_struct_exists(self._elements_by_name, _name) {
+			return variable_struct_get(self._elements_by_name, _name);
 		}
 		if _warn {
 			_luiPrintWarning($"Can't find element {_name}!");
@@ -169,17 +183,17 @@ function LuiMain() : LuiBase() constructor {
 	static animate = function(target_element, property, end_value, duration, easing_func = luiEaseOutQuad) {
 
 		// Delete previous if found to exlude animation conflicts
-		for (var i = array_length(self.active_animations) - 1; i >= 0; --i) {
-			var _existing_tween = self.active_animations[i];
+		for (var i = array_length(self._active_tweens) - 1; i >= 0; --i) {
+			var _existing_tween = self._active_tweens[i];
 			if _existing_tween.target == target_element && _existing_tween.property == property {
-				array_delete(self.active_animations, i, 1);
+				array_delete(self._active_tweens, i, 1);
 				break;
 			}
 		}
 
 		// Create new tween
 		var _tween = new LuiTween(target_element, property, end_value, duration, easing_func);
-		array_push(self.active_animations, _tween);
+		array_push(self._active_tweens, _tween);
 
 		return _tween;
 	}
@@ -210,17 +224,17 @@ function LuiMain() : LuiBase() constructor {
 
 	///@desc Cycles the diagnostic overlay through modes 0 (off) to 3 (advanced).
 	static nextDebugMode = function() {
-		self.current_debug_mode = (self.current_debug_mode + 1) mod 4;
+		self.debug_overlay_mode = (self.debug_overlay_mode + 1) mod 4;
 	}
 
 	///@desc Toggles the diagnostic grid for this UI.
 	static toggleDebugGrid = function() {
-		self.debug_render_grid = !self.debug_render_grid;
+		self.show_debug_grid = !self.show_debug_grid;
 	}
 
 	// FRAME UPDATE
 
-	self.base_update = method(self, update);
+	self._base_update = method(self, update);
 	///@arg {Real} [_delta_time] Frame delta in seconds, defaults to 1.
 	///@arg {Struct} [_metrics] Optional output for tree and layout CPU timings in microseconds
 	self.update = function(_delta_time = 1, _metrics = undefined) {
@@ -228,7 +242,7 @@ function LuiMain() : LuiBase() constructor {
 		var _tree_start = _measure ? get_timer() : 0;
 		
 		// Update all elements
-		self.base_update();
+		self._base_update();
 		if _measure {
 			_metrics.tree_us = get_timer() - _tree_start;
 		}
@@ -316,11 +330,11 @@ function LuiMain() : LuiBase() constructor {
 					if _held_element.can_drag && self.dragging_element == _held_element && self.isInputAllowed(_held_element) {
 						var _new_x = _mouse_x - self.topmost_hovered_element.drag_offset_x;
 						var _new_y = _mouse_y - self.topmost_hovered_element.drag_offset_y;
-						if self.prev_mouse_x != _mouse_x || self.prev_mouse_y != _mouse_y {
+						if self._prev_drag_mouse_x != _mouse_x || self._prev_drag_mouse_y != _mouse_y {
 							_held_element._dispatchEvent(LUI_EV_DRAGGING, { new_x : _new_x, new_y : _new_y, mouse_x : _mouse_x, mouse_y : _mouse_y });
 						}
-						self.prev_mouse_x = _mouse_x;
-						self.prev_mouse_y = _mouse_y;
+						self._prev_drag_mouse_x = _mouse_x;
+						self._prev_drag_mouse_y = _mouse_y;
 					}
 				}
 				
@@ -378,7 +392,7 @@ function LuiMain() : LuiBase() constructor {
 				self._closePopupsOutside(undefined);
 			}
 			if mouse_check_button_released(mb_right) {
-				self._right_pressed_element = undefined;
+				self._right_press_target = undefined;
 			}
 			var _hovered = self.topmost_hovered_element;
 			self.topmost_hovered_element = undefined;
@@ -394,11 +408,11 @@ function LuiMain() : LuiBase() constructor {
 		self._updateKeyboardInput(_mouse_pressed);
 		
 		// Update animations
-		if array_length(self.active_animations) > 0 {
-			for (var i = array_length(self.active_animations) - 1; i >= 0; --i) {
-				var _tween = self.active_animations[i];
+		if array_length(self._active_tweens) > 0 {
+			for (var i = array_length(self._active_tweens) - 1; i >= 0; --i) {
+				var _tween = self._active_tweens[i];
 				if _tween.target.is_destroyed {
-					array_delete(self.active_animations, i, 1);
+					array_delete(self._active_tweens, i, 1);
 					continue;
 				}
 				// Transform/alpha of the element itself doesn't change its own cached content
@@ -409,7 +423,7 @@ function LuiMain() : LuiBase() constructor {
 				}
 				// If update return false, animate end
 				if !_tween.update(_delta_time) {
-					array_delete(self.active_animations, i, 1);
+					array_delete(self._active_tweens, i, 1);
 				}
 			}
 		}
@@ -553,7 +567,7 @@ function LuiMain() : LuiBase() constructor {
 			}
 		}
 		
-		if self.current_debug_mode != 0 || self.debug_render_grid {
+		if self.debug_overlay_mode != 0 || self.show_debug_grid {
 			_luiDrawDiagnostics(self);
 		}
 		
@@ -906,16 +920,16 @@ function LuiMain() : LuiBase() constructor {
 		var _target = self._getTopmostElement(_mouse_x, _mouse_y);
 		if _pressed {
 			self._closePopupsOutside(_target);
-			self._right_pressed_element = undefined;
+			self._right_press_target = undefined;
 			if !is_undefined(_target) && self.isInputAllowed(_target) {
-				self._right_pressed_element = _target;
+				self._right_press_target = _target;
 				_target._dispatchEvent(LUI_EV_MOUSE_RIGHT_PRESSED);
 				self._dispatchPointer(_target, LUI_EV_POINTER_DOWN, mb_right);
 			}
 		}
 		if _released {
-			var _origin = self._right_pressed_element;
-			self._right_pressed_element = undefined;
+			var _origin = self._right_press_target;
+			self._right_press_target = undefined;
 			if is_undefined(_target) || !self.isInputAllowed(_target) return;
 
 			_target._dispatchEvent(LUI_EV_MOUSE_RIGHT_RELEASED);
@@ -1028,7 +1042,7 @@ function LuiMain() : LuiBase() constructor {
 		_dialog._is_modal = true;
 		array_push(self._modal_stack, {dialog: _dialog, previous_focus: _previous_focus});
 		self._updatePopups();
-		self._right_pressed_element = undefined;
+		self._right_press_target = undefined;
 		if !is_undefined(_previous_focus) {
 			_previous_focus.removeFocus();
 		}
@@ -1403,9 +1417,9 @@ function LuiMain() : LuiBase() constructor {
 		_e._shortcut_elements = [];
 		_e.element_in_focus = undefined;
 		_e.dragging_element = undefined;
-		_e.active_animations = -1;
+		_e._active_tweens = -1;
 		_e._screen_grid = undefined;
-		delete _e.element_names;
+		delete _e._elements_by_name;
 		_e._elements_by_tag = {};
 	});
 }
