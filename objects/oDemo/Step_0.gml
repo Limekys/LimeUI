@@ -81,9 +81,9 @@ if render_benchmark_label != "" && keyboard_check_pressed(vk_f7) {
 }
 
 if render_benchmark_frames > 0 {
-	my_ui.update(render_benchmark_metrics);
+	my_ui.update(DT, render_benchmark_metrics);
 } else {
-	my_ui.update();
+	my_ui.update(DT);
 }
 luiRescale(my_ui, display_get_gui_width(), display_get_gui_height());
 

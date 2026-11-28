@@ -303,9 +303,9 @@ function demoTestAnim1() {
 	
 	// Pop-in animation
 	my_ui.animate(_panel, "visual_alpha", 1, 1);
-	my_ui.animate(_panel, "visual_scale_x", 1, 1, global.Ease.OutBack);
-	my_ui.animate(_panel, "visual_scale_y", 1, 1, global.Ease.OutBack);
-	my_ui.animate(_panel, "visual_angle", 0, 1, global.Ease.OutBack);
+	my_ui.animate(_panel, "visual_scale_x", 1, 1, luiEaseOutBack);
+	my_ui.animate(_panel, "visual_scale_y", 1, 1, luiEaseOutBack);
+	my_ui.animate(_panel, "visual_angle", 0, 1, luiEaseOutBack);
 }
 
 function demoTestAnim2() {
@@ -322,8 +322,8 @@ function demoTestAnim2() {
 	
 	// Pop-out animation
 	my_ui.animate(_panel, "visual_alpha", 0, 0.35);
-	my_ui.animate(_panel, "visual_scale_x", 0.5, 0.35, global.Ease.InBack);
-	my_ui.animate(_panel, "visual_scale_y", 0.5, 0.35, global.Ease.InBack);
+	my_ui.animate(_panel, "visual_scale_x", 0.5, 0.35, luiEaseInBack);
+	my_ui.animate(_panel, "visual_scale_y", 0.5, 0.35, luiEaseInBack);
 }
 
 function demoTestAnim3() {
@@ -340,7 +340,7 @@ function demoTestAnim3() {
 	
 	// Card flip animation
 	my_ui.animate(_panel, "visual_alpha", 1, 0.3);
-	my_ui.animate(_panel, "visual_scale_x", 1, 0.6, global.Ease.OutBack);
+	my_ui.animate(_panel, "visual_scale_x", 1, 0.6, luiEaseOutBack);
 }
 
 function demoTestAnim4() {
@@ -356,7 +356,7 @@ function demoTestAnim4() {
 	
 	// Shake: offset to the right, then spring back
 	_panel.visual_x = 25;
-	my_ui.animate(_panel, "visual_x", 0, 1.0, global.Ease.OutElastic);
+	my_ui.animate(_panel, "visual_x", 0, 1.0, luiEaseOutElastic);
 }
 
 function demoTestAnim5() {
@@ -385,7 +385,7 @@ function demoTestAnim5() {
 		// Each next child has a longer duration, creating a cascade delay
 		var _duration = 0.3 + i * 0.1;
 	    
-		my_ui.animate(_child, "visual_alpha", 1, _duration, global.Ease.OutQuad);
-		my_ui.animate(_child, "visual_x", 0, _duration, global.Ease.OutBack);
+		my_ui.animate(_child, "visual_alpha", 1, _duration, luiEaseOutQuad);
+		my_ui.animate(_child, "visual_x", 0, _duration, luiEaseOutBack);
 	}
 }

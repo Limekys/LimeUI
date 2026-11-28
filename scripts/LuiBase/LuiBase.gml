@@ -172,9 +172,7 @@ function LuiBase(_params = {}) constructor {
 	// Constructor parameters
 	self._debug_param_keys = undefined;
 	if is_struct(_params) {
-		if LUI_DEBUG_VALIDATE_PARAMS || global.lui_debug_mode != 0 {
-			self._debug_param_keys = variable_struct_get_names(_params);
-		}
+		self._debug_param_keys = variable_struct_get_names(_params);
 		self.x = _params[$ "x"] ?? LUI_AUTO;
 		self.y = _params[$ "y"] ?? LUI_AUTO;
 		self.r = _params[$ "r"] ?? LUI_AUTO;
@@ -1586,6 +1584,7 @@ function LuiBase(_params = {}) constructor {
 		if is_undefined(self._debug_param_keys) return;
 		var _keys = self._debug_param_keys;
 		self._debug_param_keys = undefined;
+		if !LUI_DEBUG_VALIDATE_PARAMS && (is_undefined(self.main_ui) || self.main_ui.current_debug_mode == 0) return;
 		var _allowed = _luiGetConstructorKeys(instanceof(self));
 		if is_undefined(_allowed) return;
 		for (var i = 0, n = array_length(_keys); i < n; i++) {

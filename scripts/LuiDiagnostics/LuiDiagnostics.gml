@@ -7,16 +7,16 @@ function _luiDrawDiagnostics(_ui) {
 	var _halign = draw_get_halign();
 	var _valign = draw_get_valign();
 
-	if _ui.visible && global.lui_debug_mode != 0 {
+	if _ui.visible && _ui.current_debug_mode != 0 {
 		for (var i = 0, n = array_length(_ui.content); i < n; i++) {
 			var _element = _ui.content[i];
-			_luiRenderDebug(_element);
+			_luiRenderDebug(_element, _ui.current_debug_mode);
 		}
 	}
-	if global.lui_debug_render_grid {
+	if _ui.debug_render_grid {
 		_luiDrawScreenGrid(_ui);
 	}
-	if _ui.visible && global.lui_debug_mode != 0 {
+	if _ui.visible && _ui.current_debug_mode != 0 {
 		_luiDrawCursorInspector(_ui);
 	} else {
 		_ui._debug_cursor_index = 0;
@@ -32,7 +32,7 @@ function _luiDrawDiagnostics(_ui) {
 
 ///@desc Renders debug info for the element (rectangles and text)
 ///@ignore
-function _luiRenderDebug(_node) {
+function _luiRenderDebug(_node, _debug_mode) {
 
 	// Restriction
 	if !_node.visible || _node.is_destroyed || !_node._intersects_clip_region return;
@@ -50,7 +50,7 @@ function _luiRenderDebug(_node) {
 	_luiRenderDebugRectangles(_node, _x, _y);
 
 	// Margin, border, padding
-	if global.lui_debug_mode >= 2 {
+	if _debug_mode >= 2 {
 		_luiRenderDebugRectMargin(_node, _x, _y);
 		_luiRenderDebugRectBorder(_node, _x, _y);
 		_luiRenderDebugRectPadding(_node, _x, _y);
@@ -58,7 +58,7 @@ function _luiRenderDebug(_node) {
 
 
 	for (var i = 0, n = array_length(_node.content); i < n; i++) {
-		_luiRenderDebug(_node.content[i]);
+		_luiRenderDebug(_node.content[i], _debug_mode);
 	}
 }
 
@@ -122,7 +122,7 @@ function _luiDrawCursorInspector(_ui) {
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);
 	var _detail = _luiGetDebugInfo(_ui, _selected);
-	if global.lui_debug_mode == 3 {
+	if _ui.current_debug_mode == 3 {
 		draw_set_color(c_yellow);
 		var _bounds = _selected._visible_bounds;
 		draw_rectangle(_bounds.x1, _bounds.y1, _bounds.x2, _bounds.y2, true);
@@ -179,7 +179,7 @@ function _luiGetDebugInfo(_ui, _node) {
 		+ "\nFocus: " + (_node.has_focus ? "yes" : "no")
 		+ "   Pressed: " + (_node.is_pressed ? "yes" : "no");
 
-	if global.lui_debug_mode == 3 {
+	if _ui.current_debug_mode == 3 {
 		var _cache = "off";
 		if _node.cache_as_surface {
 			_cache = _node._is_cache_dirty ? "dirty" : "clean";

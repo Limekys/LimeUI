@@ -59,8 +59,8 @@ function LuiMessage(_params = {}, _default_backdrop_blur = 0) : LuiBox(_params) 
 		_panel.visual_scale_x = 0.5;
 		_panel.visual_scale_y = 0.5;
 		self.main_ui.animate(_panel, "visual_alpha", 1, 0.25);
-		self.main_ui.animate(_panel, "visual_scale_x", 1, 0.25, global.Ease.OutBack);
-		self.main_ui.animate(_panel, "visual_scale_y", 1, 0.25, global.Ease.OutBack);
+		self.main_ui.animate(_panel, "visual_scale_x", 1, 0.25, luiEaseOutBack);
+		self.main_ui.animate(_panel, "visual_scale_y", 1, 0.25, luiEaseOutBack);
 		
 		if is_undefined(_e.dialog_content) {
 			var _txt_message = new LuiText({

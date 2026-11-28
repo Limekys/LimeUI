@@ -29,6 +29,7 @@ function LuiMain() : LuiBase() constructor {
 	self._text_input_active = false;
 	self._flex_layout_dirty = true;
 	self.current_debug_mode = 0;
+	self.debug_render_grid = false;
 	self._debug_cursor_index = 0;
 	self.active_animations = [];
 	self.prev_mouse_x = -1;
@@ -84,8 +85,6 @@ function LuiMain() : LuiBase() constructor {
 	self.addEvent(LUI_EV_SIZE_UPDATE, function(_e) {
 		_e._recalculateScreenGrid();
 	});
-
-	_luiInitEaseFunctions();
 
 	// PUBLIC API
 
@@ -167,7 +166,7 @@ function LuiMain() : LuiBase() constructor {
 	}
 
 	///@desc Create animation for any variables of target element
-	static animate = function(target_element, property, end_value, duration, easing_func = global.Ease.OutQuad) {
+	static animate = function(target_element, property, end_value, duration, easing_func = luiEaseOutQuad) {
 
 		// Delete previous if found to exlude animation conflicts
 		for (var i = array_length(self.active_animations) - 1; i >= 0; --i) {
@@ -209,11 +208,22 @@ function LuiMain() : LuiBase() constructor {
 		self.showFocusFrame(_display);
 	}
 
+	///@desc Cycles the diagnostic overlay through modes 0 (off) to 3 (advanced).
+	static nextDebugMode = function() {
+		self.current_debug_mode = (self.current_debug_mode + 1) mod 4;
+	}
+
+	///@desc Toggles the diagnostic grid for this UI.
+	static toggleDebugGrid = function() {
+		self.debug_render_grid = !self.debug_render_grid;
+	}
+
 	// FRAME UPDATE
 
 	self.base_update = method(self, update);
+	///@arg {Real} [_delta_time] Frame delta in seconds, defaults to 1.
 	///@arg {Struct} [_metrics] Optional output for tree and layout CPU timings in microseconds
-	self.update = function(_metrics = undefined) {
+	self.update = function(_delta_time = 1, _metrics = undefined) {
 		var _measure = is_struct(_metrics);
 		var _tree_start = _measure ? get_timer() : 0;
 		
@@ -398,13 +408,11 @@ function LuiMain() : LuiBase() constructor {
 					_tween.target.invalidateCache();
 				}
 				// If update return false, animate end
-				if !_tween.update(DT) {
+				if !_tween.update(_delta_time) {
 					array_delete(self.active_animations, i, 1);
 				}
 			}
 		}
-		
-		self.current_debug_mode = global.lui_debug_mode;
 		
 		var _layout_start = _measure ? get_timer() : 0;
 		
@@ -545,7 +553,7 @@ function LuiMain() : LuiBase() constructor {
 			}
 		}
 		
-		if global.lui_debug_mode != 0 || global.lui_debug_render_grid {
+		if self.current_debug_mode != 0 || self.debug_render_grid {
 			_luiDrawDiagnostics(self);
 		}
 		
