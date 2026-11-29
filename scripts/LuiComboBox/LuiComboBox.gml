@@ -158,6 +158,11 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 	static _placePopup = function() {
 		var _ui = self.main_ui;
 		var _panel = self._popup_panel;
+		var _style = self.getMainStyle();
+		if _panel.getMainStyle() != _style {
+			_panel.setStyle(_style);
+		}
+
 		var _width = min(_ui.width, max(1, self.width));
 		var _top = clamp(self.y, 0, _ui.height);
 		var _bottom = clamp(self.y + self.height, 0, _ui.height);
@@ -172,7 +177,7 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 		var _content_style = _panel.getContainer().getStyle();
 		var _count = array_length(self.items);
 		var _desired_height = _count * _row_height + max(0, _count - 1) * _content_style.gap
-			+ 2 * (_content_style.padding + _content_style.border);
+			+ 2 * (_content_style.padding + _content_style.border) + _panel._getScrollInsets().bottom;
 		var _height = min(_desired_height, _ui.height);
 		var _open_above = _height > _below && _top > _below;
 		if _width < 1 || _height < 1 {
@@ -180,10 +185,6 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 			return;
 		}
 
-		var _style = self.getMainStyle();
-		if _panel.getMainStyle() != _style {
-			_panel.setStyle(_style);
-		}
 		var _host = _panel.parent;
 		var _x = clamp(self.x, 0, _ui.width - _width);
 		// Shift the popup into the viewport when neither side can fit it.

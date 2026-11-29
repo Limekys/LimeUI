@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- LuiComboBox accounts for the bottom clipping inset when sizing the popup, so the scrollbar appears only when the list needs it.
+
 - The deprecated setRenderRegionOffset() method applies clip insets through the element's local style.
 
 - Percentage dimensions on the UI root are recalculated against the current GUI size. A width of "50%" stays at half the GUI width after the window is resized.
