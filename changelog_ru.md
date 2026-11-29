@@ -14,6 +14,7 @@
 ### Изменено
 
 - Общая механика LuiComboBox и LuiDropdown вынесена во внутренний LuiPopupList.
+- LuiComboBoxItem и LuiDropdownItem теперь наследуются от общей основы LuiPopupListItem.
 
 - Из выпадающего списка LuiComboBox убраны рамки пунктов.
 - Убраны промежутки между пунктами LuiComboBox. Отступ вокруг списка сохранён.

@@ -46,10 +46,10 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 	///@arg {Struct} _item Popup item instance
 	///@return {Struct} This popup list
 	static addItem = function(_item) {
-		if self.is_destroyed || !is_struct(_item) || !is_instanceof(_item, LuiComboBoxItem) return self;
-		if _item.is_destroyed || _item.is_adding || !is_undefined(_item.combobox_parent) || !is_undefined(_item.main_ui) return self;
+		if self.is_destroyed || !is_struct(_item) || !is_instanceof(_item, LuiPopupListItem) return self;
+		if _item.is_destroyed || _item.is_adding || !is_undefined(_item._popup_owner) || !is_undefined(_item.main_ui) return self;
 
-		_item.combobox_parent = self;
+		_item._popup_owner = self;
 		array_push(self.items, _item);
 		if !is_undefined(self._popup_panel) && !self._popup_panel.is_destroyed {
 			self._attachItem(_item);
@@ -355,5 +355,60 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 			_items[i].destroy();
 		}
 		_e.items = [];
+	});
+}
+
+///@ignore
+function LuiPopupListItem(_params = {}) : LuiButton(_params) constructor {
+	// STATE
+
+	self._popup_owner = undefined;
+
+	// PUBLIC API
+
+	///@desc Activates this item in its owning popup.
+	static chooseItem = function() {
+		if self.is_destroyed || is_undefined(self._popup_owner) || self._popup_owner.is_destroyed return;
+		self._popup_owner._activateItem(self);
+	}
+
+	// DRAW
+
+	self.draw = function() {
+		var _style = self.getStyle();
+		var _alpha = draw_get_alpha();
+
+		// Calculate positions
+		var _center_x = self.x + self.width / 2;
+		var _center_y = self.y + self.height / 2;
+
+		//Base
+		if !is_undefined(_style.sprite_combobox_item) {
+			var _blend_color = _style.color_secondary;
+			if !self.deactivated && self.isMouseHovered() {
+				_blend_color = merge_color(_style.color_secondary, _style.color_hover, 0.5);
+				if self.is_pressed == true {
+					_blend_color = merge_color(_style.color_secondary, c_black, 0.5);
+				}
+			}
+			draw_sprite_stretched_ext(_style.sprite_combobox_item, 0, self.x, self.y, self.width, self.height, _blend_color, _alpha);
+		}
+
+		// Icon and text
+		self._drawIconAndText(_center_x, _center_y, self.width, _style.color_text);
+	}
+
+	// EVENT HANDLERS
+
+	self.addEvent(LUI_EV_CLICK, function(_e) {
+		_e.chooseItem();
+	});
+
+	self.addEvent(LUI_EV_DESTROY, function(_e) {
+		var _owner = _e._popup_owner;
+		_e._popup_owner = undefined;
+		if !is_undefined(_owner) {
+			_owner._dropItem(_e);
+		}
 	});
 }

@@ -14,6 +14,7 @@
 ### Changed
 
 - LuiComboBox and LuiDropdown now share the internal LuiPopupList base.
+- LuiComboBoxItem and LuiDropdownItem now share the internal LuiPopupListItem base.
 
 - Removed individual item borders from the LuiComboBox popup.
 - Removed spacing between LuiComboBox items and kept the padding around the list.

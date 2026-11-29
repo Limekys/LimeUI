@@ -12,7 +12,7 @@ function LuiDropdown(_params = {}) : LuiPopupList(_params) constructor {
 /// text
 /// color
 ///@arg {Struct} [_params] Item parameters
-function LuiDropdownItem(_params = {}) : LuiComboBoxItem(_params) constructor {
+function LuiDropdownItem(_params = {}) : LuiPopupListItem(_params) constructor {
 	self._draw_item = method(self, self.draw);
 
 	// DRAW
