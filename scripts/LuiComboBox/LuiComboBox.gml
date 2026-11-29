@@ -7,12 +7,11 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 
 	self.placeholder = _params[$ "placeholder"] ?? "";
 
-	self.items = undefined;
+	self.items = [];
 	self._selected_item = undefined;
 	self.is_open = false;
 	self._popup_panel = undefined;
 	self._popup_row_height = undefined;
-	self.text_width = self.width;
 
 	// PUBLIC API
 
@@ -29,13 +28,12 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 			self._closePopup();
 			return self;
 		}
-		if is_undefined(self.items) || is_undefined(self.main_ui) || !self.main_ui.isInputAllowed(self) return self;
+		if array_length(self.items) == 0 || is_undefined(self.main_ui) || !self.main_ui.isInputAllowed(self) return self;
 
-		if is_undefined(self._popup_panel) {
+		if is_undefined(self._popup_panel) || self._popup_panel.is_destroyed {
 			self._initComboBoxPanel();
 			self._initItems();
 		}
-		if array_length(self.items) == 0 return self;
 
 		self.is_open = true;
 		self._placePopup();
@@ -48,18 +46,62 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 		return self;
 	}
 
-	///@desc Add items //???//
-	///@arg {struct,array} _items Element or array of elements
-	static addItems = function(_items) {
-		self.items = _items;
+	///@desc Appends an unattached item to the list.
+	///@arg {Struct} _item LuiComboBoxItem instance
+	///@return {Struct} This combobox
+	static addItem = function(_item) {
+		if self.is_destroyed || !is_struct(_item) || !is_instanceof(_item, LuiComboBoxItem) return self;
+		if _item.is_destroyed || _item.is_adding || !is_undefined(_item.combobox_parent) || !is_undefined(_item.main_ui) return self;
+
+		_item.combobox_parent = self;
+		array_push(self.items, _item);
+		if !is_undefined(self._popup_panel) && !self._popup_panel.is_destroyed {
+			self._attachItem(_item);
+		}
+		if self.is_open {
+			self._placePopup();
+		}
 		return self;
 	}
 
-	///@desc Remove items //???//
+	///@desc Appends one or more items to the list.
+	///@arg {Struct|Array} _items Item or array of LuiComboBoxItem instances
+	///@return {Struct} This combobox
+	static addItems = function(_items) {
+		if !is_array(_items) return self.addItem(_items);
+		for (var i = 0, _count = array_length(_items); i < _count; i++) {
+			self.addItem(_items[i]);
+		}
+		return self;
+	}
+
+	///@desc Finds an item by its element name.
+	///@arg {String} _name Element name
+	///@return {Struct|Undefined} Matching item, or undefined if absent
+	static getItem = function(_name) {
+		if self.is_destroyed || _name == LUI_AUTO_NAME return undefined;
+		for (var i = 0, _count = array_length(self.items); i < _count; i++) {
+			var _item = self.items[i];
+			if !_item.is_destroyed && _item.name == _name return _item;
+		}
+		return undefined;
+	}
+
+	///@desc Removes and destroys an item, clearing the selection if needed.
+	///@arg {Real|String|Struct} index Zero-based index, element name, or item instance
+	///@return {Struct} This combobox
 	static removeItem = function(index) {
-		//if (index >= 0 && index < array_length(self.items)) {
-		//    array_delete(self.items, index, 1);
-		//}
+		if self.is_destroyed return self;
+		var _item = index;
+		if is_string(index) {
+			_item = self.getItem(index);
+		} else if is_real(index) {
+			if index < 0 || index != floor(index) || index >= array_length(self.items) return self;
+			_item = self.items[index];
+		}
+		if is_struct(_item) && array_contains(self.items, _item) {
+			_item.destroy();
+		}
 		return self;
 	}
 
@@ -75,16 +117,41 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 
 	///@ignore
 	static _initItems = function() {
-		if !is_array(self.items) {
-			self.items = [self.items];
-		}
 		self._popup_row_height = max(self.min_height, self.height);
 		for (var i = 0; i < array_length(self.items); i++) {
-			var _item = self.items[i];
-			_item.combobox_parent = self;
-			_item.setHeight(self._popup_row_height).setFlexShrink(0);
+			self._attachItem(self.items[i]);
 		}
-		self._popup_panel.addContent(self.items);
+	}
+
+	///@ignore
+	static _attachItem = function(_item) {
+		_item.setHeight(self._popup_row_height).setFlexShrink(0);
+		self._popup_panel.addContent(_item);
+	}
+
+	///@ignore
+	static _dropItem = function(_item) {
+		if self.is_destroyed return;
+		var _index = array_get_index(self.items, _item);
+		if _index < 0 return;
+		array_delete(self.items, _index, 1);
+		if self._selected_item == _item {
+			self._selected_item = undefined;
+			self.setText("");
+		}
+		if !self.is_open || self._popup_panel.is_destroyed return;
+		if array_length(self.items) == 0 {
+			self._closePopup();
+			if is_undefined(self.main_ui.element_in_focus) && self.main_ui.isInputAllowed(self) && self._intersects_clip_region {
+				self.main_ui.element_in_focus = self;
+				self.setFocus();
+			}
+		} else {
+			self._placePopup();
+			if self.is_open && is_undefined(self.main_ui.element_in_focus) {
+				self._focusPopupItem();
+			}
+		}
 	}
 
 	///@ignore
@@ -128,7 +195,7 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 	static _focusPopupItem = function() {
 		var _ui = self.main_ui;
 		var _panel = self._popup_panel;
-		var _items = _panel.getContent();
+		var _items = self.items;
 		var _item = self._selected_item;
 		if is_undefined(_item) || !array_contains(_items, _item)
 			|| !_ui.isInputAllowed(_item) || !_ui._isKeyboardFocusable(_item) {
@@ -181,16 +248,6 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 			self._popup_panel.allowVisibilityChanges(true).hide().allowVisibilityChanges(false);
 		}
 		self.invalidateCache();
-	}
-
-	///@ignore
-	static _calculateTextWidth = function() { //???// not used now
-		var _style = self.getStyle();
-		if !is_undefined(_style) && !is_undefined(_style.sprite_combobox_arrow) {
-			self.text_width = self.width - sprite_get_width(_style.sprite_combobox_arrow)*4;
-		} else {
-			self.text_width = self.width;
-		}
 	}
 
 	// DRAW
@@ -258,16 +315,8 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 
 	// EVENT HANDLERS
 
-	self.addEvent(LUI_EV_CREATE, function(_e) {
-		_e._calculateTextWidth();
-	});
-
 	self.addEvent(LUI_EV_CLICK, function(_e) {
 		_e.toggle();
-	});
-
-	self.addEvent(LUI_EV_VALUE_UPDATE, function(_e) {
-		_e._calculateTextWidth();
 	});
 
 	self.addEvent(LUI_EV_HIDE, function(_e) {
@@ -278,16 +327,12 @@ function LuiComboBox(_params = {}) : LuiButton(_params) constructor {
 		_e._closePopup();
 		if !is_undefined(_e._popup_panel) {
 			_e._popup_panel.destroy();
-		} else if !is_undefined(_e.items) {
-			var _items = is_array(_e.items) ? _e.items : [_e.items];
-			for (var i = 0; i < array_length(_items); i++) {
-				var _item = _items[i];
-				if !_item.is_destroyed && is_undefined(_item.parent) {
-					_item.destroy();
-				}
-			}
 		}
-		_e.items = -1;
+		var _items = _e.items;
+		for (var i = 0, _count = array_length(_items); i < _count; i++) {
+			_items[i].destroy();
+		}
+		_e.items = [];
 	});
 }
 
@@ -305,7 +350,7 @@ function LuiComboBoxItem(_params = {}) : LuiButton(_params) constructor {
 
 	///@desc Set new combobox text and close combobox
 	static chooseItem = function() {
-		if is_undefined(self.combobox_parent) || self.combobox_parent.is_destroyed return;
+		if self.is_destroyed || is_undefined(self.combobox_parent) || self.combobox_parent.is_destroyed return;
 		self.combobox_parent._selected_item = self;
 		self.combobox_parent.setText(self.text);
 		self.combobox_parent._closePopup();
@@ -346,5 +391,13 @@ function LuiComboBoxItem(_params = {}) : LuiButton(_params) constructor {
 
 	self.addEvent(LUI_EV_CLICK, function(_e) {
 		_e.chooseItem();
+	});
+
+	self.addEvent(LUI_EV_DESTROY, function(_e) {
+		var _owner = _e.combobox_parent;
+		_e.combobox_parent = undefined;
+		if !is_undefined(_owner) {
+			_owner._dropItem(_e);
+		}
 	});
 }

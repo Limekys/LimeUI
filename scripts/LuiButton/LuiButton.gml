@@ -18,11 +18,6 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 		alpha: 1,
 	}
 	
-	/* //???// Button animation test
-	self.width_offset = 0;
-	self.height_offset = 0;
-	*/
-	
 	// PUBLIC API
 
 	///@desc Set button text
@@ -141,8 +136,6 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 		// Base
 		if !is_undefined(_style.sprite_button) {
 			draw_sprite_stretched_ext(_style.sprite_button, 0, self.x, self.y, self.width, self.height, _blend_color, _alpha);
-			//???// Button animation test
-			//draw_sprite_stretched_ext(_style.sprite_button, 0, self.x - self.width_offset/2, self.y - self.height_offset/2, self.width + self.width_offset, self.height + self.height_offset, _blend_color, 1);
 		}
 		
 		// Icon and text
@@ -151,8 +144,6 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 		// Border
 		if !is_undefined(_style.sprite_button_border) {
 			draw_sprite_stretched_ext(_style.sprite_button_border, 0, self.x, self.y, self.width, self.height, _style.color_border, _alpha);
-			//???// Button animation test
-			//draw_sprite_stretched_ext(_style.sprite_button_border, 0, self.x - self.width_offset/2, self.y - self.height_offset/2, self.width + self.width_offset, self.height + self.height_offset, _style.color_border, 1);
 		}
 	}
 	
@@ -193,21 +184,4 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 		_e.invalidateCache();
 	});
 	
-	/* //???// Button animation test
-	self.addEvent(LUI_EV_MOUSE_ENTER, function(_e) {
-		var _anim_time = 0.2;
-		//
-		_e.main_ui.animate(_e, "width_offset", 4, _anim_time);
-		//
-		_e.main_ui.animate(_e, "height_offset", 4, _anim_time);
-	});
-	
-	self.addEvent(LUI_EV_MOUSE_LEAVE, function(_e) {
-		var _anim_time = 0.2;
-		//
-		_e.main_ui.animate(_e, "width_offset", 0, _anim_time);
-		//
-		_e.main_ui.animate(_e, "height_offset", 0, _anim_time);
-	});
-	*/
 }

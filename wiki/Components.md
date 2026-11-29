@@ -86,15 +86,14 @@ Set placeholder text
 Toggle combobox open/close
 
 
-### `addItems`
-Add items //???//
+### `addItem` and `addItems`
+Append an unattached `LuiComboBoxItem` or an array of items. Items can be added before or after the popup opens.
 
-**Parameters:**  
-- `{struct,array} _items Element or array of elements`  
-
+### `getItem`
+Find an item by its element name. Returns `undefined` if no item matches.
 
 ### `removeItem`
-Remove items //???//
+Remove and destroy an item by zero-based index, element name, or instance. Removing the selected item clears the selection.
 
 
 ### `chooseItem`

@@ -30,7 +30,7 @@ Check "LuiEvents" script for available events
 - `{struct} The element itself for chaining`  
 
 ### `removeEvent`
-Remove a callback for a specific event //???// возможно удаление подписки на событие с колбэком не очень правильное (поиск по точному колбэку странное решение)
+Pass the same callback reference used in `addEvent()`. The method removes every matching registration for the specified event.
 
 **Returns:**  
 - `{struct} The element itself for chaining`  

@@ -98,12 +98,6 @@ function LuiBase(_params = {}) constructor {
 	self._is_modal = false;
 	self.is_initialized = false;
 	self._clip_children = false;
-	self.render_region_offset = { //???// it may still be useful
-		left : 0,
-		right : 0,
-		top : 0,
-		bottom : 0
-	};
 	self.flex_node = flexpanel_create_node({ name: self.name, data: {} });
 	var _data = flexpanel_node_get_data(self.flex_node);
 	_data.element = self;
@@ -124,7 +118,7 @@ function LuiBase(_params = {}) constructor {
 		x2: 10000,
 		y2: 10000
 	};
-	self.prev_view_region = { //???// Can be used for some events
+	self.prev_view_region = { // Visible bounds before the latest region update.
 		x1: 0,
 		y1: 0,
 		x2: 10000,
@@ -1232,22 +1226,20 @@ function LuiBase(_params = {}) constructor {
 		return self.setDepth(self.main_ui._next_z);
 	}
 
-	///@desc Set offset region for render content
+	///@desc Sets this element's clip insets through a local style override.
 	///@arg {struct, array} _region struct{left, right, top, bottom} or array [left, right, top, bottom]
 	///@deprecated
-	static setRenderRegionOffset = function(_region = {left : 0, right : 0, top : 0, bottom : 0}) { //???// it may still be useful
+	static setRenderRegionOffset = function(_region = {left : 0, right : 0, top : 0, bottom : 0}) {
 		if is_struct(_region) {
-			self.render_region_offset = _region;
+			return self.setLocalStyle({ render_region_offset: _region });
 		} else if is_array(_region) {
-			if array_length(_region) != 4 {
-				array_resize(_region, 4);
-			}
-			self.render_region_offset = {
-				left : _region[0],
-				right : _region[1],
-				top : _region[2],
-				bottom : _region[3]
-			}
+			var _count = array_length(_region);
+			return self.setLocalStyle({ render_region_offset: {
+				left: _count > 0 ? _region[0] : 0,
+				right: _count > 1 ? _region[1] : 0,
+				top: _count > 2 ? _region[2] : 0,
+				bottom: _count > 3 ? _region[3] : 0
+			} });
 		} else {
 			_luiPrintWarning($"setRenderRegionOffset: Wrong type appear, when struct or array is expected!");
 		}
@@ -1317,9 +1309,9 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
-	///@desc Remove a callback for a specific event //???// It may not be appropriate to unsubscribe from an event with a callback (searching by exact callback is a peculiar solution).
+	///@desc Removes every listener registered for this event with the same callback reference.
 	///@arg {string} _eventType The event type
-	///@arg {function} _callback The callback function to remove
+	///@arg {function} _callback The same callback reference passed to addEvent()
 	///@return {struct} The element itself for chaining
 	static removeEvent = function(_eventType, _callback) {
 		if !is_undefined(self.event_listeners[$ _eventType]) {
@@ -1462,7 +1454,6 @@ function LuiBase(_params = {}) constructor {
 		self._cached_style = undefined;
 		self._applied_style = undefined;
 		self._style_delta = undefined;
-		delete self.render_region_offset; self.render_region_offset = undefined;
 		delete self._visible_bounds; self._visible_bounds = undefined;
 		delete self._child_clip_bounds; self._child_clip_bounds = undefined;
 		self._draw_children = [];
@@ -2057,7 +2048,8 @@ function LuiBase(_params = {}) constructor {
 
 	///@ignore
 	static _getStyleClipInsets = function(_style) {
-		return is_undefined(_style) ? self.render_region_offset : _style.render_region_offset;
+		if !is_undefined(_style) return _style.render_region_offset;
+		return { left: 0, right: 0, top: 0, bottom: 0 };
 	}
 
 	///@ignore

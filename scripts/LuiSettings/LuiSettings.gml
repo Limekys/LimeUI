@@ -1,11 +1,9 @@
 //Info
-#macro LIMEUI_VERSION "2026.11.28"
+#macro LIMEUI_VERSION "2026.11.29"
 
 //System (Do not change!)
 #macro LUI_AUTO_NAME					""		// Auto element name
 #macro LUI_AUTO							-1		// Auto position/size of an element
-#macro LUI_AUTO_NO_PADDING				-2		// (WIP)//???//
-#macro LUI_STRETCH						-3		// (WIP)//???//
 
 //Settings (Can be changed)
 #macro LUI_GRID_SIZE					512	// UI grid size for elements

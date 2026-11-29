@@ -4,10 +4,14 @@
 
 ### Added
 
+- LuiComboBox supports adding and removing items after the popup is created. addItem() accepts an instance and getItem() looks up an item by name. removeItem() accepts an index, name, or instance.
+
 - LuiMain accepts initial width and height (or w and h) in pixels or as percentages of the GUI dimensions. The auto_fit_gui option enables automatic resizing. Call fitToGui() to resize the root once.
 - nextDebugMode() and toggleDebugGrid() control the debug overlay and grid independently for each UI instance.
 
 ### Changed
+
+- Repeated calls to LuiComboBox.addItems() now append items, matching LuiTabs.addTabs().
 
 - A LuiMain created without explicit dimensions automatically follows the GUI size. The demos no longer resize the UI manually in Step events.
 - Pass easing functions directly. For example, use luiEaseOutBack in place of global.Ease.OutBack. animate() defaults to luiEaseOutQuad.
@@ -15,9 +19,14 @@
 
 ### Fixed
 
+- The deprecated setRenderRegionOffset() method applies clip insets through the element's local style.
+
 - Percentage dimensions on the UI root are recalculated against the current GUI size. A width of "50%" stays at half the GUI width after the window is resized.
 
 ### Removed
+
+- The LUI_AUTO_NO_PADDING and LUI_STRETCH macros.
+- Unused LuiComboBox text width calculation.
 
 - The LuiAdditional script and its luiRescale(), luiNextDebugMode(), and luiToggleDebugGrid() functions. LuiMain now handles sizing and debugging.
 - The global.lui_debug_mode and global.lui_debug_render_grid variables and the global.Ease struct.
