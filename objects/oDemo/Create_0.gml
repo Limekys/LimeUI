@@ -340,6 +340,14 @@ big_button_3 = new LuiButton().addEvent(LUI_EV_CLICK, function(_e) {oDemo.change
 my_panel_3.addContent([
 	new LuiText({value: "Third panel", scale_to_fit: true}).setTextHalign(fa_center),
 	combobox_theme,
+	new LuiDropdown({text: "Ring actions"}).addItems([
+		new LuiDropdownItem({text: "Empty ring"}).addEvent(LUI_EV_CLICK, function(_e) {
+			_e.main_ui.getElement("luiRing").set(0);
+		}),
+		new LuiDropdownItem({text: "Fill ring"}).addEvent(LUI_EV_CLICK, function(_e) {
+			_e.main_ui.getElement("luiRing").set(100);
+		})
+	]),
 	new LuiText({value: long_text}).setTooltip(long_text),
 	big_button_1,
 	big_button_2,

@@ -4,12 +4,19 @@
 
 ### Added
 
+- LuiDropdown is an action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.
+
 - LuiComboBox supports adding and removing items after the popup is created. addItem() accepts an instance and getItem() looks up an item by name. removeItem() accepts an index, name, or instance.
 
 - LuiMain accepts initial width and height (or w and h) in pixels or as percentages of the GUI dimensions. The auto_fit_gui option enables automatic resizing. Call fitToGui() to resize the root once.
 - nextDebugMode() and toggleDebugGrid() control the debug overlay and grid independently for each UI instance.
 
 ### Changed
+
+- LuiComboBox and LuiDropdown now share the internal LuiPopupList base.
+
+- Removed individual item borders from the LuiComboBox popup.
+- Removed spacing between LuiComboBox items and kept the padding around the list.
 
 - Repeated calls to LuiComboBox.addItems() now append items, matching LuiTabs.addTabs().
 

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"LuiDropdown",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"LuiDropdown",
+  "parent":{
+    "name":"Widgets",
+    "path":"folders/Limekys/LimeUI/Widgets.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

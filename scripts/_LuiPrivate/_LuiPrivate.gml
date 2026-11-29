@@ -27,6 +27,8 @@ function _luiGetConstructorKeys(_class) {
 		LuiComboBox: ["text", "color", "placeholder"],
 		LuiComboBoxItem: ["text", "color"],
 		LuiContainer: [],
+		LuiDropdown: ["text", "color", "placeholder"],
+		LuiDropdownItem: ["text", "color"],
 		LuiImage: ["value", "subimg", "color", "alpha", "maintain_aspect"],
 		LuiImageButton: ["value", "subimg", "color", "alpha", "maintain_aspect"],
 		LuiInput: ["value", "placeholder", "is_masked", "max_length", "input_mode", "excluded_chars", "allowed_chars"],

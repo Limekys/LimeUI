@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"LuiPopupList",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"LuiPopupList",
+  "parent":{
+    "name":"Widgets",
+    "path":"folders/Limekys/LimeUI/Widgets.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
