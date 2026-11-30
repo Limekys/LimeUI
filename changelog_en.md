@@ -4,7 +4,7 @@
 
 ### Added
 
-- rDemoShowcase now includes an interactive catalog of LimeUI components, widgets, and framework features with two scrollable panes.
+- rDemoShowcase now includes an interactive catalog of LimeUI components, widgets, and framework features.
 
 - LuiDropdown is an action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.
 
