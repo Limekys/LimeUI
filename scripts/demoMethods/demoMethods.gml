@@ -33,7 +33,7 @@ function demoBuildInventory(_tab) {
 	var _portrait_material = luiMaskMaterial(shd_lui_mask, spr_mask_circle);
 	_portrait.setMaterial(_portrait_material);
 
-	var _grid = new LuiScrollPanel().setGap(8);
+	var _grid = new LuiPanel({scroll_y: true}).setGap(8);
 	var _details_panel = new LuiPanel().setPadding(12).setGap(6).setCacheAsSurface(true);
 	var _details = {
 		selected: undefined,
@@ -121,7 +121,7 @@ function demoBuildInventory(_tab) {
 		}
 	}
 
-	var _sidebar = new LuiScrollPanel().addContent(_details_panel);
+	var _sidebar = new LuiPanel({scroll_y: true}).addContent(_details_panel);
 	var _layout = new LuiRow().setGap(10).setFlexGrow(1).addContent([_grid, _sidebar, [0.68, 0.32]]);
 	_tab.addContent(_layout);
 	_layout.addEvent(LUI_EV_SHOW, function(_e) {

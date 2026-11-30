@@ -281,7 +281,7 @@ Set flexpanel display(flex) or not(none) (Default: flexpanel_display.flex)
 
 
 ### `setContainer`
-Set container, Sometimes the container may not be the element itself, but the element inside it (for example: LuiTab, LuiScrollPanel...)
+Sets the inner container that receives user content. For example, a tab routes content to its page.
 
 
 ### `setFocus`

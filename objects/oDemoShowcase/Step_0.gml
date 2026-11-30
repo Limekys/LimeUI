@@ -1,3 +1,3 @@
 LIME_RESOLUTION.update();
 
-my_ui.update(DT);
+self.my_ui.update(DT);

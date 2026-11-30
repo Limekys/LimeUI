@@ -469,14 +469,14 @@ function LuiStyle(_style = {}) constructor {
 		return self;
 	}
 	
-	///@desc Set scroll step size for LuiScrollPanel (_scroll_step)
+	///@desc Sets the wheel scroll step for scrollable areas.
 	///@arg {real} [_scroll_step]
 	static setScrollStep = function(_scroll_step = 32) {
 		self.scroll_step = _scroll_step;
 		return self;
 	}
 	
-	///@desc Set scroll slider width of LuiScrollPanel (_width)
+	///@desc Sets the scrollbar width for scrollable areas.
 	///@arg {real} [_width]
 	static setScrollSliderWidth = function(_width = 16) {
 		self.scroll_slider_width = _width;

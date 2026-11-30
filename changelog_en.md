@@ -4,6 +4,8 @@
 
 ### Added
 
+- rDemoShowcase now includes an interactive catalog of LimeUI components, widgets, and framework features with two scrollable panes.
+
 - LuiDropdown is an action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.
 
 - LuiComboBox supports adding and removing items after the popup is created. addItem() accepts an instance and getItem() looks up an item by name. removeItem() accepts an index, name, or instance.
@@ -12,9 +14,6 @@
 - nextDebugMode() and toggleDebugGrid() control the debug overlay and grid independently for each UI instance.
 
 ### Changed
-
-- LuiComboBox and LuiDropdown now share the internal LuiPopupList base.
-- LuiComboBoxItem and LuiDropdownItem now share the internal LuiPopupListItem base.
 
 - Removed individual item borders from the LuiComboBox popup.
 - Removed spacing between LuiComboBox items and kept the padding around the list.
@@ -35,6 +34,7 @@
 
 ### Removed
 
+- The deprecated LuiScrollPanel widget. Use LuiPanel with scroll_y: true for vertical scrolling.
 - The LUI_AUTO_NO_PADDING and LUI_STRETCH macros.
 - Unused LuiComboBox text width calculation.
 

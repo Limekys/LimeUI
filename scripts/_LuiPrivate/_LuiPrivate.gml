@@ -40,7 +40,6 @@ function _luiGetConstructorKeys(_class) {
 		LuiRow: [],
 		LuiScrollArea: ["scroll_x", "scroll_y"],
 		LuiScrollBar: ["area", "horizontal"],
-		LuiScrollPanel: ["scroll_x", "scroll_y"],
 		LuiSlider: ["value", "min_value", "max_value", "rounding", "display_value", "bar_height", "color"],
 		LuiSurface: ["value", "color", "alpha", "maintain_aspect"],
 		LuiTab: ["text", "color"],

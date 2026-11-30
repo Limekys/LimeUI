@@ -361,7 +361,7 @@ my_panel_3.addContent([
 
 		tab_panels.addContent([
 			new LuiText({value: "Scroll panel with different elements", scale_to_fit: true}).setTextHalign(fa_center),
-			new LuiScrollPanel({name: "firstScrollPanel"}).setCacheAsSurface(true).addContent([
+			new LuiPanel({name: "firstScrollPanel", scroll_y: true}).setCacheAsSurface(true).addContent([
 				
 				new LuiInput({placeholder: "only numbers allowed", input_mode: LUI_INPUT_MODE.numbers, allowed_chars: "-."}).addEvent(LUI_EV_VALUE_UPDATE, function(_e) {
 					if _e.get() == "" {
@@ -434,7 +434,7 @@ my_panel_3.addContent([
 			}
 		}
 		// Create search panel
-		search_panel = new LuiScrollPanel({name: "searchPanel"});
+		search_panel = new LuiPanel({name: "searchPanel", scroll_y: true});
 		// Add random buttons to search panel
 		for (var i = 1; i <= 10; i++) {
 			var _btn_text = string(i) + ". " + choose("Aboba", "Microba", "Foo", "Bar", "Game maker!", "777", "123");

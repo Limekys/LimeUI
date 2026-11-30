@@ -74,7 +74,7 @@ function LuiBase(_params = {}) constructor {
 	self._child_bounds_stale = true;
 	self.content = [];
 	self.delayed_content = [];
-	self.container = self; 								//Sometimes the container may not be the element itself, but the element inside it (for example: LuiTab, LuiScrollPanel...)
+	self.container = self; 								// Composite elements can redirect content to an inner container.
 
 	// Visibility and input state
 	self.deactivated = false;
@@ -324,7 +324,7 @@ function LuiBase(_params = {}) constructor {
 		return self.container;
 	}
 
-	///@desc Set container, Sometimes the container may not be the element itself, but the element inside it (for example: LuiTab, LuiScrollPanel...)
+	///@desc Sets the inner container that receives user content.
 	static setContainer = function(_container) {
 		self.container = _container;
 		return self;

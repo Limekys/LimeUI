@@ -129,7 +129,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 	///@ignore
 	static _initPopupPanel = function() {
 		var _host = self.main_ui._activeModal() ?? self.main_ui;
-		self._popup_panel = new LuiScrollPanel({x: 0, y: 0, width: 1, height: 1, min_width: 1, min_height: 1})
+		self._popup_panel = new LuiPanel({x: 0, y: 0, width: 1, height: 1, min_width: 1, min_height: 1, scroll_y: true})
 			.setPositionAbsolute()
 			.hide().allowVisibilityChanges(false);
 		self._configurePopupPanel(self._popup_panel);

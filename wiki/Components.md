@@ -390,14 +390,6 @@ display_value
 bar_height  
 color - custom bar accent color  
 
-# LuiScrollPanel
-
-Panel with the ability to scroll down/up.  
-## Methods
-### `cleanScrollPanel`
-Delete scroll panel content
-
-
 # LuiSlider
 
 Slider with a limited value from and to, e.g. to change the volume.  
