@@ -73,6 +73,7 @@ function LuiStyleDefaults() {
 		scroll_step: 32,
 		scroll_slider_width: 16,
 		resize_handle_size: 16,
+		window_title_inset: 8,
 		render_region_offset: { left: 0, right: 0, top: 0, bottom: 0 },
 		input_cursor: "|",
 		input_password: "•",
@@ -488,6 +489,14 @@ function LuiStyle(_style = {}) constructor {
 	///@return {Struct} This style
 	static setResizeHandleSize = function(_size) {
 		self.resize_handle_size = max(1, round(_size));
+		return self;
+	}
+
+	///@desc Sets the left inset of window titles in pixels.
+	///@arg {Real} _inset Left inset (default: 8)
+	///@return {Struct} This style
+	static setWindowTitleInset = function(_inset) {
+		self.window_title_inset = max(0, _inset);
 		return self;
 	}
 

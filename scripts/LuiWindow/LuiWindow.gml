@@ -212,7 +212,14 @@ function LuiWindowHeader(_params = {}) : LuiBase(_params) constructor {
 	///@ignore
 	static _initTitle = function() {
 		self.text_title = new LuiText({value: self.title}).setMouseIgnore(true);
+		self._applyTitleInset(self.getStyle());
 		self.addContentDirect(self.text_title);
+	}
+
+	///@ignore
+	static _applyTitleInset = function(_style) {
+		if is_undefined(self.text_title) return;
+		self.text_title.setMargin([0, 0, 0, _style.window_title_inset]);
 	}
 
 	///@ignore
@@ -253,6 +260,10 @@ function LuiWindowHeader(_params = {}) : LuiBase(_params) constructor {
 		if _e.show_controls {
 			_e._initControlButtons();
 		}
+	});
+
+	self.addEvent(LUI_EV_STYLE_UPDATE, function(_e, _style) {
+		_e._applyTitleInset(_style);
 	});
 
 	self.addEvent(LUI_EV_DRAGGING, function(_e, _data) {
