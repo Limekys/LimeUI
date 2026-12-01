@@ -149,7 +149,9 @@ function LuiProgressBar(_params = {}) : LuiBase(_params) constructor {
 			draw_set_alpha(_alpha);
 			draw_set_halign(fa_center);
 			draw_set_valign(fa_middle);
-			draw_text(self.x + self.width div 2, self.y + self.height div 2, self._calculateValue(self.value));
+			var _bounds = self._getDrawContentBounds(_style);
+			self._drawTruncatedText(_bounds.left + _bounds.width / 2, _bounds.top + _bounds.height / 2,
+				string(self._calculateValue(self.value)), _bounds.width, _bounds);
 		}
 	}
 	

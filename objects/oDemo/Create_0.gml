@@ -17,6 +17,7 @@ demo_surface = -1;
 
 // Create Light style theme
 demo_style_light = new LuiStyle()
+	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setMinSize(32, 32)
 	.setGap(16)
 	.setPaddingFor(16, ["LuiMain", "LuiPanel", "LuiMessage", "LuiWindow", "LuiTab"])
@@ -37,6 +38,7 @@ demo_style_light = new LuiStyle()
 
 // Create Dark style theme
 demo_style_dark = new LuiStyle()
+	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setMinSize(32, 32)
 	.setGap(16)
 	.setPaddingFor(16, ["LuiMain", "LuiPanel", "LuiMessage", "LuiWindow", "LuiTab"])
@@ -58,6 +60,7 @@ demo_style_dark = new LuiStyle()
 
 // Create Modern style theme
 demo_style_modern = new LuiStyle()
+	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setMinSize(32, 32)
 	.setGap(16)
 	.setPaddingFor(16, ["LuiMain", "LuiPanel", "LuiMessage", "LuiWindow", "LuiTab"])

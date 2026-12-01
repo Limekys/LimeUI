@@ -32,7 +32,8 @@ function LuiToggleSwitch(_params = {}) : LuiBase(_params) constructor {
 	static _updateSlider = function() {
 		var _style = self.getStyle();
 		var _sprite_height = is_undefined(_style.sprite_toggleswitch) ? self.height : sprite_get_height(_style.sprite_toggleswitch);
-		self.draw_height = max(0, floor(min(self.height, self.width / 2, _sprite_height)));
+		var _bounds = self._getDrawContentBounds(_style);
+		self.draw_height = floor(min(_bounds.height, _bounds.width / 2, _sprite_height));
 		self.draw_width = self.draw_height * 2;
 		self.knob_size = self.draw_height;
 		if self.value == false {
@@ -49,11 +50,14 @@ function LuiToggleSwitch(_params = {}) : LuiBase(_params) constructor {
 	self.draw = function() {
 		var _style = self.getStyle();
 		var _alpha = draw_get_alpha();
+		var _bounds = self._getDrawContentBounds(_style);
+		if _bounds.width <= 0 || _bounds.height <= 0 return;
+		var _center_y = _bounds.top + _bounds.height / 2;
 		
 		// Align slider position
 		// Keep the track and knob on the same pixel grid.
-		var _slider_x = floor(self.x);
-		var _slider_y = floor(self.y + (self.height - self.draw_height) / 2);
+		var _slider_x = floor(_bounds.left);
+		var _slider_y = floor(_center_y - self.draw_height / 2);
 		var _knob_x = _slider_x + round(clamp(self.knob_xoffset, 0, self.draw_width - self.knob_size));
 		
 		// Base
@@ -85,7 +89,7 @@ function LuiToggleSwitch(_params = {}) : LuiBase(_params) constructor {
 			draw_sprite_stretched_ext(_style.sprite_toggleswitch_border, 0, _slider_x, _slider_y, self.draw_width, self.draw_height, _style.color_border, _alpha);
 		}
 		// Text
-		var _text_width = self.width - self.draw_width - self.icon_spacing;
+		var _text_width = _bounds.width - self.draw_width - self.icon_spacing;
 		if self.text != "" && _text_width > 0 {
 			if !self.deactivated {
 				draw_set_color(_style.color_text);
@@ -99,7 +103,7 @@ function LuiToggleSwitch(_params = {}) : LuiBase(_params) constructor {
 				draw_set_font(_style.font_default);
 			}
 			var _text_x = _slider_x + self.draw_width + self.icon_spacing;
-			self._drawTruncatedText(_text_x, self.y + self.height / 2, self.text, _text_width);
+			self._drawTruncatedText(_text_x, _center_y, self.text, _text_width, _bounds);
 		}
 	}
 	

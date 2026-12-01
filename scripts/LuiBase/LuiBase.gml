@@ -794,13 +794,13 @@ function LuiBase(_params = {}) constructor {
 	}
 
 	///@desc Sets the outer margin of this element.
-	///@arg {real} _margin
+	///@arg {Real|Array<Real>} _margin Uniform value or [top, right, bottom, left]
 	static setMargin = function(_margin) {
 		return self.setLocalStyle({margin: _margin});
 	}
 
 	///@desc Sets the inset between the element's layout border and its content.
-	///@arg {real} _padding
+	///@arg {Real|Array<Real>} _padding Uniform value or [top, right, bottom, left]
 	static setPadding = function(_padding) {
 		return self.setLocalStyle({padding: _padding});
 	}
@@ -812,7 +812,7 @@ function LuiBase(_params = {}) constructor {
 	}
 
 	///@desc Reserves space for a layout border. Frame sprites are configured in the theme.
-	///@arg {real} _border
+	///@arg {Real|Array<Real>} _border Uniform value or [top, right, bottom, left]
 	static setBorder = function(_border) {
 		return self.setLocalStyle({border: _border});
 	}
@@ -1701,14 +1701,14 @@ function LuiBase(_params = {}) constructor {
 		var _style = self.getStyle();
 		if is_undefined(_style) return;
 		var _margin = self._getLayoutMargin(_style);
-		flexpanel_node_style_set_margin(self.flex_node, flexpanel_edge.all_edges, _margin);
+		_luiApplyFlexSpacing(self.flex_node, flexpanel_node_style_set_margin, _margin, true);
 		self._applySelfAlignment(_margin);
 		self._applyLayoutBorder(self._getLayoutBorder(_style));
 
 		var _container = self.getContainer();
 		// Internal containers use the spacing of the widget that exposes their content.
 		var _spacing = is_undefined(_container._content_spacing_owner) ? _style : _container._content_spacing_owner.getStyle();
-		flexpanel_node_style_set_padding(_container.flex_node, flexpanel_edge.all_edges, _spacing.padding);
+		_luiApplyFlexSpacing(_container.flex_node, flexpanel_node_style_set_padding, _spacing.padding);
 		flexpanel_node_style_set_gap(_container.flex_node, flexpanel_gutter.all_gutters, _spacing.gap);
 		if !is_undefined(self.parent) {
 			self._applyStyleMinSize(_style);
@@ -1728,24 +1728,28 @@ function LuiBase(_params = {}) constructor {
 
 	///@ignore
 	static _getLayoutBorder = function(_style) {
-		return is_undefined(self._content_spacing_owner) ? max(0, _style.border) : 0;
+		return is_undefined(self._content_spacing_owner) ? _style.border : 0;
 	}
 
 	///@ignore
 	self._applyLayoutBorder = function(_border) {
-		flexpanel_node_style_set_border(self.flex_node, flexpanel_edge.all_edges, _border);
+		_luiApplyFlexSpacing(self.flex_node, flexpanel_node_style_set_border, _border);
 	}
 
 	///@desc Returns the area available to built-in drawing in untransformed UI coordinates.
 	///@ignore
 	static _getDrawContentBounds = function(_style, _include_padding = true) {
-		var _inset = self._getLayoutBorder(_style) + (_include_padding ? max(0, _style.padding) : 0);
+		var _border = _luiSpacingEdges(self._getLayoutBorder(_style));
+		var _padding = _luiSpacingEdges(_include_padding ? _style.padding : 0);
 		var _width = max(0, self.width);
 		var _height = max(0, self.height);
-		var _inset_x = min(_inset, _width * 0.5);
-		var _inset_y = min(_inset, _height * 0.5);
-		return {left: self.x + _inset_x, top: self.y + _inset_y,
-			width: _width - 2 * _inset_x, height: _height - 2 * _inset_y};
+		var _left = min(_width, _border.left + _padding.left);
+		var _top = min(_height, _border.top + _padding.top);
+		return {
+			left: self.x + _left, top: self.y + _top,
+			width: max(0, _width - _left - _border.right - _padding.right),
+			height: max(0, _height - _top - _border.bottom - _padding.bottom)
+		};
 	}
 
 	///@ignore
@@ -1860,12 +1864,12 @@ function LuiBase(_params = {}) constructor {
 	///@ignore
 	static _applySelfAlignment = function(_margin) {
 		if !is_undefined(self._align_x) {
-			self._setAlignMargin(flexpanel_edge.left, self._align_x >= 0, _margin);
-			self._setAlignMargin(flexpanel_edge.right, self._align_x <= 0, _margin);
+			self._setAlignMargin(flexpanel_edge.left, self._align_x >= 0, _luiSpacingEdge(_margin, 3, true));
+			self._setAlignMargin(flexpanel_edge.right, self._align_x <= 0, _luiSpacingEdge(_margin, 1, true));
 		}
 		if !is_undefined(self._align_y) {
-			self._setAlignMargin(flexpanel_edge.top, self._align_y >= 0, _margin);
-			self._setAlignMargin(flexpanel_edge.bottom, self._align_y <= 0, _margin);
+			self._setAlignMargin(flexpanel_edge.top, self._align_y >= 0, _luiSpacingEdge(_margin, 0, true));
+			self._setAlignMargin(flexpanel_edge.bottom, self._align_y <= 0, _luiSpacingEdge(_margin, 2, true));
 		}
 	}
 
@@ -2322,7 +2326,7 @@ function LuiBase(_params = {}) constructor {
 
 	///@desc Draw text fit to width (the truncated string is memoized)
 	///@ignore
-	static _drawTruncatedText = function(_x, _y, _string, _width = infinity) {
+	static _drawTruncatedText = function(_x, _y, _string, _width = infinity, _bounds = undefined) {
 		var _font = draw_get_font();
 		if self._tc_string != _string || self._tc_width != _width || self._tc_font != _font {
 			self._tc_result = self._truncateTextToFitWidth(_string, _width);
@@ -2330,7 +2334,7 @@ function LuiBase(_params = {}) constructor {
 			self._tc_width = _width;
 			self._tc_font = _font;
 		}
-		draw_text(_x, _y, self._tc_result);
+		_luiDrawContentText(_x, _y, self._tc_result, _bounds);
 	}
 
 	///@desc Returns text fit to width

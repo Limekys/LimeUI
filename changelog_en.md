@@ -4,6 +4,8 @@
 
 ### Added
 
+- Padding, margin, and border accept [top, right, bottom, left] arrays. A single number still sets every side to the same value.
+
 - rDemoShowcase now includes an interactive catalog of LimeUI components, widgets, and framework features.
 
 - LuiDropdown is an action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.

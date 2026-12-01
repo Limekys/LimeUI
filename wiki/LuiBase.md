@@ -189,14 +189,14 @@ Set flexpanel(element) min/max sizes
 Sets the external spacing of the element, including composite widgets. Alignment methods can reserve an automatic margin on the aligned edges.
 
 **Parameters:**  
-- `{real} _margin`  
+- `{Real|Array<Real>} _margin` Accepts one value or `[top, right, bottom, left]`.
 
 
 ### `setPadding`
 Insets content from the layout border. Composite widgets route padding to their content container. Built-in text in buttons, inputs, text elements, and popup triggers is drawn inside the available content area. A tab's padding applies to the page.
 
 **Parameters:**  
-- `{real} _padding`  
+- `{Real|Array<Real>} _padding` Accepts one value or `[top, right, bottom, left]`. For example, `setPadding([0, 16, 0, 16])` adds space on the sides.
 
 
 ### `setGap`
@@ -210,7 +210,7 @@ Sets the spacing between children in the content layout. The padding around thos
 Reserves layout space for the element's outer border. Theme sprites determine the visual frame. Scrollbar space is calculated independently.
 
 **Parameters:**  
-- `{real} _border`  
+- `{Real|Array<Real>} _border` Accepts one value or `[top, right, bottom, left]`. The same formats work in theme setters and class rules.
 
 
 ### `setFlexDirection`

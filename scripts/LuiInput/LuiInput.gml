@@ -243,7 +243,7 @@ function LuiInput(_params = {}) : LuiBase(_params) constructor {
 				_display_text = string_delete(_display_text, 1, 1);
 			}
 			if _display_text != "" || _caret != "" {
-				draw_text(_bounds.left, _txt_y, _display_text + _caret);
+				_luiDrawContentText(_bounds.left, _txt_y, _display_text + _caret, _bounds);
 			}
 		}
         

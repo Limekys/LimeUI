@@ -43,10 +43,10 @@ function LuiMessage(_params = {}, _default_backdrop_blur = 0) : LuiBox(_params) 
 			if !is_undefined(_style) && !is_undefined(_style.font_default) {
 				draw_set_font(_style.font_default);
 			}
-			var _padding = is_undefined(_style) ? 0 : (_style.padding ?? 0);
+			var _padding = _luiSpacingEdges(is_undefined(_style) ? 0 : _style.padding);
 			_panel_width = max(
 				_panel_min_width,
-				max(string_width(_e.message_text), string_width(_e.button_text)) + _padding * 2
+				max(string_width(_e.message_text), string_width(_e.button_text)) + _padding.left + _padding.right
 			);
 		}
 		

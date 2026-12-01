@@ -233,128 +233,73 @@ function _luiRenderDebugRectangles(_node, _x = 0, _y = 0) {
 	draw_set_alpha(_prev_alpha);
 }
 
-///@desc Renders debug rectangles for element
-///@arg {real} _x X-coordinate for rendering (default 0)
-///@arg {real} _y Y-coordinate for rendering (default 0)
 ///@ignore
-function _luiRenderDebugRectPadding(_node, _x = 0, _y = 0) {
-
-	// Get values
-	var _b = flexpanel_node_style_get_border(_node.flex_node, flexpanel_edge.all_edges);
-	var _p = flexpanel_node_style_get_padding(_node.flex_node, flexpanel_edge.all_edges).value;
-
-	if _p == 0 return;
-
-	// Remember previous colors
-	var _prev_color = draw_get_color();
-	var _prev_alpha = draw_get_alpha();
-
-	// Set colors
-	draw_set_alpha(0.5);
-	draw_set_color(#F06292);
-
-	// Draw padding INSIDE border (border-box model)
-	// Top padding
-	draw_rectangle(_x + _b, _y + _b, _x + _node.width - _b, _y + _b + _p, false);
-	// Bottom padding
-	draw_rectangle(_x + _b, _y + _node.height - _b - _p, _x + _node.width - _b, _y + _node.height - _b, false);
-	// Left padding
-	draw_rectangle(_x + _b, _y + _b + _p, _x + _b + _p, _y + _node.height - _b - _p, false);
-	// Right padding
-	draw_rectangle(_x + _node.width - _b - _p, _y + _b + _p, _x + _node.width - _b, _y + _node.height - _b - _p, false);
-
-	// Draw text
-	draw_set_valign(fa_top);
-	draw_set_halign(fa_left);
-	draw_set_alpha(0.75);
-	draw_set_color(#C2185B);
-	draw_text(_x + _b + 2, _y + _b + 2, "padding");
-
-	// Reset colors
-	draw_set_color(_prev_color);
-	draw_set_alpha(_prev_alpha);
+function _luiReadDebugSpacing(_node, _get_edge) {
+	static _sides = [flexpanel_edge.top, flexpanel_edge.right, flexpanel_edge.bottom, flexpanel_edge.left];
+	var _values = [];
+	for (var i = 0; i < array_length(_sides); i++) {
+		var _value = _get_edge(_node, _sides[i]);
+		if is_struct(_value) {
+			_value = _value.value;
+		}
+		array_push(_values, is_real(_value) && _value > 0 ? _value : 0);
+	}
+	return _luiSpacingEdges(_values);
 }
 
-///@desc Renders debug rectangles for element
-///@arg {real} _x X-coordinate for rendering (default 0)
-///@arg {real} _y Y-coordinate for rendering (default 0)
 ///@ignore
-function _luiRenderDebugRectBorder(_node, _x = 0, _y = 0) {
+function _luiRenderDebugSpacingBands(_left, _top, _right, _bottom, _edges, _color, _label) {
+	if _left >= _right || _top >= _bottom return;
+	if max(_edges.top, _edges.right, _edges.bottom, _edges.left) <= 0 return;
+	var _alpha = draw_get_alpha();
+	var _previous_color = draw_get_color();
+	var _inner_top = min(_bottom, _top + _edges.top);
+	var _inner_bottom = max(_inner_top, _bottom - _edges.bottom);
 
-	// Get value
-	var _b = flexpanel_node_style_get_border(_node.flex_node, flexpanel_edge.all_edges);
-
-	if _b == 0 return;
-
-	// Remember previous colors
-	var _prev_color = draw_get_color();
-	var _prev_alpha = draw_get_alpha();
-
-	// Set colors
 	draw_set_alpha(0.5);
-	draw_set_color(#4DD0E1);
+	draw_set_color(_color);
+	if _inner_top > _top {
+		draw_rectangle(_left, _top, _right, _inner_top, false);
+	}
+	if _inner_bottom < _bottom {
+		draw_rectangle(_left, _inner_bottom, _right, _bottom, false);
+	}
+	if _inner_top < _inner_bottom {
+		if _edges.left > 0 {
+			draw_rectangle(_left, _inner_top, min(_right, _left + _edges.left), _inner_bottom, false);
+		}
+		if _edges.right > 0 {
+			draw_rectangle(max(_left, _right - _edges.right), _inner_top, _right, _inner_bottom, false);
+		}
+	}
 
-	// Draw border ON THE EDGE of _node.width/height (border-box model)
-	// Top border (full width)
-	draw_rectangle(_x, _y, _x + _node.width, _y + _b, false);
-	// Bottom border (full width)
-	draw_rectangle(_x, _y + _node.height - _b, _x + _node.width, _y + _node.height, false);
-	// Left border (inner height only, excluding top/bottom borders)
-	draw_rectangle(_x, _y + _b, _x + _b, _y + _node.height - _b, false);
-	// Right border (inner height only, excluding top/bottom borders)
-	draw_rectangle(_x + _node.width - _b, _y + _b, _x + _node.width, _y + _node.height - _b, false);
-
-	// Draw text
 	draw_set_valign(fa_top);
 	draw_set_halign(fa_left);
 	draw_set_alpha(0.75);
-	draw_set_color(#00838F);
-	draw_text(_x + 2, _y + 2, "border");
-
-	// Reset colors
-	draw_set_color(_prev_color);
-	draw_set_alpha(_prev_alpha);
+	draw_text(_left + 2, _top + 2, _label);
+	draw_set_alpha(_alpha);
+	draw_set_color(_previous_color);
 }
 
-///@desc Renders debug rectangles for element
-///@arg {real} _x X-coordinate for rendering (default 0)
-///@arg {real} _y Y-coordinate for rendering (default 0)
 ///@ignore
-function _luiRenderDebugRectMargin(_node, _x = 0, _y = 0) {
+function _luiRenderDebugRectPadding(_node, _x, _y) {
+	var _border = _luiReadDebugSpacing(_node.flex_node, flexpanel_node_style_get_border);
+	var _padding = _luiReadDebugSpacing(_node.flex_node, flexpanel_node_style_get_padding);
+	_luiRenderDebugSpacingBands(_x + _border.left, _y + _border.top, _x + _node.width - _border.right,
+		_y + _node.height - _border.bottom, _padding, #F06292, "padding");
+}
 
-	// Get value
-	var _m = flexpanel_node_style_get_margin(_node.flex_node, flexpanel_edge.all_edges).value;
+///@ignore
+function _luiRenderDebugRectBorder(_node, _x, _y) {
+	var _border = _luiSpacingEdges(_node._getLayoutBorder(_node.getStyle()));
+	_luiRenderDebugSpacingBands(_x, _y, _x + _node.width, _y + _node.height, _border, #4DD0E1, "border");
+}
 
-	if _m == 0 return;
-
-	// Remember previous colors
-	var _prev_color = draw_get_color();
-	var _prev_alpha = draw_get_alpha();
-
-	// Set colors
-	draw_set_alpha(0.5);
-	draw_set_color(#FFB74D);
-
-	// Draw margin OUTSIDE the element (border-box edge is at _x,_y,width,height)
-	// Top margin (full width including side margins)
-	draw_rectangle(_x - _m, _y - _m, _x + _node.width + _m, _y, false);
-	// Bottom margin (full width including side margins)
-	draw_rectangle(_x - _m, _y + _node.height, _x + _node.width + _m, _y + _node.height + _m, false);
-	// Left margin (inner height only, excluding top/bottom margins to avoid corner overlap)
-	draw_rectangle(_x - _m, _y, _x, _y + _node.height, false);
-	// Right margin (inner height only, excluding top/bottom margins)
-	draw_rectangle(_x + _node.width, _y, _x + _node.width + _m, _y + _node.height, false);
-
-	// Draw text
-	draw_set_valign(fa_top);
-	draw_set_halign(fa_left);
-	draw_set_alpha(0.75);
-	draw_set_color(#E65100);
-	draw_text(_x - _m, _y - _m, "margin");
-
-	// Reset colors
-	draw_set_color(_prev_color);
-	draw_set_alpha(_prev_alpha);
+///@ignore
+function _luiRenderDebugRectMargin(_node, _x, _y) {
+	var _margin = _luiReadDebugSpacing(_node.flex_node, flexpanel_node_style_get_margin);
+	_luiRenderDebugSpacingBands(_x - _margin.left, _y - _margin.top, _x + _node.width + _margin.right,
+		_y + _node.height + _margin.bottom, _margin, #FFB74D, "margin");
 }
 
 ///@desc Draw debug text

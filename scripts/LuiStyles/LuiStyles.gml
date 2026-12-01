@@ -109,7 +109,7 @@ function LuiStyle(_style = {}) constructor {
 	// Specific styles
 	
 	///@desc Set padding for specific class elements
-	///@arg {real} value padding value
+	///@arg {Real|Array<Real>} value Uniform padding or [top, right, bottom, left]
 	///@arg {array} class_names Array of class names ["LuiPanel", "LuiContainer"...]
 	static setPaddingFor = function(value, class_names) {
 		for (var i = 0; i < array_length(class_names); i++) {
@@ -123,7 +123,7 @@ function LuiStyle(_style = {}) constructor {
 	}
 	
 	///@desc Sets the border for the specified classes.
-	///@arg {Real} value Border in pixels
+	///@arg {Real|Array<Real>} value Uniform border or [top, right, bottom, left]
 	///@arg {Array<String>} class_names Component class names
 	///@return {Struct} This style
 	static setBorderFor = function(value, class_names) {
@@ -138,7 +138,7 @@ function LuiStyle(_style = {}) constructor {
 	}
 	
 	///@desc Sets the margin for the specified classes.
-	///@arg {Real} value Margin in pixels
+	///@arg {Real|Array<Real>} value Uniform margin or [top, right, bottom, left]
 	///@arg {Array<String>} class_names Component class names
 	///@return {Struct} This style
 	static setMarginFor = function(value, class_names) {
@@ -442,14 +442,14 @@ function LuiStyle(_style = {}) constructor {
 	}
 	
 	///@desc Set default margin for all elements (_margin)
-	///@arg {real} [_margin]
+	///@arg {Real|Array<Real>} _margin Uniform value or [top, right, bottom, left]
 	static setMargin = function(_margin) {
 		self.margin = _margin;
 		return self;
 	}
 	
 	///@desc Set default padding for all elements (_padding)
-	///@arg {real} [_padding]
+	///@arg {Real|Array<Real>} _padding Uniform value or [top, right, bottom, left]
 	static setPadding = function(_padding) {
 		self.padding = _padding;
 		return self;
@@ -463,7 +463,7 @@ function LuiStyle(_style = {}) constructor {
 	}
 	
 	///@desc Set default border for all elements (_border)
-	///@arg {real} [_border]
+	///@arg {Real|Array<Real>} _border Uniform value or [top, right, bottom, left]
 	static setBorder = function(_border) {
 		self.border = _border;
 		return self;

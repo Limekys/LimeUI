@@ -113,10 +113,10 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 				var _icon_y = floor(_center_y - _icon_height / 2);
 				var _text_x = _icon_x + _icon_width + _space_width;
 				self._drawIcon(_icon_x, _icon_y, _icon_width, _icon_height);
-				self._drawTruncatedText(_text_x, _center_y, self.text, _bounds.width - _icon_width - _space_width);
+				self._drawTruncatedText(_text_x, _center_y, self.text, _bounds.width - _icon_width - _space_width, _bounds);
 			} else {
 				draw_set_halign(fa_center);
-				self._drawTruncatedText(_center_x, _center_y, self.text, _bounds.width);
+				self._drawTruncatedText(_center_x, _center_y, self.text, _bounds.width, _bounds);
 			}
 		}
 	}

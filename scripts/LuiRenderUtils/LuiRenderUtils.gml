@@ -36,6 +36,32 @@ function _luiTransformRect(_m, _x1, _y1, _x2, _y2) {
 	return [min(_ax, _bx, _cx, _dx), min(_ay, _by, _cy, _dy), max(_ax, _bx, _cx, _dx), max(_ay, _by, _cy, _dy)];
 }
 
+///@ignore
+function _luiClipContentDraw(_bounds) {
+	var _previous = gpu_get_scissor();
+	var _clip = _luiTransformRect(matrix_get(matrix_world), _bounds.left, _bounds.top,
+		_bounds.left + _bounds.width, _bounds.top + _bounds.height);
+	_clip[0] = max(_clip[0], _previous.x);
+	_clip[1] = max(_clip[1], _previous.y);
+	_clip[2] = min(_clip[2], _previous.x + _previous.w);
+	_clip[3] = min(_clip[3], _previous.y + _previous.h);
+	_luiApplyClip(_clip);
+	return _previous;
+}
+
+///@ignore
+function _luiDrawContentText(_x, _y, _text, _bounds) {
+	if _text == "" return;
+	if !is_undefined(_bounds) && (_bounds.width <= 0 || _bounds.height <= 0) return;
+	if is_undefined(_bounds) || string_height(_text) <= _bounds.height {
+		draw_text(_x, _y, _text);
+		return;
+	}
+	var _previous = _luiClipContentDraw(_bounds);
+	draw_text(_x, _y, _text);
+	gpu_set_scissor(_previous);
+}
+
 /// Writes the intersection of the parent clip and the transformed child clip into an existing array.
 function _luiClipChildrenInto(_dst, _clip, _el, _m) {
 	var _o = _el._getClipInsets();

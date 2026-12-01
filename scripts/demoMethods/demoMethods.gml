@@ -322,6 +322,25 @@ function demoCheckSpacingContracts() {
 	_passed = _passed && _bounds_valid;
 	show_debug_message("LimeUI spacing drawn content bounds: " + (_bounds_valid ? "PASS" : "FAIL"));
 
+	_button.setPadding([3, 11, 7, 17]).setBorder([1, 2, 3, 4]).setMargin([5, 6, 8, 9]).alignRight();
+	_bounds = _button._getDrawContentBounds(_button.getStyle());
+	var _node = _button.flex_node;
+	var _edges_valid = _bounds.left == _button.x + 21 && _bounds.top == _button.y + 4
+		&& _bounds.width == 86 && _bounds.height == 34
+		&& flexpanel_node_style_get_padding(_node, flexpanel_edge.top).value == 3
+		&& flexpanel_node_style_get_padding(_node, flexpanel_edge.right).value == 11
+		&& flexpanel_node_style_get_padding(_node, flexpanel_edge.bottom).value == 7
+		&& flexpanel_node_style_get_padding(_node, flexpanel_edge.left).value == 17
+		&& flexpanel_node_style_get_margin(_node, flexpanel_edge.left).unit == flexpanel_unit.auto
+		&& flexpanel_node_style_get_margin(_node, flexpanel_edge.right).value == 6;
+	_button.setPadding(4).setBorder(0).setMargin(0);
+	_edges_valid = _edges_valid && flexpanel_node_style_get_padding(_node, flexpanel_edge.top).value == 4
+		&& flexpanel_node_style_get_padding(_node, flexpanel_edge.right).value == 4
+		&& flexpanel_node_style_get_padding(_node, flexpanel_edge.bottom).value == 4
+		&& flexpanel_node_style_get_padding(_node, flexpanel_edge.left).value == 4;
+	_passed = _passed && _edges_valid;
+	show_debug_message("LimeUI spacing per-edge values and scalar reset: " + (_edges_valid ? "PASS" : "FAIL"));
+
 	var _fit_valid = _panel._getMinScrollOffset() == 0 && is_undefined(_luiGetScrollBarGeometry(_panel, false))
 		&& _first.y == _panel.y + 8 && _second.y == _first.y + _first.height + 4;
 	_panel.setHeight(83);

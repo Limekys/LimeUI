@@ -5,6 +5,7 @@ self.demo_style_dark = new LuiStyle()
 	.setRenderRegionOffset([0,0,1,3])	
 	.setMinSize(32, 32)
 	.setPaddingFor(12, ["LuiInput"])
+	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setPaddingFor(16, ["LuiMessage", "LuiPanel", "LuiTab", "LuiWindow"])
 	.setGapFor(16, ["LuiPanel", "LuiColumn", "LuiTab", "LuiWindow"])
 	.setFonts(fDemo, fDemo, fDebug)
@@ -22,6 +23,7 @@ self.demo_style_dark = new LuiStyle()
 
 // Modern theme from the main demo
 self.demo_style_modern = new LuiStyle()
+	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setMinSize(32, 32)
 	.setPaddingFor(16, ["LuiPanel", "LuiTab"])
 	.setGapFor(16, ["LuiPanel", "LuiTab"])
@@ -166,7 +168,8 @@ var _sections = [
 					_e.getData("status").setText($"Activations: {_count}");
 				});
 			return [_button, new LuiButton({text: "Custom color and icon", color: #356C8C}).setIcon(sIconPalette, 0.5),
-				new LuiButton({text: "Long label with padding", width: 168, height: 48}).setPadding(12).setIcon(sIconPalette, 0.5),
+				new LuiButton({text: "Long label with padding", width: 168, height: 48}).setIcon(sIconPalette, 0.5),
+				new LuiButton({text: "Asymmetric padding", width: 216, height: 56}).setPadding([20, 8, 4, 32]),
 				new LuiButton({text: "Disabled"}).deactivate(), _status];
 		}
 	},
@@ -516,7 +519,7 @@ var _sections = [
 		build: function(_demo) {
 			_demo._showcase_bound_value = false;
 			var _status = _demo._showcaseText("No pointer event yet");
-			var _panel = new LuiPanel().setPadding(12).setGap(16).setData("status", _status)
+			var _panel = new LuiPanel().setPadding(64).setData("status", _status)
 				.addEvent(LUI_EV_POINTER_CLICK, function(_e, _data) {
 					var _button = _data.button == mb_right ? "Right" : "Left";
 					_e.getData("status").setText($"{_button} click from {_data.target.name}");

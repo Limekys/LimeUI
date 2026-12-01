@@ -196,8 +196,10 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		}
 		var _content_style = _panel.getStyle();
 		var _count = array_length(self.items);
+		var _padding = _luiSpacingEdges(_content_style.padding);
 		var _desired_height = _count * _row_height + max(0, _count - 1) * _content_style.gap
-			+ 2 * _content_style.padding + _panel._getLayoutBorder(_content_style) + _panel._getScrollInsets().bottom;
+			+ _padding.top + _padding.bottom + _luiSpacingEdge(_panel._getLayoutBorder(_content_style), 0)
+			+ _panel._getScrollInsets().bottom;
 		var _height = min(_desired_height, _ui.height);
 		var _open_above = _height > _below && _top > _below;
 		if _width < 1 || _height < 1 {
@@ -328,10 +330,10 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		if _text_draw_width > 0 && _bounds.height > 0 {
 			if is_undefined(self.text) || self.text == "" {
 				draw_set_alpha(_alpha * 0.5);
-				self._drawTruncatedText(_txt_x, _txt_y, self.placeholder, _text_draw_width);
+				self._drawTruncatedText(_txt_x, _txt_y, self.placeholder, _text_draw_width, _bounds);
 				draw_set_alpha(_alpha);
 			} else {
-				self._drawTruncatedText(_txt_x, _txt_y, string(self.text), _text_draw_width);
+				self._drawTruncatedText(_txt_x, _txt_y, string(self.text), _text_draw_width, _bounds);
 			}
 		}
 

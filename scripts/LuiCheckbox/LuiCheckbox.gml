@@ -25,15 +25,18 @@ function LuiCheckbox(_params = {}) : LuiBase(_params) constructor {
 	self.draw = function() {
 		var _style = self.getStyle();
 		var _alpha = draw_get_alpha();
+		var _bounds = self._getDrawContentBounds(_style);
+		var _size = min(_bounds.width, _bounds.height);
+		if _size <= 0 return;
+		var _center_y = _bounds.top + _bounds.height / 2;
+		var _icon_y = _center_y - _size / 2;
 		// Base
 		if !is_undefined(_style.sprite_checkbox) {
 			var _blend_color = _style.color_back;
 			if self.deactivated {
 				_blend_color = merge_color(_blend_color, c_black, 0.5);
 			}
-			var _draw_width = min(self.width, self.height);
-			var _draw_height = min(self.width, self.height);
-			draw_sprite_stretched_ext(_style.sprite_checkbox, 0, self.x, self.y, _draw_width, _draw_height, _blend_color, _alpha);
+			draw_sprite_stretched_ext(_style.sprite_checkbox, 0, _bounds.left, _icon_y, _size, _size, _blend_color, _alpha);
 		}
 		// Pin
 		if !is_undefined(_style.sprite_checkbox_pin) {
@@ -45,9 +48,7 @@ function LuiCheckbox(_params = {}) : LuiBase(_params) constructor {
 			} else {
 				_blend_color = merge_color(_blend_color, c_black, 0.5);
 			}
-			var _draw_width = min(self.width, self.height);
-			var _draw_height = min(self.width, self.height);
-			draw_sprite_stretched_ext(_style.sprite_checkbox_pin, 0, self.x, self.y, _draw_width, _draw_height, _blend_color, _alpha);
+			draw_sprite_stretched_ext(_style.sprite_checkbox_pin, 0, _bounds.left, _icon_y, _size, _size, _blend_color, _alpha);
 		}
 		// Text
 		if self.text != "" {
@@ -62,15 +63,12 @@ function LuiCheckbox(_params = {}) : LuiBase(_params) constructor {
 			if !is_undefined(_style.font_default) {
 				draw_set_font(_style.font_default);
 			}
-			var _draw_width = min(self.width, self.height);
-			var _text_width = min(string_width(self.text), self.width - _draw_width - self.icon_spacing);
-			self._drawTruncatedText(self.x + _draw_width + self.icon_spacing, self.y + self.height div 2, self.text, _text_width);
+			var _text_width = max(0, _bounds.width - _size - self.icon_spacing);
+			self._drawTruncatedText(_bounds.left + _size + self.icon_spacing, _center_y, self.text, _text_width, _bounds);
 		}
 		// Border
 		if !is_undefined(_style.sprite_checkbox_border) {
-			var _draw_width = min(self.width, self.height);
-			var _draw_height = min(self.width, self.height);
-			draw_sprite_stretched_ext(_style.sprite_checkbox_border, 0, self.x, self.y, _draw_width, _draw_height, _style.color_border, _alpha);
+			draw_sprite_stretched_ext(_style.sprite_checkbox_border, 0, _bounds.left, _icon_y, _size, _size, _style.color_border, _alpha);
 		}
 	}
 	

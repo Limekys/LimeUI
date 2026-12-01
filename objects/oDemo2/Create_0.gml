@@ -6,6 +6,7 @@ LIME_RESOLUTION.init();
 demo2_style = new LuiStyle()
 	.setMinSize(48, 48)
 	.setPaddingFor(24, ["LuiMain", "LuiPanel"])
+	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setGap(24)
 	//.setBorder(8)
 	//.setMargin(8)

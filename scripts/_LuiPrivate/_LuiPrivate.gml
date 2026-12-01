@@ -1,4 +1,34 @@
 ///@ignore
+function _luiSpacingEdge(_value, _index, _allow_negative = false) {
+	if is_array(_value) {
+		if array_length(_value) != 4 return 0;
+		_value = _value[_index];
+	}
+	if !is_real(_value) return 0;
+	return _allow_negative ? _value : max(0, _value);
+}
+
+///@ignore
+function _luiSpacingEdges(_value, _allow_negative = false) {
+	return {
+		top: _luiSpacingEdge(_value, 0, _allow_negative),
+		right: _luiSpacingEdge(_value, 1, _allow_negative),
+		bottom: _luiSpacingEdge(_value, 2, _allow_negative),
+		left: _luiSpacingEdge(_value, 3, _allow_negative)
+	};
+}
+
+///@ignore
+function _luiApplyFlexSpacing(_node, _set_edge, _value, _allow_negative = false) {
+	var _edges = _luiSpacingEdges(_value, _allow_negative);
+	_set_edge(_node, flexpanel_edge.all_edges, is_array(_value) ? 0 : _edges.top);
+	_set_edge(_node, flexpanel_edge.top, _edges.top);
+	_set_edge(_node, flexpanel_edge.right, _edges.right);
+	_set_edge(_node, flexpanel_edge.bottom, _edges.bottom);
+	_set_edge(_node, flexpanel_edge.left, _edges.left);
+}
+
+///@ignore
 function _luiPrintError(_text) {
 	if LUI_LOG_ERROR_MODE >= 1 {
 		var _element_name = self[$ "name"];

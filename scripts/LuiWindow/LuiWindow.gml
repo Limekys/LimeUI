@@ -218,9 +218,9 @@ function LuiWindowHeader(_params = {}) : LuiBase(_params) constructor {
 	///@ignore
 	static _initControlButtons = function() {
 		var _button_size = 32; //???//
-		var _close_button = new LuiButton({width: _button_size, height: _button_size, text: "X", color: self.getStyle().color_semantic_error});
+		var _close_button = new LuiButton({width: _button_size, height: _button_size, text: "X", color: self.getStyle().color_semantic_error}).setPadding(0);
 
-		var _minimize_button = new LuiButton({width: _button_size, height: _button_size, text: "-"});
+		var _minimize_button = new LuiButton({width: _button_size, height: _button_size, text: "-"}).setPadding(0);
 		_close_button.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.parent.parent_window.closeWindow();
 		});

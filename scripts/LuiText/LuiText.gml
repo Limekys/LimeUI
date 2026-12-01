@@ -160,11 +160,17 @@ function LuiText(_params = {}) : LuiBase(_params) constructor {
 		if self.value != "" {
 			switch(self.overflow) {
 				case LUI_TEXT_OVERFLOW.Clip:
-					self._drawTruncatedText(_txt_x, _txt_y, self.value, _bounds.width);
+					self._drawTruncatedText(_txt_x, _txt_y, self.value, _bounds.width, _bounds);
 					break;
 					
 				case LUI_TEXT_OVERFLOW.Wrap:
-					draw_text_ext(_txt_x, _txt_y, self.value, -1, _bounds.width);
+					if string_height_ext(self.value, -1, _bounds.width) > _bounds.height {
+						var _previous = _luiClipContentDraw(_bounds);
+						draw_text_ext(_txt_x, _txt_y, self.value, -1, _bounds.width);
+						gpu_set_scissor(_previous);
+					} else {
+						draw_text_ext(_txt_x, _txt_y, self.value, -1, _bounds.width);
+					}
 					break;
 					
 				case LUI_TEXT_OVERFLOW.Scale:

@@ -78,9 +78,13 @@ function LuiSlider(_params = {}) : LuiProgressBar(_params) constructor {
 		draw_set_alpha(_alpha);
 		draw_set_halign(fa_center);
 		draw_set_valign(self.is_dragging ? fa_bottom : fa_middle);
-		var _text_x = self.is_dragging ? self.x + self.width * self.bar_value : self.x + self.width div 2;
-		var _text_y = self.is_dragging ? self.y - 4 : self.y + self.height div 2;
-		draw_text(_text_x, _text_y, self.value);
+		if self.is_dragging {
+			draw_text(self.x + self.width * self.bar_value, self.y - 4, self.value);
+		} else {
+			var _bounds = self._getDrawContentBounds(_style);
+			self._drawTruncatedText(_bounds.left + _bounds.width / 2, _bounds.top + _bounds.height / 2,
+				string(self.value), _bounds.width, _bounds);
+		}
 		
 		// Slider knob
 		var _knob_x = clamp(floor(self.x + self.width * self.bar_value - self.knob_width / 2), self.x, self.x + self.width - self.knob_width);

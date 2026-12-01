@@ -48,16 +48,16 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 
 	///@ignore
 	self._applyLayoutBorder = function(_border) {
-		flexpanel_node_style_set_border(self.flex_node, flexpanel_edge.all_edges, _border);
+		_luiApplyFlexSpacing(self.flex_node, flexpanel_node_style_set_border, _border);
 		if !self.scroll_x && !self.scroll_y return;
 
 		// Flex uses edge reservations to constrain the absolute scroll container.
 		var _gutter = self._getScrollGutter(self.getStyle());
 		if self.scroll_x {
-			flexpanel_node_style_set_border(self.flex_node, flexpanel_edge.bottom, _border + _gutter);
+			flexpanel_node_style_set_border(self.flex_node, flexpanel_edge.bottom, _luiSpacingEdge(_border, 2) + _gutter);
 		}
 		if self.scroll_y {
-			flexpanel_node_style_set_border(self.flex_node, flexpanel_edge.right, _border + _gutter);
+			flexpanel_node_style_set_border(self.flex_node, flexpanel_edge.right, _luiSpacingEdge(_border, 1) + _gutter);
 		}
 	}
 
@@ -72,12 +72,12 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		var _style = self.getStyle();
 		var _o = self._getStyleClipInsets(_style);
 		var _gutter = self._getScrollGutter(_style);
-		var _border = self._getLayoutBorder(_style);
+		var _border = _luiSpacingEdges(self._getLayoutBorder(_style));
 		var _insets = self._scroll_insets;
-		_insets.left = max(_o.left, _border);
-		_insets.top = max(_o.top, _border);
-		_insets.right = max(_o.right, _border + (self.scroll_y ? _gutter : 0));
-		_insets.bottom = max(_o.bottom, _border + (self.scroll_x ? _gutter : 0));
+		_insets.left = max(_o.left, _border.left);
+		_insets.top = max(_o.top, _border.top);
+		_insets.right = max(_o.right, _border.right + (self.scroll_y ? _gutter : 0));
+		_insets.bottom = max(_o.bottom, _border.bottom + (self.scroll_x ? _gutter : 0));
 		return _insets;
 	}
 
@@ -527,7 +527,7 @@ function _luiGetScrollBarGeometry(_area, _horizontal) {
 	var _edge = _area._scrollbar_edge_inset;
 	var _style = _area.getStyle();
 	var _size = _style.scroll_slider_width;
-	var _border = _area._getLayoutBorder(_style);
+	var _border = _luiSpacingEdges(_area._getLayoutBorder(_style));
 	var _o = _area._getScrollInsets();
 	var _span = _horizontal ? _area.width - _o.right : _area.height - _o.bottom;
 	var _page = _span - (_horizontal ? _o.left : _o.top);
@@ -539,8 +539,8 @@ function _luiGetScrollBarGeometry(_area, _horizontal) {
 	var _offset = _horizontal ? _area.scroll_offset_x : _area.scroll_offset_y;
 	var _start = (_horizontal ? _area.x + _o.left : _area.y + _o.top) + _edge;
 	return {
-		x: _horizontal ? _start : _area.x + _area.width - _border - _edge - _size,
-		y: _horizontal ? _area.y + _area.height - _border - _edge - _size : _start,
+		x: _horizontal ? _start : _area.x + _area.width - _border.right - _edge - _size,
+		y: _horizontal ? _area.y + _area.height - _border.bottom - _edge - _size : _start,
 		width: _horizontal ? _length : _size,
 		height: _horizontal ? _size : _length,
 		start: _start,

@@ -581,13 +581,12 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		if !is_undefined(_element) {
 			if _element.tooltip != "" {
 				var _style = self.getStyle();
-				var _padding = _style.padding;
-				var _padding_text = _style.padding;
+				var _padding = _luiSpacingEdges(_style.padding);
 				draw_set_font(_style.font_default);
-				var _width = string_width(_element.tooltip) + _padding_text*2;
-				var _height = string_height(_element.tooltip) + _padding_text*2;
-				var _mouse_x = clamp(device_mouse_x_to_gui(0) + 16, _padding, self.width - _width - _padding);
-				var _mouse_y = clamp(device_mouse_y_to_gui(0) + 16, _padding, self.height - _height - _padding);
+				var _width = string_width(_element.tooltip) + _padding.left + _padding.right;
+				var _height = string_height(_element.tooltip) + _padding.top + _padding.bottom;
+				var _mouse_x = clamp(device_mouse_x_to_gui(0) + 16, _padding.left, self.width - _width - _padding.right);
+				var _mouse_y = clamp(device_mouse_y_to_gui(0) + 16, _padding.top, self.height - _height - _padding.bottom);
 				
 				if !is_undefined(_style.sprite_tooltip) {
 					draw_sprite_stretched_ext(_style.sprite_tooltip, 0, _mouse_x, _mouse_y, _width, _height, _style.color_primary, LUI_FORCE_ALPHA_1 ? 1 : _prev_alpha);
@@ -598,7 +597,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 				draw_set_color(_style.color_text);
 				draw_set_halign(fa_left);
 				draw_set_valign(fa_top);
-				draw_text(_mouse_x + _padding_text, _mouse_y + _padding_text, _element.tooltip);
+				draw_text(_mouse_x + _padding.left, _mouse_y + _padding.top, _element.tooltip);
 			}
 		}
 		
