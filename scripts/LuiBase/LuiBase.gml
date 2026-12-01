@@ -1700,6 +1700,18 @@ function LuiBase(_params = {}) constructor {
 		if self.is_destroyed return;
 		var _style = self.getStyle();
 		if is_undefined(_style) return;
+		var _previous = self._applied_style;
+		if LUI_LOG_ERROR_MODE >= 2 {
+			if _force_notify || is_undefined(_previous) || _style.margin != _previous.margin {
+				_luiWarnInvalidSpacing("margin", _style.margin);
+			}
+			if _force_notify || is_undefined(_previous) || _style.padding != _previous.padding {
+				_luiWarnInvalidSpacing("padding", _style.padding);
+			}
+			if _force_notify || is_undefined(_previous) || _style.border != _previous.border {
+				_luiWarnInvalidSpacing("border", _style.border);
+			}
+		}
 		var _margin = self._getLayoutMargin(_style);
 		_luiApplyFlexSpacing(self.flex_node, flexpanel_node_style_set_margin, _margin, true);
 		self._applySelfAlignment(_margin);
@@ -1714,7 +1726,6 @@ function LuiBase(_params = {}) constructor {
 			self._applyStyleMinSize(_style);
 		}
 
-		var _previous = self._applied_style;
 		self._applied_style = _style;
 		if !self.is_adding && !is_undefined(_previous) && (_force_notify || _previous != _style) {
 			self._dispatchEvent(LUI_EV_STYLE_UPDATE, _style);

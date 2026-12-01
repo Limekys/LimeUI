@@ -19,6 +19,15 @@ function _luiSpacingEdges(_value, _allow_negative = false) {
 }
 
 ///@ignore
+function _luiWarnInvalidSpacing(_property, _value) {
+	if is_real(_value) return;
+	if is_array(_value) && array_length(_value) == 4
+		&& is_real(_value[0]) && is_real(_value[1]) && is_real(_value[2]) && is_real(_value[3]) return;
+
+	_luiPrintWarning($"Invalid {_property}. Expected a number or an array of four numbers [top, right, bottom, left].");
+}
+
+///@ignore
 function _luiApplyFlexSpacing(_node, _set_edge, _value, _allow_negative = false) {
 	var _edges = _luiSpacingEdges(_value, _allow_negative);
 	_set_edge(_node, flexpanel_edge.all_edges, is_array(_value) ? 0 : _edges.top);
