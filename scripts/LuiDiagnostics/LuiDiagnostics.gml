@@ -144,8 +144,13 @@ function _luiGetDebugInfo(_ui, _node) {
 	var _min_h = _luiFormatDebugDimension(flexpanel_node_style_get_min_height(_flex), "-");
 	var _max_w = _luiFormatDebugDimension(flexpanel_node_style_get_max_width(_flex), "-");
 	var _max_h = _luiFormatDebugDimension(flexpanel_node_style_get_max_height(_flex), "-");
+	var _tags = "";
+	for (var i = 0, _count = array_length(_node._tags); i < _count; i++) {
+		_tags += (i == 0 ? "" : ", ") + string(_node._tags[i]);
+	}
 	var _info = instanceof(_node) + " #" + string(_node.element_id) + "  " + string(_node.name)
 		+ "\nValue: " + _luiFormatDebugValue(_node)
+		+ "\nTags: " + (_tags == "" ? "none" : _tags)
 		+ $"\nVisible: {_visible_w} x {_visible_h}" + _visibility
 		+ $"\nRequested: {_width} x {_height}"
 		+ $"\nMin: {_min_w} x {_min_h}   Max: {_max_w} x {_max_h}";
