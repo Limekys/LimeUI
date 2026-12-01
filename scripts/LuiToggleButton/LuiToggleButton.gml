@@ -28,17 +28,13 @@ function LuiToggleButton(_params = {}) : LuiButton(_params) constructor {
 			}
 		}
 		
-		// Calculate positions
-		var _center_x = self.x + self.width / 2;
-		var _center_y = self.y + self.height / 2;
-		
 		// Base
 		if !is_undefined(_style.sprite_button) {
 			draw_sprite_stretched_ext(_style.sprite_button, 0, self.x, self.y, self.width, self.height, _blend_color, _alpha);
 		}
 		
 		// Icon and text
-		self._drawIconAndText(_center_x, _center_y, self.width, _blend_text);
+		self._drawIconAndText(_blend_text);
 		
 		// Border
 		if !is_undefined(_style.sprite_button_border) {

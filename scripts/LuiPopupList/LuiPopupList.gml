@@ -194,10 +194,10 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 			}
 			self._popup_row_height = _row_height;
 		}
-		var _content_style = _panel.getContainer().getStyle();
+		var _content_style = _panel.getStyle();
 		var _count = array_length(self.items);
 		var _desired_height = _count * _row_height + max(0, _count - 1) * _content_style.gap
-			+ 2 * (_content_style.padding + _content_style.border) + _panel._getScrollInsets().bottom;
+			+ 2 * _content_style.padding + _panel._getLayoutBorder(_content_style) + _panel._getScrollInsets().bottom;
 		var _height = min(_desired_height, _ui.height);
 		var _open_above = _height > _below && _top > _below;
 		if _width < 1 || _height < 1 {
@@ -293,14 +293,23 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 			draw_sprite_stretched_ext(_style.sprite_combobox, 0, self.x, self.y, self.width, self.height, _blend_color, _alpha);
 		}
 
-		//Arrow
-		if !is_undefined(_style.sprite_combobox_arrow) {
-			var _x_offset = sprite_get_width(_style.sprite_combobox_arrow);
+		var _bounds = self._getDrawContentBounds(_style);
+		var _txt_y = _bounds.top + _bounds.height / 2;
+		var _text_draw_width = _bounds.width;
+
+		// Arrow
+		if !is_undefined(_style.sprite_combobox_arrow) && _bounds.width > 0 && _bounds.height > 0 {
+			var _sprite_width = sprite_get_width(_style.sprite_combobox_arrow);
+			var _sprite_height = sprite_get_height(_style.sprite_combobox_arrow);
+			var _scale = min(1, _bounds.width / (2 * _sprite_width), _bounds.height / _sprite_height);
+			var _x_offset = _sprite_width * _scale;
 			var _blend_color = _style.color_border;
 			if self.deactivated {
 				_blend_color = merge_color(_blend_color, c_black, 0.5);
 			}
-			draw_sprite_ext(_style.sprite_combobox_arrow, 0, self.x + self.width - _x_offset, self.y + self.height div 2, 1, self.is_open ? -1 : 1, 0, _blend_color, _alpha);
+			draw_sprite_ext(_style.sprite_combobox_arrow, 0, _bounds.left + _bounds.width - _x_offset, _txt_y,
+				_scale, self.is_open ? -_scale : _scale, 0, _blend_color, _alpha);
+			_text_draw_width -= _x_offset * 3;
 		}
 
 		//Text
@@ -312,21 +321,18 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		} else {
 			draw_set_color(merge_color(_style.color_text, c_black, 0.5));
 		}
-		var _text_draw_width = self.width;
-		if !is_undefined(_style.sprite_combobox_arrow) {
-			_text_draw_width -= sprite_get_width(_style.sprite_combobox_arrow)*3;
-		}
-		var _txt_x = self.x + self.width / 2;
-		var _txt_y = self.y + self.height / 2;
+		var _txt_x = _bounds.left + _bounds.width / 2;
 		draw_set_alpha(_alpha);
 		draw_set_halign(fa_center);
 		draw_set_valign(fa_middle);
-		if is_undefined(self.text) || self.text == "" {
-			draw_set_alpha(_alpha * 0.5);
-			self._drawTruncatedText(_txt_x, _txt_y, self.placeholder, _text_draw_width);
-			draw_set_alpha(_alpha);
-		} else {
-			self._drawTruncatedText(_txt_x, _txt_y, string(self.text), _text_draw_width);
+		if _text_draw_width > 0 && _bounds.height > 0 {
+			if is_undefined(self.text) || self.text == "" {
+				draw_set_alpha(_alpha * 0.5);
+				self._drawTruncatedText(_txt_x, _txt_y, self.placeholder, _text_draw_width);
+				draw_set_alpha(_alpha);
+			} else {
+				self._drawTruncatedText(_txt_x, _txt_y, string(self.text), _text_draw_width);
+			}
 		}
 
 		//Border
@@ -378,10 +384,6 @@ function LuiPopupListItem(_params = {}) : LuiButton(_params) constructor {
 		var _style = self.getStyle();
 		var _alpha = draw_get_alpha();
 
-		// Calculate positions
-		var _center_x = self.x + self.width / 2;
-		var _center_y = self.y + self.height / 2;
-
 		//Base
 		if !is_undefined(_style.sprite_combobox_item) {
 			var _blend_color = _style.color_secondary;
@@ -395,7 +397,7 @@ function LuiPopupListItem(_params = {}) : LuiButton(_params) constructor {
 		}
 
 		// Icon and text
-		self._drawIconAndText(_center_x, _center_y, self.width, _style.color_text);
+		self._drawIconAndText(_style.color_text);
 	}
 
 	// EVENT HANDLERS

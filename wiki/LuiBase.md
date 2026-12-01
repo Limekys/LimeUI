@@ -186,28 +186,28 @@ Set flexpanel(element) min/max sizes
 
 
 ### `setMargin`
-Set flexpanel margin
+Sets the external spacing of the element, including composite widgets. Alignment methods can reserve an automatic margin on the aligned edges.
 
 **Parameters:**  
 - `{real} _margin`  
 
 
 ### `setPadding`
-Set flexpanel padding
+Insets content from the layout border. Composite widgets route padding to their content container. Built-in text in buttons, inputs, text elements, and popup triggers is drawn inside the available content area. A tab's padding applies to the page.
 
 **Parameters:**  
 - `{real} _padding`  
 
 
 ### `setGap`
-Set flexpanel gap
+Sets the spacing between children in the content layout. The padding around those children is configured separately. Use the tab group's `setTabIndent()` to space the tab headers.
 
 **Parameters:**  
 - `{real} _gap`  
 
 
 ### `setBorder`
-Set flexpanel border
+Reserves layout space for the element's outer border. Theme sprites determine the visual frame. Scrollbar space is calculated independently.
 
 **Parameters:**  
 - `{real} _border`  

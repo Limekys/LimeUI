@@ -146,6 +146,7 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		self._pages_host = new LuiScrollArea({scroll_x: self._page_scroll_x, scroll_y: self._page_scroll_y});
 		self._pages_host.setFlexGrow(1).setLocalStyle({margin: 0, padding: 0, border: 0, gap: 0});
 		self.setContainer(self._pages_host);
+		self._pages_host.getContainer()._content_spacing_owner = self;
 	}
 
 	///@ignore
@@ -332,17 +333,13 @@ function LuiTab(_params = {}) : LuiButton(_params) constructor {
 			}
 		}
 
-		// Calculate positions
-		var _center_x = self.x + self.width / 2;
-		var _center_y = self.y + self.height / 2;
-
 		// Base
 		if !is_undefined(_style.sprite_tab) {
 			draw_sprite_stretched_ext(_style.sprite_tab, 0, self.x, self.y, self.width, self.height, _blend_color, _alpha);
 		}
 
 		// Icon and text
-		self._drawIconAndText(_center_x, _center_y, self.width, _blend_text);
+		self._drawIconAndText(_blend_text, false);
 
 		// Border
 		if !is_undefined(_style.sprite_tab_border) {

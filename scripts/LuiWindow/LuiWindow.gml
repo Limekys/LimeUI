@@ -104,6 +104,7 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 		if is_undefined(self.window_container) {
 			self.window_container = new LuiScrollArea({scroll_x: self._body_scroll_x, scroll_y: self._body_scroll_y}).setFlexGrow(1);
 			self.setContainer(self.window_container);
+			self.window_container.getContainer()._content_spacing_owner = self;
 		}
 	}
 

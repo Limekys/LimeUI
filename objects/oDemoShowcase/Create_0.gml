@@ -2,10 +2,11 @@ LIME_RESOLUTION.init();
 
 // Create Dark style theme
 self.demo_style_dark = new LuiStyle()
+	.setRenderRegionOffset([0,0,1,3])	
 	.setMinSize(32, 32)
 	.setPaddingFor(12, ["LuiInput"])
-	.setPaddingFor(16, ["LuiMessage", "LuiPanel", "LuiTab", "LuiContainer"])
-	.setGapFor(16, ["LuiPanel", "LuiColumn", "LuiTab", "LuiContainer"])
+	.setPaddingFor(16, ["LuiMessage", "LuiPanel", "LuiTab", "LuiWindow"])
+	.setGapFor(16, ["LuiPanel", "LuiColumn", "LuiTab", "LuiWindow"])
 	.setFonts(fDemo, fDemo, fDebug)
 	.setSprites(sUI_panel, sUI_button, sUI_panel_border, sUI_button_border)
 	.setSpriteCheckbox(sUI_button, sUI_checkbox_pin, sUI_button_border)
@@ -22,9 +23,8 @@ self.demo_style_dark = new LuiStyle()
 // Modern theme from the main demo
 self.demo_style_modern = new LuiStyle()
 	.setMinSize(32, 32)
-	.setGap(16)
-	.setPadding(16)
-	.setPaddingFor(0, ["LuiButton"])
+	.setPaddingFor(16, ["LuiPanel", "LuiTab"])
+	.setGapFor(16, ["LuiPanel", "LuiTab"])
 	.setSymbolPassword("*")
 	.setFonts(fModern, fModern, fDebug)
 	.setSprites(sUI_Square_21r, sUI_Square_6r)
@@ -52,15 +52,6 @@ self._showcase_bound_value = false;
 
 self._showcaseText = function(_text, _height = 32) {
 	return new LuiText({value: _text, height: _height, overflow: LUI_TEXT_OVERFLOW.WrapScale});
-}
-
-self._showcasePanelLayout = function(_panel, _padding, _gap = 16) {
-	_panel.setPadding(_padding).setGap(_gap);
-	var _container = _panel.getContainer();
-	if _container != _panel {
-		_container.setPadding(_padding).setGap(_gap);
-	}
-	return _panel;
 }
 
 self._showcaseScrollRows = function(_panel, _width) {
@@ -143,10 +134,8 @@ var _sections = [
 		title: "LuiPanel",
 		description: "Compare panels with vertical, horizontal, and two-axis scrolling. Drag the thumbs, use the wheel, or use Shift plus wheel to scroll horizontally.",
 		build: function(_demo) {
-			var _style = new LuiStyle(_demo.demo_style_dark)
-				.setPaddingFor(16, ["LuiAbsoluteContainer"]).setGapFor(16, ["LuiAbsoluteContainer"]);
-			var _vertical = _demo._showcaseScrollRows(new LuiPanel({height: 224, scroll_y: true}).setStyle(_style), LUI_AUTO);
-			var _horizontal = new LuiPanel({height: 104, scroll_x: true}).setStyle(_style);
+			var _vertical = _demo._showcaseScrollRows(new LuiPanel({height: 224, scroll_y: true}), LUI_AUTO);
+			var _horizontal = new LuiPanel({height: 104, scroll_x: true});
 			var _item_width = 176;
 			var _count = max(12, ceil(_demo.my_ui.width / _item_width) + 2);
 			var _cards = [];
@@ -155,7 +144,7 @@ var _sections = [
 			}
 			var _row_width = _count * _item_width + (_count - 1) * 16;
 			_horizontal.addContent(new LuiRow({width: _row_width}).setGap(16).addContent(_cards));
-			var _both = _demo._showcaseScrollRows(new LuiPanel({height: 224, scroll_x: true, scroll_y: true}).setStyle(_style), max(840, _demo.my_ui.width));
+			var _both = _demo._showcaseScrollRows(new LuiPanel({height: 224, scroll_x: true, scroll_y: true}), max(840, _demo.my_ui.width));
 			return [
 				_demo._showcaseText("Framed panel"), new LuiPanel({height: 96}).centerContent().addContent(_demo._showcaseText("No scrolling")),
 				_demo._showcaseText("Vertical scrolling"), _vertical,
@@ -177,6 +166,7 @@ var _sections = [
 					_e.getData("status").setText($"Activations: {_count}");
 				});
 			return [_button, new LuiButton({text: "Custom color and icon", color: #356C8C}).setIcon(sIconPalette, 0.5),
+				new LuiButton({text: "Long label with padding", width: 168, height: 48}).setPadding(12).setIcon(sIconPalette, 0.5),
 				new LuiButton({text: "Disabled"}).deactivate(), _status];
 		}
 	},
@@ -295,7 +285,7 @@ var _sections = [
 			for (var i = 0; i < array_length(_cases); i++) {
 				var _mode = _cases[i];
 				array_push(_examples, _demo._showcaseText(_mode[0]));
-				array_push(_examples, new LuiPanel({width: "70%", height: 70}).setPadding(8).addContent(
+				array_push(_examples, new LuiPanel({width: 512, height: 70}).addContent(
 					new LuiText({value: _value, overflow: _mode[1]}).setFullSize()
 				));
 			}
@@ -415,11 +405,8 @@ var _sections = [
 		build: function(_demo) {
 			return [new LuiButton({text: "Open window"}).addEvent(LUI_EV_CLICK, function(_e) {
 				var _ui = _e.main_ui;
-				var _body_classes = ["LuiWindow", "LuiScrollArea", "LuiAbsoluteContainer"];
-				var _window_style = new LuiStyle(_ui.getMainStyle())
-					.setPaddingFor(16, _body_classes).setGapFor(16, _body_classes);
 				var _window = new LuiWindow({title: "Showcase window", x: _ui.width * 0.35, y: _ui.height * 0.25,
-					width: 360, height: 260, min_width: 240, min_height: 160, scroll_y: true, allow_resize: true}).setStyle(_window_style);
+					width: 360, height: 260, min_width: 240, min_height: 160, scroll_y: true, allow_resize: true});
 				_window.addContent([
 					new LuiText({value: "Drag the title or resize from the corner.", height: 42, overflow: LUI_TEXT_OVERFLOW.WrapScale}),
 					new LuiInput({placeholder: "Window input"}),
@@ -572,8 +559,8 @@ var _sections = [
 var _layout = new LuiRow().setFullSize();
 var _sidebar = new LuiPanel({width: "20%", height: "100%", min_width: 0, scroll_y: true}).setFlexShrink(0);
 self._showcase_content = new LuiPanel({width: "80%", height: "100%", min_width: 0, scroll_y: true}).setFlexShrink(0);
-self._showcasePanelLayout(_sidebar, 8, 4).setLocalStyle({color_primary: #272C3A});
-self._showcasePanelLayout(self._showcase_content, 20).setLocalStyle({color_primary: #343A4A});
+_sidebar.setPadding(8).setGap(4).setLocalStyle({color_primary: #272C3A});
+self._showcase_content.setPadding(20).setLocalStyle({color_primary: #343A4A});
 self.my_ui.addContent(_layout);
 _layout.addContent([_sidebar, self._showcase_content]);
 

@@ -22,7 +22,6 @@ function LuiComboBox(_params = {}) : LuiPopupList(_params) constructor {
 	self._configurePopupPanel = function(_panel) {
 		var _list_layout = {padding: 4, gap: 0, margin: 0};
 		_panel.setLocalStyle(_list_layout);
-		_panel.getContainer().setLocalStyle(_list_layout);
 	}
 
 	///@ignore

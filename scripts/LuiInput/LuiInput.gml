@@ -212,10 +212,13 @@ function LuiInput(_params = {}) : LuiBase(_params) constructor {
 		draw_set_valign(fa_middle);
         
 		//Get text
-		var _txt_padding = _style.padding;
-		var _txt_x = self.x + _txt_padding;
-		var _txt_y = self.y + self.height / 2;
+		var _bounds = self._getDrawContentBounds(_style);
+		var _txt_y = _bounds.top + _bounds.height / 2;
 		var _display_text = self.value;
+		var _caret = self._caret_text;
+		if string_width(_caret) > _bounds.width {
+			_caret = "";
+		}
         
 		//Masked text (dots)
 		if self.is_masked {
@@ -234,15 +237,14 @@ function LuiInput(_params = {}) : LuiBase(_params) constructor {
 		}
         
 		//Cut
-		if _display_text != "" {
-			while string_width(_display_text) > (self.width - 2 * _txt_padding) {
+		if _bounds.width > 0 && _bounds.height > 0 {
+			var _available_width = _bounds.width - string_width(_caret);
+			while _display_text != "" && string_width(_display_text) > _available_width {
 				_display_text = string_delete(_display_text, 1, 1);
 			}
-		}
-        
-		//Draw final text
-		if _display_text != "" || self.has_focus {
-			draw_text(_txt_x, _txt_y, _display_text + self._caret_text);
+			if _display_text != "" || _caret != "" {
+				draw_text(_bounds.left, _txt_y, _display_text + _caret);
+			}
 		}
         
 		draw_set_alpha(_prev_alpha);

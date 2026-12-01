@@ -74,15 +74,15 @@ function LuiText(_params = {}) : LuiBase(_params) constructor {
 
 	///@desc Recalculates text scale only if text, size, font or overflow mode changed
 	///@ignore
-	static _updateScaleCache = function() {
+	static _updateScaleCache = function(_target_w, _target_h) {
 		var _font = draw_get_font();
-		if (self._lc_value == self.value && self._lc_w == self.width && self._lc_h == self.height
+		if (self._lc_value == self.value && self._lc_w == _target_w && self._lc_h == _target_h
 			&& self._lc_font == _font && self._lc_overflow == self.overflow) {
 			return;
 		}
 		self._lc_value = self.value;
-		self._lc_w = self.width;
-		self._lc_h = self.height;
+		self._lc_w = _target_w;
+		self._lc_h = _target_h;
 		self._lc_font = _font;
 		self._lc_overflow = self.overflow;
 		
@@ -90,23 +90,21 @@ function LuiText(_params = {}) : LuiBase(_params) constructor {
 		var _scale = 1.0;
 		if _text != "" {
 			if self.overflow == LUI_TEXT_OVERFLOW.Scale {
-				_scale = min(1.0, self.width / string_width(_text), self.height / string_height(_text));
+				_scale = min(1.0, _target_w / max(1, string_width(_text)), _target_h / max(1, string_height(_text)));
 			} else if self.overflow == LUI_TEXT_OVERFLOW.WrapScale {
-				var _target_w = self.width;
-				var _target_h = self.height;
 				if string_height_ext(_text, -1, _target_w) > _target_h {
-					var _low = 0.1;
+					var _low = 0;
 					var _high = 1.0;
 					for (var i = 0; i < 10; i++) {
 						var _mid = (_low + _high) / 2;
 						var _scaled_h = string_height_ext(_text, -1, _target_w / _mid) * _mid;
 						if _scaled_h <= _target_h {
-							_scale = _mid;
 							_low = _mid;
 						} else {
 							_high = _mid;
 						}
 					}
+					_scale = _low;
 				}
 			}
 		}
@@ -117,6 +115,9 @@ function LuiText(_params = {}) : LuiBase(_params) constructor {
 
 	self.draw = function() {
 		var _style = self.getStyle();
+		var _bounds = self._getDrawContentBounds(_style);
+		if _bounds.width <= 0 || _bounds.height <= 0 return;
+
 		var _alpha = draw_get_alpha();
 		//Set font properties
 		if !is_undefined(_style.font_default) {
@@ -135,46 +136,47 @@ function LuiText(_params = {}) : LuiBase(_params) constructor {
 		var _txt_y = 0;
 		switch(self.text_halign) {
 			case fa_left:
-				_txt_x = self.x;
+				_txt_x = _bounds.left;
 			break;
 			case fa_center:
-				_txt_x = self.x + self.width / 2;
+				_txt_x = _bounds.left + _bounds.width / 2;
 			break;
 			case fa_right:
-				_txt_x = self.x + self.width;
+				_txt_x = _bounds.left + _bounds.width;
 			break;
 		}
 		switch(self.text_valign) {
 			case fa_top:
-				_txt_y = self.y;
+				_txt_y = _bounds.top;
 			break;
 			case fa_middle:
-				_txt_y = self.y + self.height / 2;
+				_txt_y = _bounds.top + _bounds.height / 2;
 			break;
 			case fa_bottom:
-				_txt_y = self.y + self.height;
+				_txt_y = _bounds.top + _bounds.height;
 			break;
 		}
 		//Draw text
 		if self.value != "" {
 			switch(self.overflow) {
 				case LUI_TEXT_OVERFLOW.Clip:
-					self._drawTruncatedText(_txt_x, _txt_y, self.value, self.width);
+					self._drawTruncatedText(_txt_x, _txt_y, self.value, _bounds.width);
 					break;
 					
 				case LUI_TEXT_OVERFLOW.Wrap:
-					draw_text_ext(_txt_x, _txt_y, self.value, -1, self.width);
+					draw_text_ext(_txt_x, _txt_y, self.value, -1, _bounds.width);
 					break;
 					
 				case LUI_TEXT_OVERFLOW.Scale:
-					self._updateScaleCache();
+					self._updateScaleCache(_bounds.width, _bounds.height);
 					draw_text_transformed(_txt_x, _txt_y, self.value, self._lc_scale, self._lc_scale, 0);
 					break;
 				
 				case LUI_TEXT_OVERFLOW.WrapScale:
-					self._updateScaleCache();
+					self._updateScaleCache(_bounds.width, _bounds.height);
+					if self._lc_scale <= 0 return;
 					// width in draw_text_ext_transformed is in "unscaled" coordinates
-					draw_text_ext_transformed(_txt_x, _txt_y, self.value, -1, self.width / self._lc_scale, self._lc_scale, self._lc_scale, 0);
+					draw_text_ext_transformed(_txt_x, _txt_y, self.value, -1, _bounds.width / self._lc_scale, self._lc_scale, self._lc_scale, 0);
 					break;
 			}
 		}

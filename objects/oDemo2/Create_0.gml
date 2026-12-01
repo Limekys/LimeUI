@@ -5,7 +5,7 @@ LIME_RESOLUTION.init();
 //Light theme
 demo2_style = new LuiStyle()
 	.setMinSize(48, 48)
-	.setPadding(24)
+	.setPaddingFor(24, ["LuiMain", "LuiPanel"])
 	.setGap(24)
 	//.setBorder(8)
 	//.setMargin(8)

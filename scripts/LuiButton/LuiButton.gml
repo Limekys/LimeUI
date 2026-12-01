@@ -69,16 +69,21 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 	
-	static _drawIcon = function(_x, _y) {
+	static _drawIcon = function(_x, _y, _width, _height) {
 		if sprite_exists(self.icon.sprite) {
-			draw_sprite_stretched_ext(self.icon.sprite, 0, _x, _y, self.icon.width, self.icon.height, self.icon.color, self.icon.alpha * draw_get_alpha());
+			draw_sprite_stretched_ext(self.icon.sprite, 0, _x, _y, _width, _height, self.icon.color, self.icon.alpha * draw_get_alpha());
 		}
 	}
 	
 	///@ignore
-	static _drawIconAndText = function(_center_x, _center_y, _available_width, _text_color) {
+	static _drawIconAndText = function(_text_color, _include_padding = true) {
 		if self.text != "" {
 			var _style = self.getStyle();
+			var _bounds = self._getDrawContentBounds(_style, _include_padding);
+			if _bounds.width <= 0 || _bounds.height <= 0 return;
+
+			var _center_x = _bounds.left + _bounds.width / 2;
+			var _center_y = _bounds.top + _bounds.height / 2;
 			var _alpha = draw_get_alpha();
 			if !is_undefined(_style.font_buttons) {
 				draw_set_font(_style.font_buttons);
@@ -90,23 +95,28 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 			var _draw_icon = false;
 			var _space_width = 0;
 			var _text_width = 0;
-			if sprite_exists(self.icon.sprite) {
+			var _icon_width = 0;
+			var _icon_height = 0;
+			if sprite_exists(self.icon.sprite) && self.icon.height > 0 {
+				var _scale = min(1, _bounds.height / self.icon.height);
+				_icon_width = floor(self.icon.width * _scale);
+				_icon_height = floor(self.icon.height * _scale);
 				_space_width = string_width(" ");
 				_text_width = string_width(self.text);
-				_draw_icon = self.icon.width + _space_width + _text_width <= _available_width;
+				_draw_icon = _icon_width > 0 && _icon_height > 0 && _icon_width + _space_width + _text_width <= _bounds.width;
 			}
 			
 			if _draw_icon {
 				draw_set_halign(fa_left);
-				var _total_width = self.icon.width + _space_width + _text_width;
+				var _total_width = _icon_width + _space_width + _text_width;
 				var _icon_x = floor(_center_x - _total_width / 2);
-				var _icon_y = floor(_center_y - self.icon.height / 2);
-				var _text_x = _icon_x + self.icon.width + _space_width;
-				self._drawIcon(_icon_x, _icon_y);
-				self._drawTruncatedText(_text_x, _center_y, self.text, _available_width - self.icon.width - _space_width);
+				var _icon_y = floor(_center_y - _icon_height / 2);
+				var _text_x = _icon_x + _icon_width + _space_width;
+				self._drawIcon(_icon_x, _icon_y, _icon_width, _icon_height);
+				self._drawTruncatedText(_text_x, _center_y, self.text, _bounds.width - _icon_width - _space_width);
 			} else {
 				draw_set_halign(fa_center);
-				self._drawTruncatedText(_center_x, _center_y, self.text, _available_width);
+				self._drawTruncatedText(_center_x, _center_y, self.text, _bounds.width);
 			}
 		}
 	}
@@ -129,17 +139,13 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 			}
 		}
 		
-		// Calculate positions
-		var _center_x = self.x + self.width / 2;
-		var _center_y = self.y + self.height / 2;
-		
 		// Base
 		if !is_undefined(_style.sprite_button) {
 			draw_sprite_stretched_ext(_style.sprite_button, 0, self.x, self.y, self.width, self.height, _blend_color, _alpha);
 		}
 		
 		// Icon and text
-		self._drawIconAndText(_center_x, _center_y, self.width, _blend_text);
+		self._drawIconAndText(_blend_text);
 		
 		// Border
 		if !is_undefined(_style.sprite_button_border) {

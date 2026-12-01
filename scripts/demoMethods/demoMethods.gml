@@ -253,6 +253,118 @@ function demoCheckContentContracts(_ui) {
 	show_debug_message("LimeUI content contracts: " + (_passed ? "PASS" : "FAIL"));
 }
 
+///@desc Checks layout spacing, built-in content bounds, and popup overflow in an isolated UI.
+function demoCheckSpacingContracts() {
+	var _style = new LuiStyle()
+		.setMarginFor(6, ["LuiPanel", "LuiWindow", "LuiTab"])
+		.setPaddingFor(10, ["LuiPanel", "LuiWindow", "LuiTab"])
+		.setGapFor(8, ["LuiPanel", "LuiWindow", "LuiTab"]);
+	var _ui = new LuiMain({width: 720, height: 540}).setStyle(_style);
+	var _plain = new LuiPanel({width: 180, height: 100});
+	var _scroll = new LuiPanel({width: 180, height: 100, scroll_y: true});
+	var _window = new LuiWindow({width: 260, height: 200, scroll_y: true});
+	var _tab = new LuiTab({text: "Spacing"});
+	_ui.addContent([_plain, _scroll, _window, new LuiTabs({height: 150, scroll_y: true}).addTab(_tab)]);
+	var _widgets = [_plain, _scroll, _window, _tab];
+	var _passed = true;
+
+	for (var i = 0; i < array_length(_widgets); i++) {
+		var _widget = _widgets[i];
+		var _body = _widget.getContainer();
+		var _margin = flexpanel_node_style_get_margin(_widget.flex_node, flexpanel_edge.all_edges).value;
+		var _padding = flexpanel_node_style_get_padding(_body.flex_node, flexpanel_edge.all_edges).value;
+		var _gap = flexpanel_node_style_get_gap(_body.flex_node, flexpanel_gutter.all_gutters);
+		var _valid = _margin == 6 && _padding == 10 && _gap == 8;
+		if _body != _widget {
+			_valid = _valid && flexpanel_node_style_get_margin(_body.flex_node, flexpanel_edge.all_edges).value == 0;
+			_body.invalidateStyle();
+			_valid = _valid && flexpanel_node_style_get_padding(_body.flex_node, flexpanel_edge.all_edges).value == 10;
+		}
+		_passed = _passed && _valid;
+		show_debug_message($"LimeUI spacing {instanceof(_widget)} (fixture {i + 1}): " + (_valid ? "PASS" : "FAIL"));
+	}
+
+	var _changed_style = new LuiStyle()
+		.setPaddingFor(14, ["LuiPanel", "LuiWindow", "LuiTab"])
+		.setGapFor(12, ["LuiPanel", "LuiWindow", "LuiTab"]);
+	_scroll.setPadding(9).alignRight();
+	_ui.setStyle(_changed_style);
+	var _style_valid = flexpanel_node_style_get_margin(_scroll.flex_node, flexpanel_edge.left).unit == flexpanel_unit.auto
+		&& flexpanel_node_style_get_padding(_scroll.getContainer().flex_node, flexpanel_edge.all_edges).value == 9;
+	for (var i = 0; i < array_length(_widgets); i++) {
+		var _widget = _widgets[i];
+		var _node = _widget.getContainer().flex_node;
+		_style_valid = _style_valid && flexpanel_node_style_get_padding(_node, flexpanel_edge.all_edges).value == (_widget == _scroll ? 9 : 14)
+			&& flexpanel_node_style_get_gap(_node, flexpanel_gutter.all_gutters) == 12;
+	}
+	_passed = _passed && _style_valid;
+	show_debug_message("LimeUI spacing theme change and alignment: " + (_style_valid ? "PASS" : "FAIL"));
+	_ui.destroy();
+
+	_ui = new LuiMain({width: 480, height: 360});
+	var _button = new LuiButton({width: 120, height: 48, text: "Padded"}).setPadding(12).setBorder(2);
+	var _first = new LuiBox({height: 32});
+	var _second = new LuiBox({height: 32});
+	var _panel = new LuiPanel({width: 200, height: 84, scroll_y: true}).setPadding(6).setGap(4).setBorder(2)
+		.addContent([_first, _second]);
+	var _picker = new LuiComboBox({width: 180, height: 32}).addItems([
+		new LuiComboBoxItem({text: "First"}), new LuiComboBoxItem({text: "Second"})
+	]);
+	_ui.addContent([_button, _panel, _picker]);
+	_ui._flushFlexLayout();
+
+	var _bounds = _button._getDrawContentBounds(_button.getStyle());
+	var _bounds_valid = _bounds.left == _button.x + 14 && _bounds.top == _button.y + 14
+		&& _bounds.width == 92 && _bounds.height == 20;
+	_button.setPadding(64);
+	_bounds = _button._getDrawContentBounds(_button.getStyle());
+	_bounds_valid = _bounds_valid && _bounds.width == 0 && _bounds.height == 0;
+	_passed = _passed && _bounds_valid;
+	show_debug_message("LimeUI spacing drawn content bounds: " + (_bounds_valid ? "PASS" : "FAIL"));
+
+	var _fit_valid = _panel._getMinScrollOffset() == 0 && is_undefined(_luiGetScrollBarGeometry(_panel, false))
+		&& _first.y == _panel.y + 8 && _second.y == _first.y + _first.height + 4;
+	_panel.setHeight(83);
+	_ui._flushFlexLayout();
+	_fit_valid = _fit_valid && _panel._getMinScrollOffset() == -1 && !is_undefined(_luiGetScrollBarGeometry(_panel, false));
+	_passed = _passed && _fit_valid;
+	show_debug_message("LimeUI spacing scroll exact fit and one-pixel overflow: " + (_fit_valid ? "PASS" : "FAIL"));
+
+	_panel.setLocalStyle({scroll_slider_width: 12, render_region_offset: {left: 0, right: 0, top: 0, bottom: 3}});
+	_ui._flushFlexLayout();
+	var _insets = _panel._getScrollInsets();
+	var _flex_right = flexpanel_node_style_get_border(_panel.flex_node, flexpanel_edge.right);
+	var _flex_border = flexpanel_node_style_get_border(_panel.flex_node, flexpanel_edge.all_edges);
+	if is_struct(_flex_right) {
+		_flex_right = _flex_right.value;
+	}
+	if is_struct(_flex_border) {
+		_flex_border = _flex_border.value;
+	}
+	var _scroll_limit = _panel._getMinScrollOffset();
+	var _gutter_valid = _panel.getStyle().border == 2 && _insets.right == 2 + 12 + _panel._scrollbar_edge_inset
+		&& _insets.bottom == 3 && _flex_right == _insets.right && _flex_border == 2 && _scroll_limit == -2;
+	_passed = _passed && _gutter_valid;
+	show_debug_message("LimeUI spacing border, scrollbar gutter and clipping: " + (_gutter_valid ? "PASS" : "FAIL"));
+	if !_gutter_valid {
+		show_debug_message($"LimeUI spacing details: border={_panel.getStyle().border}, flex border={_flex_border}, flex right={_flex_right}, right inset={_insets.right}, bottom inset={_insets.bottom}, scroll limit={_scroll_limit}");
+	}
+
+	_picker.toggle();
+	_ui._flushFlexLayout();
+	var _popup = _picker._popup_panel;
+	var _popup_valid = _picker.is_open && _popup._getMinScrollOffset() == 0;
+	for (var i = 0; i < 12; i++) {
+		_picker.addItem(new LuiComboBoxItem({text: $"Extra {i + 1}"}));
+	}
+	_ui._flushFlexLayout();
+	_popup_valid = _popup_valid && _popup.height <= _ui.height && _popup._getMinScrollOffset() < 0;
+	_passed = _passed && _popup_valid;
+	show_debug_message("LimeUI spacing short and long popups: " + (_popup_valid ? "PASS" : "FAIL"));
+	_ui.destroy();
+	show_debug_message("LimeUI spacing contracts: " + (_passed ? "PASS" : "FAIL"));
+}
+
 ///@desc Creates the mixed-widget stress test in its own scroll panel.
 ///@arg {Struct} _tab Tab that hosts the stress test
 ///@return {Struct} The stress test panel

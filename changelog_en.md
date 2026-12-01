@@ -15,6 +15,11 @@
 
 ### Changed
 
+- Margin applies to the widget's outer node, including scrollable panels and windows.
+- Composite widgets apply their own padding and gap to their content area.
+- Built-in text in buttons, inputs, LuiText, and popup lists respects padding.
+- Scrollbar space is calculated separately from the layout border, including after theme changes.
+
 - Removed individual item borders from the LuiComboBox popup.
 - Removed spacing between LuiComboBox items and kept the padding around the list.
 
