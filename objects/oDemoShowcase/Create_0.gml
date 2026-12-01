@@ -2,7 +2,7 @@ LIME_RESOLUTION.init();
 
 // Create Dark style theme
 self.demo_style_dark = new LuiStyle()
-	.setRenderRegionOffset([0,0,1,3])	
+	.setRenderRegionOffset([1,1,1,3])	
 	.setMinSize(32, 32)
 	.setPaddingFor(12, ["LuiInput"])
 	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])

@@ -133,14 +133,6 @@ function _luiDrawCursorInspector(_ui) {
 ///@desc Builds detailed information for the selected element
 ///@ignore
 function _luiGetDebugInfo(_ui, _node) {
-	var _path = "";
-	var _ancestor = _node;
-	while !is_undefined(_ancestor) && _ancestor != _ui {
-		var _segment = _ancestor.name == LUI_AUTO_NAME ? instanceof(_ancestor) : string(_ancestor.name);
-		_path = _path == "" ? _segment : _segment + " > " + _path;
-		_ancestor = _ancestor.parent;
-	}
-
 	var _bounds = _node._visible_bounds;
 	var _visible_w = max(0, _bounds.x2 - _bounds.x1);
 	var _visible_h = max(0, _bounds.y2 - _bounds.y1);
@@ -152,6 +144,32 @@ function _luiGetDebugInfo(_ui, _node) {
 	var _min_h = _luiFormatDebugDimension(flexpanel_node_style_get_min_height(_flex), "-");
 	var _max_w = _luiFormatDebugDimension(flexpanel_node_style_get_max_width(_flex), "-");
 	var _max_h = _luiFormatDebugDimension(flexpanel_node_style_get_max_height(_flex), "-");
+	var _info = instanceof(_node) + " #" + string(_node.element_id) + "  " + string(_node.name)
+		+ "\nValue: " + _luiFormatDebugValue(_node)
+		+ $"\nVisible: {_visible_w} x {_visible_h}" + _visibility
+		+ $"\nRequested: {_width} x {_height}"
+		+ $"\nMin: {_min_w} x {_min_h}   Max: {_max_w} x {_max_h}";
+	if _ui.debug_overlay_mode < 2 return _info;
+
+	var _content_flex = _node.getContainer().flex_node;
+	var _margin = _luiReadDebugSpacing(_flex, flexpanel_node_style_get_margin, true);
+	var _padding = _luiReadDebugSpacing(_content_flex, flexpanel_node_style_get_padding);
+	var _border = _luiSpacingEdges(_node._getLayoutBorder(_node.getStyle()));
+	var _gap = flexpanel_node_style_get_gap(_content_flex, flexpanel_gutter.all_gutters);
+	_info += $"\nSpacing (T/R/B/L)   Gap: {_gap} px"
+		+ "\nMargin: " + _luiFormatDebugEdges(_margin)
+		+ "\nBorder: " + _luiFormatDebugEdges(_border)
+		+ "\nPadding: " + _luiFormatDebugEdges(_padding);
+	if _ui.debug_overlay_mode != 3 return _info;
+
+	var _path = "";
+	var _ancestor = _node;
+	while !is_undefined(_ancestor) && _ancestor != _ui {
+		var _segment = _ancestor.name == LUI_AUTO_NAME ? instanceof(_ancestor) : string(_ancestor.name);
+		_path = _path == "" ? _segment : _segment + " > " + _path;
+		_ancestor = _ancestor.parent;
+	}
+
 	var _grow = flexpanel_node_style_get_flex_grow(_flex);
 	var _shrink = flexpanel_node_style_get_flex_shrink(_flex);
 
@@ -167,29 +185,41 @@ function _luiGetDebugInfo(_ui, _node) {
 		_input = "outside active modal";
 	}
 
-	var _info = instanceof(_node) + " #" + string(_node.element_id) + "  " + string(_node.name)
-		+ "\nPath: " + _path
+	var _cache = "off";
+	if _node.cache_as_surface {
+		_cache = _node._is_cache_dirty ? "dirty" : "clean";
+	}
+
+	return _info + "\nPath: " + _path
 		+ $"\nGUI: ({_node.x}, {_node.y})  {_node.width} x {_node.height}"
-		+ $"\nVisible: {_visible_w} x {_visible_h}" + _visibility
-		+ $"\nRequested: {_width} x {_height}"
-		+ $"\nMin: {_min_w} x {_min_h}   Max: {_max_w} x {_max_h}"
 		+ $"\nFlex grow: {_grow}   shrink: {_shrink}"
 		+ "\nPointer target: " + _target_text
 		+ "\nInput: " + _input + (_node.ignore_mouse ? "   Pointer: pass-through" : "")
 		+ "\nFocus: " + (_node.has_focus ? "yes" : "no")
-		+ "   Pressed: " + (_node.is_pressed ? "yes" : "no");
+		+ "   Pressed: " + (_node.is_pressed ? "yes" : "no")
+		+ "\nZ path: " + string(_node._z_order_path)
+		+ "\nChildren: " + string(array_length(_node.content))
+		+ "   Pending batches: " + string(array_length(_node.delayed_content))
+		+ "   Explicit cache: " + _cache;
+}
 
-	if _ui.debug_overlay_mode == 3 {
-		var _cache = "off";
-		if _node.cache_as_surface {
-			_cache = _node._is_cache_dirty ? "dirty" : "clean";
-		}
-		_info += "\nZ path: " + string(_node._z_order_path)
-			+ "\nChildren: " + string(array_length(_node.content))
-			+ "   Pending batches: " + string(array_length(_node.delayed_content))
-			+ "   Explicit cache: " + _cache;
+///@ignore
+function _luiFormatDebugValue(_node) {
+	var _value = _node.value;
+	if is_undefined(_value) return "undefined";
+	if is_instanceof(_node, LuiInput) && _node.is_masked return "<masked>";
+	if is_array(_value) return $"<array: {array_length(_value)} items>";
+	if is_struct(_value) return "<struct>";
+	var _text = string_replace_all(string_replace_all(string(_value), "\r", "\\r"), "\n", "\\n");
+	if string_length(_text) > 160 {
+		_text = string_copy(_text, 1, 157) + "...";
 	}
-	return _info;
+	return is_string(_value) ? "\"" + _text + "\"" : _text;
+}
+
+///@ignore
+function _luiFormatDebugEdges(_edges) {
+	return $"{_edges.top} / {_edges.right} / {_edges.bottom} / {_edges.left}";
 }
 
 ///@ignore
@@ -234,17 +264,22 @@ function _luiRenderDebugRectangles(_node, _x = 0, _y = 0) {
 }
 
 ///@ignore
-function _luiReadDebugSpacing(_node, _get_edge) {
+function _luiReadDebugSpacing(_node, _get_edge, _show_auto = false) {
 	static _sides = [flexpanel_edge.top, flexpanel_edge.right, flexpanel_edge.bottom, flexpanel_edge.left];
 	var _values = [];
 	for (var i = 0; i < array_length(_sides); i++) {
 		var _value = _get_edge(_node, _sides[i]);
 		if is_struct(_value) {
+			if _show_auto && _value.unit == flexpanel_unit.auto {
+				array_push(_values, "auto");
+				continue;
+			}
 			_value = _value.value;
 		}
-		array_push(_values, is_real(_value) && _value > 0 ? _value : 0);
+		var _valid = is_real(_value) && !is_nan(_value);
+		array_push(_values, _valid && (_show_auto || _value > 0) ? _value : 0);
 	}
-	return _luiSpacingEdges(_values);
+	return {top: _values[0], right: _values[1], bottom: _values[2], left: _values[3]};
 }
 
 ///@ignore

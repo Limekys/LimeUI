@@ -17,6 +17,8 @@
 
 ### Changed
 
+- The basic debug card shows the element value and dimensions. Spacing mode adds values for all four sides and the gap. Advanced mode adds the full path and input state.
+
 - Margin applies to the widget's outer node, including scrollable panels and windows.
 - Composite widgets apply their own padding and gap to their content area.
 - Built-in text in buttons, inputs, LuiText, and popup lists respects padding.
