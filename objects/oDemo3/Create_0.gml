@@ -1,9 +1,7 @@
 LIME_RESOLUTION.init();
 
 my_style = new LuiStyle()
-	.setPaddingFor(16, ["LuiMain", "LuiPanel"])
-	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
-	.setBorderFor(16, ["LuiMain", "LuiPanel"])
+	.setMinSize(32, 32)
 	.setFonts(fDemo, fDemo, fDebug)	// Default font and font for interactive elements
 	.setSprites(sUI_button, sUI_button)	// The same sprite for panels and for elements
 	.setSounds(sndBasicClick); // Click sound

@@ -19,9 +19,9 @@ demo_surface = -1;
 demo_style_light = new LuiStyle()
 	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setMinSize(32, 32)
-	.setGap(16)
+	.setGapFor(16, ["LuiMain", "LuiPanel", "LuiColumn", "LuiRow", "LuiTab", "LuiWindow"])
 	.setPaddingFor(16, ["LuiMain", "LuiPanel", "LuiMessage", "LuiWindow", "LuiTab"])
-	.setPaddingFor(12, ["LuiInput"])
+	.setPaddingFor([0, 12, 0, 12], ["LuiInput"])
 	.setRenderRegionOffset([0,0,1,3])
 	.setFonts(fDemo, fDemo, fDebug)
 	.setSprites(sUI_panel, sUI_button, sUI_panel_border, sUI_button_border)
@@ -40,9 +40,9 @@ demo_style_light = new LuiStyle()
 demo_style_dark = new LuiStyle()
 	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setMinSize(32, 32)
-	.setGap(16)
+	.setGapFor(16, ["LuiMain", "LuiPanel", "LuiColumn", "LuiRow", "LuiTab", "LuiWindow"])
 	.setPaddingFor(16, ["LuiMain", "LuiPanel", "LuiMessage", "LuiWindow", "LuiTab"])
-	.setPaddingFor(12, ["LuiInput"])
+	.setPaddingFor([0, 12, 0, 12], ["LuiInput"])
 	.setRenderRegionOffset([0,0,1,3])
 	.setFonts(fDemo, fDemo, fDebug)
 	.setSprites(sUI_panel, sUI_button, sUI_panel_border, sUI_button_border)
@@ -62,9 +62,9 @@ demo_style_dark = new LuiStyle()
 demo_style_modern = new LuiStyle()
 	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setMinSize(32, 32)
-	.setGap(16)
+	.setGapFor(16, ["LuiMain", "LuiPanel", "LuiColumn", "LuiRow", "LuiTab", "LuiWindow"])
 	.setPaddingFor(16, ["LuiMain", "LuiPanel", "LuiMessage", "LuiWindow", "LuiTab"])
-	.setPaddingFor(12, ["LuiInput"])
+	.setPaddingFor([0, 12, 0, 12], ["LuiInput"])
 	.setSymbolPassword("*")
 	.setFonts(fModern, fModern, fDebug)
 	.setSprites(sUI_Square_21r, sUI_Square_6r)
@@ -326,18 +326,20 @@ combobox_theme.addItems([combobox_item_1, combobox_item_2, combobox_item_3]);
 changeRingValue = function() {
 	oDemo.my_ui.getElement("luiRing").set(irandom(100));
 }
-big_button_1 = new LuiButton().setStyle({padding: 8}).addEvent(LUI_EV_CLICK, function(_e) {oDemo.changeRingValue(); print(_e.getStyle().padding)}).addContent([
-	new LuiRow().setMouseIgnore().addContent([
+big_button_1 = new LuiButton().setPadding([0, 8, 0, 8]).addEvent(LUI_EV_CLICK, function(_e) {
+	oDemo.changeRingValue();
+}).addContent([
+	new LuiRow().setGap(8).setMouseIgnore().addContent([
 		new LuiImage({value: sHamburger, width: 32, height: 32}), new LuiText({value: "Hamburger!"}).setMouseIgnore()
 	])
 ]);
 big_button_2 = new LuiButton().addEvent(LUI_EV_CLICK, function(_e) {oDemo.changeRingValue();}).addContent([
-	new LuiRow().setMouseIgnore().addContent([
+	new LuiRow().setGap(8).setMouseIgnore().addContent([
 		new LuiImage({value: sBoxDemo, width: 32, height: 32}).setMouseIgnore(), new LuiText({value: "A box!"}).setMouseIgnore()
 	])
 ]);
 big_button_3 = new LuiButton().addEvent(LUI_EV_CLICK, function(_e) {oDemo.changeRingValue();}).addContent([
-	new LuiRow().setMouseIgnore().addContent([
+	new LuiRow().setGap(8).setMouseIgnore().addContent([
 		new LuiImage({value: sLogoDemo, width: 32, height: 32}).setMouseIgnore(), new LuiText({value: "Game Maker!"}).setMouseIgnore()
 	])
 ]);

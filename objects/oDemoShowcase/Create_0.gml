@@ -4,7 +4,7 @@ LIME_RESOLUTION.init();
 self.demo_style_dark = new LuiStyle()
 	.setRenderRegionOffset([1,1,1,3])	
 	.setMinSize(32, 32)
-	.setPaddingFor(12, ["LuiInput"])
+	.setPaddingFor([0, 12, 0, 12], ["LuiInput"])
 	.setPaddingFor([0, 16, 0, 16], ["LuiButton", "LuiToggleButton"])
 	.setPaddingFor(16, ["LuiMessage", "LuiPanel", "LuiTab", "LuiWindow"])
 	.setGapFor(16, ["LuiPanel", "LuiColumn", "LuiTab", "LuiWindow"])
@@ -452,6 +452,64 @@ var _sections = [
 					new LuiToggleButton({text: "Local accent override", value: true}).setLocalStyle({color_accent: #2A7567})
 				]),
 				_demo._showcaseText("The surrounding showcase keeps its own theme.")
+			];
+		}
+	},
+	{
+		title: "Layout spacing",
+		description: "Margin goes outside an element. Border reserves layout space. Padding insets content. Gap separates children. Use the spacing diagnostics to see each edge.",
+		build: function(_demo) {
+			var _first = new LuiButton({text: "First child", width: "70%", height: 56}).setMargin(8).setPadding(4);
+			var _panel = new LuiPanel().setBorder(3).setPadding(12).setGap(12).addContent([
+				_first,
+				new LuiButton({text: "Right-aligned child", width: "70%", height: 40})
+					.setMargin([0, 12, 0, 0]).alignRight()
+			]);
+			var _values = _demo._showcaseText("Panel: border 3, padding 12. First child: margin 8, padding 4.", 48);
+			var _toggle = new LuiToggleButton({text: "Use per-side values"})
+				.setData({panel: _panel, first: _first, label: _values})
+				.addEvent(LUI_EV_VALUE_UPDATE, function(_e) {
+					var _per_side = _e.get();
+					_e.getData("panel").setBorder(_per_side ? [2, 6, 8, 4] : 3)
+						.setPadding(_per_side ? [8, 12, 20, 32] : 12);
+					_e.getData("first").setMargin(_per_side ? [6, 10, 4, 20] : 8)
+						.setPadding(_per_side ? [12, 8, 0, 24] : 4);
+					var _summary = _per_side
+						? "T/R/B/L. Panel border [2, 6, 8, 4], padding [8, 12, 20, 32]. First child margin [6, 10, 4, 20], padding [12, 8, 0, 24]."
+						: "Panel: border 3, padding 12. First child: margin 8, padding 4.";
+					_e.getData("label").setText(_summary);
+				});
+			var _gap = new LuiSlider({value: 12, min_value: 0, max_value: 32, rounding: 1, height: 44})
+				.setData("panel", _panel).addEvent(LUI_EV_VALUE_UPDATE, function(_e) {
+					_e.getData("panel").setGap(_e.get());
+				});
+
+			var _theme = new LuiStyle()
+				.setFonts(fDemo, fDemo, fDebug)
+				.setSprites(sUI_panel, sUI_button, sUI_panel_border, sUI_button_border)
+				.setColors(#393C4F, #393C4F)
+				.setColorText(c_white)
+				.setBorderFor([2, 4, 6, 8], ["LuiPanel"])
+				.setPaddingFor([8, 12, 16, 24], ["LuiPanel"])
+				.setGapFor(8, ["LuiPanel"])
+				.setMarginFor([0, 4, 0, 12], ["LuiButton"])
+				.setPaddingFor([0, 16, 0, 16], ["LuiButton"]);
+			var _themed_panel = new LuiPanel({height: 148, scroll_y: true}).setStyle(_theme);
+			for (var i = 1; i <= 5; i++) {
+				var _row = new LuiButton({text: $"Themed row {i}", width: "85%", height: 36});
+				if i == 2 {
+					_row.setMargin([0, 4, 0, 32]);
+				}
+				_themed_panel.addContent(_row);
+			}
+
+			return [
+				_demo._showcaseText("Uniform and per-side spacing"),
+				_toggle, _values, _panel,
+				_demo._showcaseText("Adjust the gap between the two children"), _gap,
+				_demo._showcaseText("Class rules inside a scrollable panel"),
+				_demo._showcaseText("The panel and rows get their spacing from the theme. Row 2 overrides its margin locally. Scroll down to check the bottom padding.", 52),
+				_themed_panel
 			];
 		}
 	},
