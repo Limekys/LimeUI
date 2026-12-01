@@ -36,9 +36,7 @@ if _list_open {
 			list_benchmark_direction = -1;
 		}
 		_offset = clamp(_offset + 24 * list_benchmark_direction, _min_offset, 0);
-		list_benchmark_panel.scroll_offset_y = _offset;
-		list_benchmark_panel.scroll_target_offset_y = _offset;
-		list_benchmark_panel._requestScrollUpdate();
+		list_benchmark_panel.scrollTo(undefined, _offset, true);
 	}
 } else if !is_undefined(list_benchmark_saved_alpha) {
 	tabs.visual_alpha = list_benchmark_saved_alpha;
@@ -81,6 +79,17 @@ if render_benchmark_label != "" && keyboard_check_pressed(vk_f7) {
 	render_benchmark_result = "";
 }
 
+// Scrolling test
+if keyboard_check_pressed(vk_f10) {
+	scrolling_test_enabled = !scrolling_test_enabled;
+}
+if scrolling_test_enabled {
+	var _panel = my_ui.getElement("firstScrollPanel");
+	if is_struct(_panel) && _panel.visible && _panel._intersects_clip_region {
+		_panel.scrollTo(undefined, _panel.scroll_target_offset_y - 1);
+	}
+}
+
 if render_benchmark_frames > 0 {
 	my_ui.update(DT, render_benchmark_metrics);
 } else {
@@ -89,13 +98,4 @@ if render_benchmark_frames > 0 {
 
 if demo_loading_state {
 	demo_loading_value = ApproachDelta(demo_loading_value, 100, 10);
-}
-
-// Scrolling test
-/*
-var _scrl_pnl = my_ui.getElement("firstScrollPanel");
-if _scrl_pnl != -1 {
-	if _scrl_pnl.visible {
-		_scrl_pnl.scroll_target_offset_y -= 1;
-	}
 }

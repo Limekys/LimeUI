@@ -26,11 +26,13 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	self._flex_layout_dirty = true;
 	self._layout_revision = 0;
 	self._pending_scroll_areas = [];
+	self._active_scroll_areas = [];
 	self._screen_grid = [];
 
 	// Pointer input and dragging
 	self.topmost_hovered_element = undefined;
 	self.dragging_element = undefined;
+	self._scroll_drag = undefined;
 	self._right_press_target = undefined;
 	self._prev_drag_mouse_x = -1;
 	self._prev_drag_mouse_y = -1;
@@ -109,6 +111,24 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			self._flex_layout_dirty = false;
 			self._calculateLayout();
 			self._applyLayoutGeometry();
+		}
+	}
+
+	///@ignore
+	static _flushScrollUpdates = function() {
+		for (var i = array_length(self._active_scroll_areas) - 1; i >= 0; i--) {
+			var _area = self._active_scroll_areas[i];
+			if _area.is_destroyed || !_area._advanceScroll() {
+				array_delete(self._active_scroll_areas, i, 1);
+			}
+		}
+
+		var _scrolled = self._pending_scroll_areas;
+		self._pending_scroll_areas = [];
+		for (var i = 0; i < array_length(_scrolled); i++) {
+			var _area = _scrolled[i];
+			if _area.is_destroyed continue;
+			_area._applyScrollUpdate();
 		}
 	}
 
@@ -293,8 +313,12 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		// Mouse position
 		var _mouse_x = device_mouse_x_to_gui(0);
 		var _mouse_y = device_mouse_y_to_gui(0);
+		var _left_pressed = mouse_check_button_pressed(mb_left);
 		var _left_held = mouse_check_button(mb_left);
 		var _left_released = mouse_check_button_released(mb_left);
+		if _left_pressed {
+			self._scroll_drag = undefined;
+		}
 		var _inside_ui = self.visible && !self.deactivated
 			&& _mouse_x >= 0 && _mouse_x < self.width && _mouse_y >= 0 && _mouse_y < self.height;
 		var _drag = self.dragging_element;
@@ -312,7 +336,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			} else {
 				self.topmost_hovered_element = self._getTopmostElement(_mouse_x, _mouse_y);
 			}
-			if mouse_check_button_pressed(mb_left) {
+			if _left_pressed {
 				self._closePopupsOutside(self.topmost_hovered_element);
 			}
 			self._updateRightPointer(_mouse_x, _mouse_y);
@@ -331,7 +355,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 				}
 				
 				// Handle on mouse pressed
-				if !is_undefined(self.topmost_hovered_element) && mouse_check_button_pressed(mb_left) {
+				if !is_undefined(self.topmost_hovered_element) && _left_pressed {
 					var _pressed_element = self.topmost_hovered_element;
 					_pressed_element.is_pressed = true;
 					_pressed_element._dispatchEvent(LUI_EV_MOUSE_LEFT_PRESSED);
@@ -353,6 +377,8 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 						_pressed_element.drag_offset_y = _mouse_y - _pressed_element.y;
 						self.dragging_element = _pressed_element;
 						_pressed_element._dispatchEvent(LUI_EV_DRAG_START);
+					} else if self.isInputAllowed(_pressed_element) {
+						self._beginScrollDrag(_pressed_element, _mouse_x, _mouse_y);
 					}
 				}
 				
@@ -440,6 +466,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			}
 		}
 		
+		self._updateScrollDrag(_mouse_x, _mouse_y, _left_held);
 		self._updateKeyboardInput(_mouse_pressed);
 		
 		// Update animations
@@ -466,14 +493,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		var _layout_start = _measure ? get_timer() : 0;
 		
 		self._flushFlexLayout();
-		
-		var _scrolled = self._pending_scroll_areas;
-		self._pending_scroll_areas = [];
-		for (var i = 0; i < array_length(_scrolled); i++) {
-			var _area = _scrolled[i];
-			if _area.is_destroyed continue;
-			_area._applyScrollUpdate();
-		}
+		self._flushScrollUpdates();
 		
 		if _measure {
 			_metrics.layout_us = get_timer() - _layout_start;
@@ -509,6 +529,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			// Force initial layout if it was not calculated yet
 			if self._layout_revision == 0 {
 				self._flushFlexLayout();
+				self._flushScrollUpdates();
 			}
 			
 			// Root container is always visible
@@ -1048,6 +1069,32 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	}
 
 	///@ignore
+	static _beginScrollDrag = function(_element, _x, _y) {
+		var _ancestor = _element;
+		while !is_undefined(_ancestor) {
+			if is_instanceof(_ancestor, LuiScrollBar) return;
+			if is_instanceof(_ancestor, LuiScrollArea) && (_ancestor.scroll_x || _ancestor.scroll_y) {
+				if self.isInputAllowed(_ancestor) {
+					self._scroll_drag = {area: _ancestor, x: _x, y: _y, active: false};
+				}
+				return;
+			}
+			_ancestor = _ancestor.parent;
+		}
+	}
+
+	///@ignore
+	static _updateScrollDrag = function(_x, _y, _held) {
+		var _drag = self._scroll_drag;
+		if is_undefined(_drag) return;
+		if !_held || !is_undefined(self.dragging_element) || !self.isInputAllowed(_drag.area) || !_drag.area._intersects_clip_region {
+			self._scroll_drag = undefined;
+			return;
+		}
+		_drag.area._dragScroll(_drag, _x, _y);
+	}
+
+	///@ignore
 	static _cancelPointerDrag = function() {
 		var _drag = self.dragging_element;
 		self.dragging_element = undefined;
@@ -1451,6 +1498,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		_e._shortcut_elements = [];
 		_e.element_in_focus = undefined;
 		_e.dragging_element = undefined;
+		_e._scroll_drag = undefined;
+		_e._active_scroll_areas = [];
+		_e._pending_scroll_areas = [];
 		_e._active_tweens = -1;
 		_e._screen_grid = undefined;
 		delete _e._elements_by_name;

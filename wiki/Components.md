@@ -314,6 +314,8 @@ A framed `LuiScrollArea`. Both scroll axes are disabled by default.
 
 A transparent viewport. Enable either axis to scroll content added with `addContent()`. With both axes disabled, children are attached directly and empty space passes pointer input through.
 
+Use `scrollTo(_offset_x, _offset_y, _immediate = false)` on an attached scroll area or panel to scroll programmatically. Offsets are in GUI pixels. Zero starts at the beginning, negative offsets advance through the content, and `undefined` keeps the current target for that axis. Pass `true` for immediate scrolling. For example, `panel.scrollTo(undefined, -120)` smoothly scrolls down by 120 pixels from the top.
+
 **Available parameters**
 
 - `scroll_x`

@@ -76,8 +76,7 @@ self._showcaseOpenPage = function(_button) {
 	var _content = self._showcase_content;
 	self._showcase_surface_views = [];
 	_content.destroyContent();
-	_content.scroll_offset_y = 0;
-	_content.scroll_target_offset_y = 0;
+	_content.scrollTo(undefined, 0, true);
 
 	_content.addContent([
 		self._showcaseText(_page.title, 46).setLocalStyle({color_text: #9BE7D5}),

@@ -369,6 +369,21 @@ function demoCheckSpacingContracts() {
 		show_debug_message($"LimeUI spacing details: border={_panel.getStyle().border}, flex border={_flex_border}, flex right={_flex_right}, right inset={_insets.right}, bottom inset={_insets.bottom}, scroll limit={_scroll_limit}");
 	}
 
+	_panel.scrollTo(undefined, -0.05);
+	var _scroll_valid = is_undefined(_panel.step) && array_contains(_ui._active_scroll_areas, _panel);
+	_ui._flushScrollUpdates();
+	_scroll_valid = _scroll_valid && _panel.scroll_offset_y == -0.05 && !array_contains(_ui._active_scroll_areas, _panel);
+	_panel.scrollTo(undefined, -1000, true);
+	_ui._flushScrollUpdates();
+	_scroll_valid = _scroll_valid && _panel.scroll_offset_y == _scroll_limit;
+	_panel.setHeight(110);
+	_ui._flushFlexLayout();
+	_ui._flushScrollUpdates();
+	_scroll_valid = _scroll_valid && _panel.scroll_offset_y == 0 && _panel.scroll_target_offset_y == 0
+		&& !array_contains(_ui._active_scroll_areas, _panel);
+	_passed = _passed && _scroll_valid;
+	show_debug_message("LimeUI scroll scheduling and resize clamp: " + (_scroll_valid ? "PASS" : "FAIL"));
+
 	_picker.toggle();
 	_ui._flushFlexLayout();
 	var _popup = _picker._popup_panel;

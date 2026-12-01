@@ -13,6 +13,7 @@ demo_password = "";
 long_text = "This is a really long text that probably won't fit in this element at all, so it will overflow!";
 demo_loading_value = 0;
 demo_loading_state = false;
+scrolling_test_enabled = true;
 demo_surface = -1;
 
 // Create Light style theme
@@ -333,12 +334,12 @@ big_button_1 = new LuiButton().setPadding([0, 8, 0, 8]).addEvent(LUI_EV_CLICK, f
 		new LuiImage({value: sHamburger, width: 32, height: 32}), new LuiText({value: "Hamburger!"}).setMouseIgnore()
 	])
 ]);
-big_button_2 = new LuiButton().addEvent(LUI_EV_CLICK, function(_e) {oDemo.changeRingValue();}).addContent([
+big_button_2 = new LuiButton().setPadding(16).addEvent(LUI_EV_CLICK, function(_e) {oDemo.changeRingValue();}).addContent([
 	new LuiRow().setGap(8).setMouseIgnore().addContent([
 		new LuiImage({value: sBoxDemo, width: 32, height: 32}).setMouseIgnore(), new LuiText({value: "A box!"}).setMouseIgnore()
 	])
 ]);
-big_button_3 = new LuiButton().addEvent(LUI_EV_CLICK, function(_e) {oDemo.changeRingValue();}).addContent([
+big_button_3 = new LuiButton().setPadding(16).addEvent(LUI_EV_CLICK, function(_e) {oDemo.changeRingValue();}).addContent([
 	new LuiRow().setGap(8).setMouseIgnore().addContent([
 		new LuiImage({value: sLogoDemo, width: 32, height: 32}).setMouseIgnore(), new LuiText({value: "Game Maker!"}).setMouseIgnore()
 	])

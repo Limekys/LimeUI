@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added scrollTo() for smooth or immediate programmatic scrolling.
 - The LuiWindow title has a configurable left inset through setWindowTitleInset(). It defaults to 8 pixels.
 - Padding, margin, and border accept [top, right, bottom, left] arrays. A single number still sets every side to the same value.
 - rDemoShowcase now includes an interactive catalog of LimeUI components, widgets, and framework features.
@@ -14,6 +15,7 @@
 
 ### Changed
 
+- Idle scroll areas refresh on layout events. Smooth scrolling updates run only while an area is moving.
 - The basic debug card shows the element value and dimensions. Spacing mode adds values for all four sides and the gap. Advanced mode adds the full path and input state.
 - Margin applies to the widget's outer node, including scrollable panels and windows.
 - Composite widgets apply their own padding and gap to their content area.

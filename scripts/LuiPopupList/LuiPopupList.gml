@@ -224,11 +224,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		if is_undefined(_item) || !array_contains(_items, _item)
 			|| !_ui.isInputAllowed(_item) || !_ui._isKeyboardFocusable(_item) {
 			_item = undefined;
-			_panel.scroll_target_offset_y = 0;
-			if _panel.scroll_offset_y != 0 {
-				_panel.scroll_offset_y = 0;
-				_panel._requestScrollUpdate();
-			}
+			_panel.scrollTo(undefined, 0, true);
 			for (var i = 0, n = array_length(_items); i < n; i++) {
 				var _candidate = _items[i];
 				if !_ui.isInputAllowed(_candidate) || !_ui._isKeyboardFocusable(_candidate) continue;

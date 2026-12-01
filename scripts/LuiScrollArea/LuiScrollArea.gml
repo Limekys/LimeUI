@@ -18,7 +18,6 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		self.scroll_offset_y = 0;
 		self.scroll_target_offset_x = 0;
 		self.scroll_target_offset_y = 0;
-		self._drag_origin = undefined;
 		self._pending_focus_reveal = undefined;
 		self._scroll_bar_x = undefined;
 		self._scroll_bar_y = undefined;
@@ -37,6 +36,52 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		self.scroll_container._clip_children = true;
 		self.setContainer(self.scroll_container);
 		self._scroll_insets = {left: 0, top: 0, right: 0, bottom: 0};
+	}
+
+	// PUBLIC API
+
+	///@desc Scrolls to offsets in GUI pixels. Zero starts at the beginning and negative values advance through the content.
+	///@arg {Real|Undefined} [_offset_x] Horizontal offset or undefined to keep the current target
+	///@arg {Real|Undefined} [_offset_y] Vertical offset or undefined to keep the current target
+	///@arg {Bool} [_immediate] Applies the requested offsets without smoothing
+	///@return {Struct} This scroll area
+	static scrollTo = function(_offset_x = undefined, _offset_y = undefined, _immediate = false) {
+		if self.is_destroyed || is_undefined(self.main_ui) || (!self.scroll_x && !self.scroll_y) return self;
+		var _change_x = self.scroll_x && !is_undefined(_offset_x);
+		var _change_y = self.scroll_y && !is_undefined(_offset_y);
+		if !_change_x && !_change_y return self;
+
+		if !self.main_ui._flex_layout_dirty && !is_undefined(self._flex_bounds) {
+			if _change_x {
+				_offset_x = clamp(_offset_x, self._getMinScrollOffset(true), 0);
+			}
+			if _change_y {
+				_offset_y = clamp(_offset_y, self._getMinScrollOffset(), 0);
+			}
+		}
+		if _change_x {
+			self.scroll_target_offset_x = _offset_x;
+		}
+		if _change_y {
+			self.scroll_target_offset_y = _offset_y;
+		}
+		if _immediate {
+			var _previous_x = self.scroll_offset_x;
+			var _previous_y = self.scroll_offset_y;
+			if _change_x {
+				self.scroll_offset_x = _offset_x;
+			}
+			if _change_y {
+				self.scroll_offset_y = _offset_y;
+			}
+			if self.scroll_offset_x != _previous_x || self.scroll_offset_y != _previous_y {
+				self._requestScrollUpdate();
+			}
+		} else if (self.scroll_offset_x != self.scroll_target_offset_x || self.scroll_offset_y != self.scroll_target_offset_y)
+			&& !array_contains(self.main_ui._active_scroll_areas, self) {
+			array_push(self.main_ui._active_scroll_areas, self);
+		}
+		return self;
 	}
 
 	// INTERNALS
@@ -95,6 +140,7 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 
 	///@ignore
 	static _requestScrollUpdate = function() {
+		if self.is_destroyed || is_undefined(self.main_ui) return;
 		var _queue = self.main_ui._pending_scroll_areas;
 		if !array_contains(_queue, self) {
 			array_push(self.main_ui._pending_scroll_areas, self);
@@ -105,10 +151,21 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 	static _applyScrollUpdate = function() {
 		var _container = self.scroll_container;
 		if _container.is_destroyed return;
+		self._clampScrollOffsets();
 		self._applyPendingFocusReveal();
 		_container.invalidateCache();
 		_container._applyLayoutGeometry(true);
 		self._updateScrollBars();
+	}
+
+	///@ignore
+	static _clampScrollOffsets = function() {
+		var _min_x = self.scroll_x ? self._getMinScrollOffset(true) : 0;
+		var _min_y = self.scroll_y ? self._getMinScrollOffset() : 0;
+		self.scroll_target_offset_x = clamp(self.scroll_target_offset_x, _min_x, 0);
+		self.scroll_target_offset_y = clamp(self.scroll_target_offset_y, _min_y, 0);
+		self.scroll_offset_x = clamp(self.scroll_offset_x, _min_x, 0);
+		self.scroll_offset_y = clamp(self.scroll_offset_y, _min_y, 0);
 	}
 
 	///@ignore
@@ -262,15 +319,15 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		var _previous = _horizontal ? self.scroll_target_offset_x : self.scroll_target_offset_y;
 		_previous = clamp(_previous, _limit, 0);
 		var _delta = _horizontal
-			? (LUI_INVERT_SCROLL_X ? _step : -_step)
+			? (LUI_INVERT_SCROLL_X ? -_step : _step)
 			: (LUI_INVERT_SCROLL_Y ? -_step : _step);
 		var _next = clamp(_previous + _delta, _limit, 0);
 		if _next == _previous return;
 
 		if _horizontal {
-			self.scroll_target_offset_x = _next;
+			self.scrollTo(_next);
 		} else {
-			self.scroll_target_offset_y = _next;
+			self.scrollTo(undefined, _next);
 		}
 		_data.stop_propagation = true;
 	}
@@ -278,67 +335,29 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 	// UPDATE
 
 	///@ignore
-	static _stepScroll = function() {
-		var _allowed = self.main_ui.isInputAllowed(self);
-		var _pressed = mouse_check_button_pressed(mb_left);
-		var _held = mouse_check_button(mb_left);
-		if _pressed {
-			self._drag_origin = undefined;
-		}
-		if _allowed && _pressed {
-			var _mx = device_mouse_x_to_gui(0);
-			var _my = device_mouse_y_to_gui(0);
-			var _hit = self.main_ui._getTopmostElement(_mx, _my);
-			var _hit_can_drag = !is_undefined(_hit) && _hit.can_drag;
-			while !is_undefined(_hit) {
-				if _hit == self {
-					if !_hit_can_drag {
-						self._drag_origin = {x: _mx, y: _my, active: false};
-					}
-					break;
-				}
-				if is_instanceof(_hit, LuiScrollBar) {
-					break;
-				}
-				if is_instanceof(_hit, LuiScrollArea) && (_hit.scroll_x || _hit.scroll_y) {
-					break;
-				}
-				_hit = _hit.parent;
-			}
-		}
+	static _dragScroll = function(_drag, _x, _y) {
+		var _dx = self.scroll_x ? _x - _drag.x : 0;
+		var _dy = self.scroll_y ? _y - _drag.y : 0;
+		if _dx == 0 && _dy == 0 return;
+		if !_drag.active && _dx * _dx + _dy * _dy <= sqr(LUI_SCROLL_DRAG_DEAD_ZONE) return;
 
-		if !_allowed || !_held || !is_undefined(self.main_ui.dragging_element) {
-			self._drag_origin = undefined;
-		} else if !is_undefined(self._drag_origin) {
-			var _drag = self._drag_origin;
-			var _drag_x = device_mouse_x_to_gui(0);
-			var _drag_y = device_mouse_y_to_gui(0);
-			var _dx = self.scroll_x ? _drag_x - _drag.x : 0;
-			var _dy = self.scroll_y ? _drag_y - _drag.y : 0;
-			if _drag.active || _dx * _dx + _dy * _dy > sqr(LUI_SCROLL_DRAG_DEAD_ZONE) {
-				_drag.active = true;
-				self.scroll_target_offset_x += _dx;
-				self.scroll_target_offset_y += _dy;
-				_drag.x = _drag_x;
-				_drag.y = _drag_y;
-			}
-		}
-
-		var _min_x = self.scroll_x ? self._getMinScrollOffset(true) : 0;
-		var _min_y = self.scroll_y ? self._getMinScrollOffset() : 0;
-		self.scroll_target_offset_x = clamp(self.scroll_target_offset_x, _min_x, 0);
-		self.scroll_target_offset_y = clamp(self.scroll_target_offset_y, _min_y, 0);
-		var _x = SmoothApproachDelta(clamp(self.scroll_offset_x, _min_x, 0), self.scroll_target_offset_x, self.scroll_smoothness, 0.1);
-		var _y = SmoothApproachDelta(clamp(self.scroll_offset_y, _min_y, 0), self.scroll_target_offset_y, self.scroll_smoothness, 0.1);
-		if _x != self.scroll_offset_x || _y != self.scroll_offset_y {
-			self.scroll_offset_x = _x;
-			self.scroll_offset_y = _y;
-			self._requestScrollUpdate();
-		}
+		_drag.active = true;
+		_drag.x = _x;
+		_drag.y = _y;
+		self.scrollTo(self.scroll_target_offset_x + _dx, self.scroll_target_offset_y + _dy);
 	}
 
-	if self.scroll_x || self.scroll_y {
-		self.step = method(self, self._stepScroll);
+	///@ignore
+	static _advanceScroll = function() {
+		var _previous_x = self.scroll_offset_x;
+		var _previous_y = self.scroll_offset_y;
+		self._clampScrollOffsets();
+		self.scroll_offset_x = SmoothApproachDelta(self.scroll_offset_x, self.scroll_target_offset_x, self.scroll_smoothness, 0.1);
+		self.scroll_offset_y = SmoothApproachDelta(self.scroll_offset_y, self.scroll_target_offset_y, self.scroll_smoothness, 0.1);
+		if self.scroll_offset_x != _previous_x || self.scroll_offset_y != _previous_y {
+			self._requestScrollUpdate();
+		}
+		return self.scroll_offset_x != self.scroll_target_offset_x || self.scroll_offset_y != self.scroll_target_offset_y;
 	}
 
 	// EVENT HANDLERS
@@ -347,8 +366,7 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		if _e.scroll_x || _e.scroll_y {
 			_e.scroll_container._getClipInsets = method(_e, _e._getScrollContentInsets);
 			_e.scroll_container.addEvent(LUI_EV_SIZE_UPDATE, function(_content) {
-				// A partial layout can resize the content without visiting its sibling scroll bars.
-				_content._scroll_owner._updateScrollBars();
+				_content._scroll_owner._requestScrollUpdate();
 			});
 			_e.addContentDirect(_e.scroll_container);
 			if _e.scroll_x {
@@ -365,6 +383,18 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 			if _e.scroll_x && _e.scroll_container.auto_width {
 				flexpanel_node_style_set_width(_e.scroll_container.flex_node, 0, flexpanel_unit.auto);
 			}
+		}
+	});
+
+	self.addEvent(LUI_EV_SIZE_UPDATE, function(_e) {
+		if _e.scroll_x || _e.scroll_y {
+			_e._requestScrollUpdate();
+		}
+	});
+
+	self.addEvent(LUI_EV_STYLE_UPDATE, function(_e) {
+		if _e.scroll_x || _e.scroll_y {
+			_e._requestScrollUpdate();
 		}
 	});
 
@@ -426,9 +456,9 @@ function LuiScrollBar(_params) : LuiBase({x: 0, y: 0, width: 1, height: 1}) cons
 		if _pointer >= _bar.thumb_offset && _pointer <= _bar.thumb_offset + _bar.thumb_length return;
 		var _delta = _pointer < _bar.thumb_offset ? -_bar.page : _bar.page;
 		if _e._horizontal {
-			_area.scroll_target_offset_x = clamp(_area.scroll_offset_x - _delta, _bar.limit, 0);
+			_area.scrollTo(_area.scroll_offset_x - _delta);
 		} else {
-			_area.scroll_target_offset_y = clamp(_area.scroll_offset_y - _delta, _bar.limit, 0);
+			_area.scrollTo(undefined, _area.scroll_offset_y - _delta);
 		}
 	});
 }
@@ -496,10 +526,10 @@ function LuiScrollThumb(_params = {}) : LuiButton({x: 0, y: 0, width: 1, height:
 		var _panel = _e._panel;
 		if _e._horizontal {
 			_e._grab_fraction = clamp(_e.drag_offset_x / _e.width, 0, 1);
-			_panel.scroll_target_offset_x = _panel.scroll_offset_x;
+			_panel.scrollTo(_panel.scroll_offset_x, undefined, true);
 		} else {
 			_e._grab_fraction = clamp(_e.drag_offset_y / _e.height, 0, 1);
-			_panel.scroll_target_offset_y = _panel.scroll_offset_y;
+			_panel.scrollTo(undefined, _panel.scroll_offset_y, true);
 		}
 	});
 
@@ -511,13 +541,10 @@ function LuiScrollThumb(_params = {}) : LuiButton({x: 0, y: 0, width: 1, height:
 		var _position = _pointer - _bar.start - _e._grab_fraction * _bar.thumb_length;
 		var _offset = clamp(_position / _bar.travel, 0, 1) * _bar.limit;
 		if _e._horizontal {
-			_panel.scroll_offset_x = _offset;
-			_panel.scroll_target_offset_x = _offset;
+			_panel.scrollTo(_offset, undefined, true);
 		} else {
-			_panel.scroll_offset_y = _offset;
-			_panel.scroll_target_offset_y = _offset;
+			_panel.scrollTo(undefined, _offset, true);
 		}
-		_panel._requestScrollUpdate();
 	});
 
 	self.addEvent(LUI_EV_DRAG_END, function(_e) {
