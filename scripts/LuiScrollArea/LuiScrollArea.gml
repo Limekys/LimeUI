@@ -293,7 +293,7 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 			while !is_undefined(_hit) {
 				if _hit == self {
 					if !_hit_can_drag {
-						self._drag_origin = {x: _mx, y: _my};
+						self._drag_origin = {x: _mx, y: _my, active: false};
 					}
 					break;
 				}
@@ -310,12 +310,18 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		if !_allowed || !_held || !is_undefined(self.main_ui.dragging_element) {
 			self._drag_origin = undefined;
 		} else if !is_undefined(self._drag_origin) {
+			var _drag = self._drag_origin;
 			var _drag_x = device_mouse_x_to_gui(0);
 			var _drag_y = device_mouse_y_to_gui(0);
-			self.scroll_target_offset_x += _drag_x - self._drag_origin.x;
-			self.scroll_target_offset_y += _drag_y - self._drag_origin.y;
-			self._drag_origin.x = _drag_x;
-			self._drag_origin.y = _drag_y;
+			var _dx = self.scroll_x ? _drag_x - _drag.x : 0;
+			var _dy = self.scroll_y ? _drag_y - _drag.y : 0;
+			if _drag.active || _dx * _dx + _dy * _dy > sqr(LUI_SCROLL_DRAG_DEAD_ZONE) {
+				_drag.active = true;
+				self.scroll_target_offset_x += _dx;
+				self.scroll_target_offset_y += _dy;
+				_drag.x = _drag_x;
+				_drag.y = _drag_y;
+			}
 		}
 
 		var _min_x = self.scroll_x ? self._getMinScrollOffset(true) : 0;

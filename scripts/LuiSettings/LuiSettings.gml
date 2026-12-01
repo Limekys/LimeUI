@@ -15,3 +15,4 @@
 #macro LUI_DEFAULT_ALERT_BLUR			5		// Default backdrop blur strength for alert dialogs
 #macro LUI_INVERT_SCROLL_X				false	// Reverse horizontal mouse wheel scrolling
 #macro LUI_INVERT_SCROLL_Y				false	// Reverse vertical mouse wheel scrolling
+#macro LUI_SCROLL_DRAG_DEAD_ZONE		8		// Drag activation distance in GUI pixels
