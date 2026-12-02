@@ -624,8 +624,8 @@ function demoBuildShowcaseStressTest(_demo) {
 	var _benchmark = new DemoShowcaseWindowBenchmark(_demo);
 	_demo._showcase_benchmark = _benchmark;
 	return [
-		new LuiRow().setGap(8).addContent([
-			new LuiButton({text: "Spawn windows"}).setData("demo", _demo).addEvent(LUI_EV_CLICK, function(_e) {
+		new LuiRow().setGap(8).setFlexWrap(flexpanel_wrap.wrap).addContent([
+			new LuiButton({text: "Spawn windows", width: 160}).setFlexShrink(1).setData("demo", _demo).addEvent(LUI_EV_CLICK, function(_e) {
 				var _ui = _e.main_ui;
 				var _demo = _e.getData("demo");
 				for (var i = 0; i < 3; i++) {
@@ -640,7 +640,7 @@ function demoBuildShowcaseStressTest(_demo) {
 					array_push(_demo._showcase_stress_windows, _window);
 				}
 			}),
-			new LuiButton({text: "Open modal alert"}).addEvent(LUI_EV_CLICK, function(_e) {
+			new LuiButton({text: "Open modal alert", width: 176}).setFlexShrink(1).addEvent(LUI_EV_CLICK, function(_e) {
 				_e.main_ui.alert({text: "Stress-test alert"});
 			})
 		]),
@@ -685,20 +685,20 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 	self._report_lines = [];
 	self._results = new LuiColumn().setGap(4);
 	self._status = _demo._showcaseText("Window benchmark ready", 36);
-	self._start_button = new LuiButton({text: "Start window benchmark"}).setData("benchmark", self)
+	self._start_button = new LuiButton({text: "Start window benchmark", width: 232}).setFlexShrink(1).setData("benchmark", self)
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").start();
 		});
-	self._cache_button = new LuiButton({text: "Compare window caches"}).setData("benchmark", self)
+	self._cache_button = new LuiButton({text: "Compare window caches", width: 232}).setFlexShrink(1).setData("benchmark", self)
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").start(true);
 		});
-	self._stop_button = new LuiButton({text: "Stop"}).setData("benchmark", self).deactivate()
+	self._stop_button = new LuiButton({text: "Stop", width: 72}).setFlexShrink(1).setData("benchmark", self).deactivate()
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").stop();
 		});
 	self.page = new LuiColumn().setGap(8).addContent([
-		new LuiRow().setGap(8).addContent([self._start_button, self._cache_button, self._stop_button]),
+		new LuiRow().setGap(8).setFlexWrap(flexpanel_wrap.wrap).addContent([self._start_button, self._cache_button, self._stop_button]),
 		self._status, self._results
 	]);
 
@@ -934,20 +934,20 @@ function DemoShowcaseScrollBenchmark(_demo) constructor {
 		.setGap(0).setPadding(8).setMouseIgnoreAll();
 	self._status = _demo._showcaseText("Ready", 38);
 	self._results_panel = new LuiColumn().setGap(4);
-	self._start_button = new LuiButton({text: "Start benchmark"}).setData("benchmark", self)
+	self._start_button = new LuiButton({text: "Start benchmark", width: 176}).setFlexShrink(1).setData("benchmark", self)
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").start();
 		});
-	self._stop_button = new LuiButton({text: "Stop benchmark"}).setData("benchmark", self).deactivate()
+	self._stop_button = new LuiButton({text: "Stop benchmark", width: 168}).setFlexShrink(1).setData("benchmark", self).deactivate()
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").stop();
 		});
-	self._profile_button = new LuiButton({text: "Profile scroll"}).setData("benchmark", self)
+	self._profile_button = new LuiButton({text: "Profile scroll", width: 152}).setFlexShrink(1).setData("benchmark", self)
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").start(true);
 		});
 	self.page = [
-		new LuiRow().setGap(8).addContent([self._start_button, self._profile_button, self._stop_button]),
+		new LuiRow().setGap(8).setFlexWrap(flexpanel_wrap.wrap).addContent([self._start_button, self._profile_button, self._stop_button]),
 		self._status, self._panel, self._results_panel
 	];
 

@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.313469,
+  "duration":0.27172336,
   "exportDir":"",
   "name":"sndDeniedClick",
   "parent":{

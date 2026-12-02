@@ -94,10 +94,11 @@ self._showcaseOpenPage = function(_button) {
 	_content.destroyContent();
 	_content.scrollTo(undefined, 0, true);
 
-	_content.addContent([
-		self._showcaseText(_page.title, 46).setLocalStyle({color_text: #9BE7D5}),
-		self._showcaseText(_page.description, 64)
-	]);
+	_content.addContent(self._showcaseText(_page.title, 46).setLocalStyle({color_text: #9BE7D5}));
+	var _description = _page[$ "description"];
+	if !is_undefined(_description) {
+		_content.addContent(self._showcaseText(_description, 64));
+	}
 	_content.addContent(_page.build(id));
 }
 
@@ -135,13 +136,14 @@ var _sections = [
 				new LuiBox({width: "50%", height: 32, color: #58BFA5, alpha: 1}).alignRight()
 			]);
 			var _row = new LuiRow().setGap(16).setFlexWrap(flexpanel_wrap.wrap).addContent([
-				new LuiBox({width: 128, height: 48, color: #487AD9, alpha: 1}),
-				new LuiBox({width: 128, height: 48, color: #58BFA5, alpha: 1}),
-				new LuiBox({width: 128, height: 48, color: #BB85E8, alpha: 1})
+				new LuiBox({width: 128, height: 48, color: #487AD9, alpha: 1}).setFlexShrink(1),
+				new LuiBox({width: 128, height: 48, color: #58BFA5, alpha: 1}).setFlexShrink(1),
+				new LuiBox({width: 128, height: 48, color: #BB85E8, alpha: 1}).setFlexShrink(1)
 			]);
 			var _anchor = new LuiPanel({height: 144}).addContent(
 				new LuiAbsoluteContainer({x: 0, y: 0, r: 0, b: 0}).addContent(
-					new LuiButton({text: "Bottom right", r: 12, b: 12, width: 144, height: 40}).setPositionAbsolute()
+					new LuiButton({text: "Bottom right", r: 12, b: 12, width: "80%", height: 40})
+						.setMaxWidth(144).setPositionAbsolute()
 				)
 			);
 			return [new LuiContainer().setGap(16).addContent([_stack, _demo._showcaseText("Wrapping row"), _row, _anchor])];
@@ -183,8 +185,8 @@ var _sections = [
 					_e.getData("status").setText($"Activations: {_count}");
 				});
 			return [_button, new LuiButton({text: "Custom color and icon", color: #356C8C}).setIcon(sIconPalette, 0.5),
-				new LuiButton({text: "Long label with padding", width: 168, height: 48}).setIcon(sIconPalette, 0.5),
-				new LuiButton({text: "Asymmetric padding", width: 216, height: 56}).setPadding([20, 8, 4, 32]),
+				new LuiButton({text: "Long label with padding", height: 48}).setMaxWidth(168).setIcon(sIconPalette, 0.5),
+				new LuiButton({text: "Asymmetric padding", height: 56}).setMaxWidth(216).setPadding([20, 8, 4, 32]),
 				new LuiButton({text: "Disabled"}).deactivate(), _status];
 		}
 	},
@@ -303,7 +305,7 @@ var _sections = [
 			for (var i = 0; i < array_length(_cases); i++) {
 				var _mode = _cases[i];
 				array_push(_examples, _demo._showcaseText(_mode[0]));
-				array_push(_examples, new LuiPanel({width: 512, height: 70}).addContent(
+				array_push(_examples, new LuiPanel({height: 70}).setMaxWidth(512).addContent(
 					new LuiText({value: _value, overflow: _mode[1]}).setFullSize()
 				));
 			}
@@ -330,11 +332,11 @@ var _sections = [
 		build: function(_demo) {
 			return [
 				_demo._showcaseText("Original aspect"),
-				new LuiImage({value: sHamburger, width: 176, height: 112}),
+				new LuiImage({value: sHamburger, height: 112}).setMaxWidth(176),
 				_demo._showcaseText("Stretched"),
-				new LuiImage({value: sHamburger, width: 224, height: 72, maintain_aspect: false}),
+				new LuiImage({value: sHamburger, height: 72, maintain_aspect: false}).setMaxWidth(224),
 				_demo._showcaseText("Tinted at 60% opacity"),
-				new LuiImage({value: sHamburger, width: 176, height: 112, color: #93D7FC, alpha: 0.6})
+				new LuiImage({value: sHamburger, height: 112, color: #93D7FC, alpha: 0.6}).setMaxWidth(176)
 			];
 		}
 	},
@@ -344,15 +346,15 @@ var _sections = [
 		build: function(_demo) {
 			var _status = _demo._showcaseText("Click an image");
 			return [
-				new LuiImageButton({value: sHamburger, width: 100, height: 92}).setTooltip("Hamburger")
+				new LuiImageButton({value: sHamburger, height: 92}).setMaxWidth(100).setTooltip("Hamburger")
 					.setData("status", _status).addEvent(LUI_EV_CLICK, function(_e) {
 						_e.getData("status").setText("Hamburger selected");
 					}),
-				new LuiImageButton({value: sBoxDemo, width: 100, height: 92}).setTooltip("Box")
+				new LuiImageButton({value: sBoxDemo, height: 92}).setMaxWidth(100).setTooltip("Box")
 					.setData("status", _status).addEvent(LUI_EV_CLICK, function(_e) {
 						_e.getData("status").setText("Box selected");
 					}),
-				new LuiImageButton({value: sLogoDemo, width: 100, height: 92}).deactivate(),
+				new LuiImageButton({value: sLogoDemo, height: 92}).setMaxWidth(100).deactivate(),
 				_status
 			];
 		}
@@ -361,8 +363,8 @@ var _sections = [
 		title: "LuiSurface",
 		description: "Display a GameMaker surface at different sizes and opacities. The patterned source is rendered once and restored if it is lost.",
 		build: function(_demo) {
-			var _normal = new LuiSurface({width: 224, height: 112});
-			var _stretch = new LuiSurface({width: 276, height: 64, alpha: 0.55, maintain_aspect: false});
+			var _normal = new LuiSurface({height: 112}).setMaxWidth(224);
+			var _stretch = new LuiSurface({height: 64, alpha: 0.55, maintain_aspect: false}).setMaxWidth(276);
 			_demo._showcase_surface_views = [_normal, _stretch];
 			return [_demo._showcaseText("Original aspect"), _normal, _demo._showcaseText("Stretched at 55% opacity"), _stretch];
 		}
@@ -386,9 +388,9 @@ var _sections = [
 		description: "A circular progress indicator. Compare an empty ring, a partially filled ring, and a complete ring.",
 		build: function(_demo) {
 			return [new LuiRow().setGap(16).setFlexWrap(flexpanel_wrap.wrap).addContent([
-				new LuiProgressRing({width: 100, height: 100, value: 0, display_value: true}),
-				new LuiProgressRing({width: 100, height: 100, value: 65, color: #69BAEB, display_value: true}),
-				new LuiProgressRing({width: 100, height: 100, value: 100, display_value: true})
+				new LuiProgressRing({width: 100, height: 100, value: 0, display_value: true}).setFlexShrink(1),
+				new LuiProgressRing({width: 100, height: 100, value: 65, color: #69BAEB, display_value: true}).setFlexShrink(1),
+				new LuiProgressRing({width: 100, height: 100, value: 100, display_value: true}).setFlexShrink(1)
 			])];
 		}
 	},
@@ -426,7 +428,7 @@ var _sections = [
 		description: "Drag and resize a floating window. Open the cached test window to see which interactions redraw its surface.",
 		build: function(_demo) {
 			var _status = _demo._showcaseText("Open the cached test window to see bake counts.", 52);
-			var _direct = new LuiButton({text: "Open window"}).addEvent(LUI_EV_CLICK, function(_e) {
+			var _direct = new LuiButton({text: "Open window", width: 144}).setFlexShrink(1).addEvent(LUI_EV_CLICK, function(_e) {
 				var _ui = _e.main_ui;
 				var _window = new LuiWindow({title: "Showcase window", x: _ui.width * 0.35, y: _ui.height * 0.25,
 					width: 360, height: 260, min_width: 240, min_height: 160, scroll_y: true, allow_resize: true});
@@ -440,7 +442,8 @@ var _sections = [
 				]);
 				_ui.addContent(_window);
 			});
-			var _cached = new LuiButton({text: "Open cached test window"}).setData({demo: _demo, status: _status})
+			var _cached = new LuiButton({text: "Open cached test window", width: 232}).setFlexShrink(1)
+				.setData({demo: _demo, status: _status})
 				.addEvent(LUI_EV_CLICK, function(_e) {
 					var _demo = _e.getData("demo");
 					var _check = _demo._showcase_window_cache;
@@ -474,7 +477,7 @@ var _sections = [
 					};
 					_ui._cache_probe = _demo._showcase_window_cache;
 				});
-			return [new LuiRow().setGap(8).addContent([_direct, _cached]), _status];
+			return [new LuiRow().setGap(8).setFlexWrap(flexpanel_wrap.wrap).addContent([_direct, _cached]), _status];
 		}
 	},
 	{
@@ -572,11 +575,13 @@ var _sections = [
 		title: "LuiLayer",
 		description: "A cached layer composites its children together. Change the group opacity and compare the overlapping shapes.",
 		build: function(_demo) {
-			var _stage = new LuiPanel({height: 176});
+			var _stage = new LuiPanel({height: 176}).setMaxWidth(224);
 			var _layer = new LuiLayer({x: 0, y: 0, r: 0, b: 0});
 			_layer.addContent([
-				new LuiBox({x: 24, y: 24, width: 120, height: 96, color: #4D83D1, alpha: 1}).setPositionAbsolute(),
-				new LuiBox({x: 80, y: 48, width: 120, height: 96, color: #63BD9A, alpha: 1}).setPositionAbsolute()
+				new LuiBox({x: 24, y: 24, width: "58%", height: 96, color: #4D83D1, alpha: 1})
+					.setMaxWidth(120).setPositionAbsolute(),
+				new LuiBox({r: 24, y: 48, width: "58%", height: 96, color: #63BD9A, alpha: 1})
+					.setMaxWidth(120).setPositionAbsolute()
 			]);
 			_stage.addContent(_layer);
 			return [
@@ -591,7 +596,7 @@ var _sections = [
 		title: "LuiTween",
 		description: "Animate visual properties with easing. The sample rotates and fades while its Flex layout stays fixed.",
 		build: function(_demo) {
-			var _image = new LuiImage({value: sBoxDemo, width: 100, height: 100}).alignCenter().setCacheAsSurface(true);
+			var _image = new LuiImage({value: sBoxDemo, height: 100}).setMaxWidth(100).alignCenter().setCacheAsSurface(true);
 			return [
 				new LuiPanel({height: 168}).centerContent().addContent(_image),
 				new LuiButton({text: "Play animation"}).setData("image", _image).addEvent(LUI_EV_CLICK, function(_e) {
@@ -606,7 +611,7 @@ var _sections = [
 		title: "Materials and masks",
 		description: "A shader can tint an element or mask a whole group. Compare the original sprite, grayscale, and a circular mask.",
 		build: function(_demo) {
-			var _gray = new LuiImage({value: sHamburger, width: 136, height: 136});
+			var _gray = new LuiImage({value: sBackground1});
 			if shader_is_compiled(shd_lui_grayscale) {
 				var _material = luiMaterial(shd_lui_grayscale, function(_element, _material) {
 					shader_set_uniform_f(_material.amount_uniform, 1);
@@ -616,14 +621,25 @@ var _sections = [
 					_gray.setMaterial(_material);
 				}
 			}
-			var _mask = new LuiBox({width: 136, height: 136, color: #386984, alpha: 1})
-				.addContent(new LuiImage({value: sHamburger}).setFullSize())
+			var _mask = new LuiContainer()
+				.addContent(new LuiImage({value: sBackground1}).setFullSize())
 				.setMaterial(luiMaskMaterial(shd_lui_mask, spr_mask_circle));
-			return [
-				_demo._showcaseText("Original"), new LuiImage({value: sHamburger, width: 136, height: 136}),
-				_demo._showcaseText("Grayscale shader"), _gray,
-				_demo._showcaseText("Sprite mask"), _mask
+			var _examples = [
+				{title: "Original", image: new LuiImage({value: sBackground1})},
+				{title: "Grayscale shader", image: _gray},
+				{title: "Sprite mask", image: _mask}
 			];
+			var _cards = [];
+			for (var i = 0; i < array_length(_examples); i++) {
+				var _example = _examples[i];
+				var _image = _example.image.setMaxWidth(200).setMaxHeight(200);
+				flexpanel_node_style_set_aspect_ratio(_image.flex_node, 1);
+				var _title = _demo._showcaseText(_example.title).setTextHalign(fa_center).setLocalStyle({color_text: #253244});
+				var _card = new LuiBox({color: #E8EEF4, alpha: 1, corner_radius: 32})
+					.setMaxWidth(250).setPadding(16).setGap(8).centerContent().addContent([_title, _image]);
+				array_push(_cards, _card);
+			}
+			return _cards;
 		}
 	},
 	{
@@ -632,7 +648,7 @@ var _sections = [
 		build: function(_demo) {
 			_demo._showcase_bound_value = false;
 			var _status = _demo._showcaseText("No pointer event yet");
-			var _panel = new LuiPanel().setPadding(64).setData("status", _status)
+			var _panel = new LuiPanel().setPadding([64, 16, 64, 16]).setData("status", _status)
 				.addEvent(LUI_EV_POINTER_CLICK, function(_e, _data) {
 					var _button = _data.button == mb_right ? "Right" : "Left";
 					_e.getData("status").setText($"{_button} click from {_data.target.name}");
@@ -684,6 +700,39 @@ var _sections = [
 			_demo._showcase_benchmark = _benchmark;
 			return _benchmark.page;
 		}
+	},
+	{group: "PROJECT"},
+	{
+		title: "About",
+		build: function(_demo) {
+			var _links = [
+				{sprite: sDiscord_64px, tooltip: "My Discord server", url: "https://discord.gg/3bfQdhDVkC"},
+				{sprite: sTelegram_64px, tooltip: "My Telegram channel", url: "https://t.me/+iOeTrZOG8QhiZTQ6"},
+				{sprite: sTwitch_64px, tooltip: "My Twitch channel", url: "https://www.twitch.tv/limekys"},
+				{sprite: sTwitter_64px, tooltip: "My X (Twitter)", url: "https://x.com/Limekys"},
+				{sprite: sVkontakte_64px, tooltip: "My VK group", url: "https://vk.com/limekys_games"},
+				{sprite: sYoutube_64px, tooltip: "My Youtube channel", url: "https://www.youtube.com/@Limekys"},
+				{sprite: sDonate, tooltip: "Donate!", url: "https://www.donationalerts.com/r/limekys"}
+			];
+			var _buttons = new LuiRow().setGap(16).setFlexWrap(flexpanel_wrap.wrap);
+			for (var i = 0; i < array_length(_links); i++) {
+				var _link = _links[i];
+				var _button = new LuiImageButton({value: _link.sprite, width: 64, height: 64})
+					.setFlexShrink(0).setTooltip(_link.tooltip).setData("url", _link.url)
+					.addEvent(LUI_EV_CLICK, function(_e) {
+						url_open(_e.getData("url"));
+					});
+				_buttons.addContent(_button);
+			}
+			return [
+				new LuiRow({height: 64}).setGap(16).addContent([
+					new LuiImage({value: sLimekysAvatar, width: 64, height: 64}).setFlexShrink(0),
+					_demo._showcaseText("Hi, i am Limekys, and this is my UI system!", 64)
+				]),
+				_buttons,
+				_demo._showcaseText("LimeUI version: " + LIMEUI_VERSION).setTextHalign(fa_right)
+			];
+		}
 	}
 ];
 
@@ -691,7 +740,7 @@ var _sections = [
 
 var _layout = new LuiRow().setFullSize();
 var _sidebar = new LuiPanel({width: "20%", height: "100%", min_width: 220, scroll_y: true}).setFlexShrink(0);
-self._showcase_content = new LuiPanel({width: "80%", height: "100%", min_width: 0, scroll_y: true}).setFlexShrink(0);
+self._showcase_content = new LuiPanel({width: "80%", height: "100%", min_width: 0, scroll_y: true}).setFlexShrink(1);
 _sidebar.setPadding(8).setGap(4).setLocalStyle({color_primary: #272C3A});
 self._showcase_content.setPadding(20).setLocalStyle({color_primary: #343A4A});
 self.my_ui.addContent(_layout);
