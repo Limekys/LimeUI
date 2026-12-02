@@ -1,11 +1,18 @@
+/// @title LuiMessage
+/// @category Containers
+/// @constructor
+/// @func LuiMessage([_params], [_default_backdrop_blur])
 ///@desc Modal message dialog widget.
+/// Inherits from [LuiBox](containers-luibox).
+///
 /// Available parameters:
-/// text - message text (default: "")
-/// content - custom element or array of elements displayed in place of the message text
-/// backdrop_blur - Gaussian blur strength for the LimeUI content behind the dialog
-/// button_text - button label (default: "OK")
-/// width - dialog panel width (default: LUI_AUTO)
-/// height - dialog panel height (default: LUI_AUTO)
+///
+/// - text - message text (default: "")
+/// - content - custom element or array of elements displayed in place of the message text
+/// - backdrop_blur - Gaussian blur strength for the LimeUI content behind the dialog
+/// - button_text - button label (default: "OK")
+/// - width - dialog panel width (default: LUI_AUTO)
+/// - height - dialog panel height (default: LUI_AUTO)
 ///@arg {Struct} [_params] Struct with parameters
 ///@arg {Real} [_default_backdrop_blur] Blur strength used when backdrop_blur is omitted
 function LuiMessage(_params = {}, _default_backdrop_blur = 0) : LuiBox(_params) constructor {
@@ -20,6 +27,7 @@ function LuiMessage(_params = {}, _default_backdrop_blur = 0) : LuiBox(_params) 
 	
 	// PUBLIC API
 
+	/// @method close()
 	///@desc Close the message dialog
 	static close = function() {
 		self.destroy();

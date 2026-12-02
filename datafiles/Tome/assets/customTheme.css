@@ -1,0 +1,46 @@
+:root {
+    --placeholder: var(--theme-color);
+}
+
+.content h1 {
+    font-size: 3.0em;
+    /*color: #2c3e50; */
+    margin-bottom: 0.5em;
+}
+
+.content h2 {
+    font-size: 1.8em;
+    /*color: rgb(170, 228, 35); */
+    margin-bottom: 0.5em;
+}
+
+.tome-group-header {
+    font-size: 3.0em;
+    color: var(--theme-color);
+    margin-top: 2em;
+    margin-bottom: 1em;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 0.5em;
+}
+
+.tome-function {
+    margin-left: 2em;
+}
+
+.tome-type-separator{
+    color: var(--theme-color);
+}
+
+.tome-methods-header {
+    font-size: 2em;
+    color: var(--theme-color);
+    margin-bottom: 0.5em;
+
+    
+    strong {
+        font-size: inherit;
+        color: inherit;
+        margin-top: inherit;
+        margin-bottom: inherit;
+    };
+}

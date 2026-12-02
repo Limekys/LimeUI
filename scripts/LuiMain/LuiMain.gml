@@ -1,7 +1,17 @@
+/// @title LuiMain
+/// @category Foundations
+/// @constructor
+/// @func LuiMain([_params])
 ///@desc Main UI container which would control and render your UI.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// width (w), height (h) - Initial size in pixels or as a percentage of the GUI. Defaults to GUI dimensions.
-/// auto_fit_gui - Follow the GUI dimensions on update. Defaults to true when no initial dimensions are specified.
+///
+/// - width - Initial width in pixels or as a percentage of the GUI width. Defaults to the GUI width.
+/// - w - Alias for width.
+/// - height - Initial height in pixels or as a percentage of the GUI height. Defaults to the GUI height.
+/// - h - Alias for height.
+/// - auto_fit_gui - Follow the GUI dimensions on update. Defaults to true when no initial dimensions are specified.
 ///@arg {Struct} [_params] Root UI parameters
 function LuiMain(_params = {}) : LuiBase() constructor {
 	// Root state
@@ -90,7 +100,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// LAYOUT AND SCREEN GRID
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _recalculateScreenGrid = function() {
 		var _cols = ceil(display_get_gui_width() / LUI_GRID_SIZE);
 		var _rows = ceil(display_get_gui_height() / LUI_GRID_SIZE);
@@ -106,8 +118,10 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return self;
 	}
 
+	/// @pass true
 	///@desc Calculates and applies each requested Flex layout from the root.
 	///@ignore
+	/// @pass false
 	static _flushFlexLayout = function() {
 		// Allow one follow-up pass for requests raised by layout callbacks.
 		for (var _pass = 0; _pass < 2 && self._flex_layout_dirty; _pass++) {
@@ -117,7 +131,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _flushLayoutMoves = function() {
 		var _pending = self._pending_layout_moves;
 		var _count = array_length(_pending);
@@ -138,7 +154,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return _applied;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _flushScrollUpdates = function() {
 		for (var i = array_length(self._active_scroll_areas) - 1; i >= 0; i--) {
 			var _area = self._active_scroll_areas[i];
@@ -164,6 +182,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// PUBLIC API
 
+	/// @method bindShortcut(_key, _callback)
 	///@desc Registers or replaces a global shortcut for a key press.
 	///@arg {Real} _key GameMaker keyboard key code
 	///@arg {Function} _callback Callback receiving this LuiMain instance
@@ -174,6 +193,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return self;
 	}
 
+	/// @method unbindShortcut(_key)
 	///@desc Removes the shortcut registered for a key.
 	///@arg {Real} _key GameMaker keyboard key code
 	///@return {Struct} This LuiMain instance
@@ -187,6 +207,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return self;
 	}
 
+	/// @method getElement(_name, [_warn])
 	///@desc Get element by name
 	///@arg {String} _name Element name
 	///@arg {Bool} [_warn] Log a warning when the name is absent
@@ -201,6 +222,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return -1;
 	}
 
+	/// @method getElementsByTag(_tag)
 	///@desc Returns an independent array of elements with the given case-sensitive tag.
 	///@arg {String} _tag Element tag
 	///@return {Array} Matching elements in registration order
@@ -213,18 +235,21 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return _result;
 	}
 
+	/// @method isInteracting()
 	///@desc Return true if we interacting with UI at the moment with mouse or keyboard
 	///@return {bool}
 	static isInteracting = function() {
 		return self.isInteractingKeyboard() || self.isInteractingMouse();
 	}
 
+	/// @method isInteractingMouse()
 	///@desc Return true if we interacting with UI at the moment with mouse
 	///@return {bool}
 	static isInteractingMouse = function() {
 		return self.visible && !self.deactivated && !is_undefined(self.topmost_hovered_element);
 	}
 
+	/// @method isInteractingKeyboard()
 	///@desc Return true if we interacting with UI at the moment with keyboard
 	///@return {bool}
 	static isInteractingKeyboard = function() {
@@ -233,6 +258,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 				|| !is_undefined(self._activeModal()));
 	}
 
+	/// @method isInputAllowed(_element)
 	///@desc Returns whether a widget can handle input with the current modal open.
 	///@arg {Struct} _element Widget requesting input
 	static isInputAllowed = function(_element) {
@@ -241,6 +267,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return is_undefined(_modal) || self._isInSubtree(_element, _modal);
 	}
 
+	/// @method animate(target_element, property, end_value, duration, [easing_func])
 	///@desc Create animation for any variables of target element
 	static animate = function(target_element, property, end_value, duration, easing_func = luiEaseOutQuad) {
 
@@ -260,6 +287,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return _tween;
 	}
 
+	/// @method alert([_params])
 	///@desc Shows a modal dialog with backdrop blur by default. Set backdrop_blur to 0 to disable it.
 	///@arg {Struct} [_params] Message options: text, content, button_text, width, height, backdrop_blur
 	///@return {Struct} The opened LuiMessage
@@ -269,6 +297,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return _message;
 	}
 
+	/// @method showFocusFrame([_display])
 	///@desc Controls the focus rectangle. Arrow keys show it and a mouse press hides it.
 	///@arg {bool} _display
 	static showFocusFrame = function(_display = true) {
@@ -278,22 +307,26 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @method displayFocusedElement(_display)
 	///@desc Use showFocusFrame() to control the keyboard focus frame.
 	///@deprecated
 	static displayFocusedElement = function(_display) {
 		self.showFocusFrame(_display);
 	}
 
+	/// @method nextDebugMode()
 	///@desc Cycles the diagnostic overlay through modes 0 (off) to 3 (advanced).
 	static nextDebugMode = function() {
 		self.debug_overlay_mode = (self.debug_overlay_mode + 1) mod 4;
 	}
 
+	/// @method toggleDebugGrid()
 	///@desc Toggles the diagnostic grid for this UI.
 	static toggleDebugGrid = function() {
 		self.show_debug_grid = !self.show_debug_grid;
 	}
 
+	/// @method fitToGui()
 	///@desc Sets the root size to the current GUI dimensions.
 	///@return {Struct} This LuiMain instance
 	static fitToGui = function() {
@@ -303,6 +336,8 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	// FRAME UPDATE
 
 	self._base_update = method(self, update);
+	/// @method update([_delta_time], [_metrics])
+	///@desc Update input, layout and animations. Call once per frame in Step.
 	///@arg {Real} [_delta_time] Frame delta in seconds, defaults to 1.
 	///@arg {Struct} [_metrics] Optional output for tree and layout CPU timings in microseconds
 	/// Set measure_layout_details to true to profile visibility invalidation and screen grid updates.
@@ -544,6 +579,8 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// FRAME RENDER
 
+	/// @method render([_metrics])
+	///@desc Draw the UI. Call from Draw GUI.
 	///@arg {Struct} [_metrics] Optional CPU timings in microseconds and counts for first bakes, rebakes, and surface recreations
 	/// Set cache_bake_target to an element to count only its bakes.
 	self.render = function(_metrics = undefined) {
@@ -681,7 +718,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// INPUT AND MODALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _activateElement = function(_element, _event = LUI_EV_CLICK) {
 		if self.isInputAllowed(_element) {
 			_element._dispatchEvent(_event);
@@ -690,7 +729,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// KEYBOARD INPUT
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateKeyboardInput = function(_mouse_pressed) {
 		var _modal = self._activeModal();
 		if !_mouse_pressed && self._updateKeyboardEdit() {
@@ -721,7 +762,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateKeyboardShortcuts = function() {
 		var _focused = self.element_in_focus;
 		if !is_undefined(_focused) && self.isInputAllowed(_focused) && _focused._blocks_keyboard_shortcuts return false;
@@ -752,7 +795,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return false;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _findShortcutElement = function(_root) {
 		var _best = undefined;
 		for (var i = array_length(self._shortcut_elements) - 1; i >= 0; i--) {
@@ -772,7 +817,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return _best;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateKeyboardNavigation = function() {
 		var _dx = (keyboard_check_pressed(vk_right) ? 1 : 0) - (keyboard_check_pressed(vk_left) ? 1 : 0);
 		var _dy = (keyboard_check_pressed(vk_down) ? 1 : 0) - (keyboard_check_pressed(vk_up) ? 1 : 0);
@@ -797,7 +844,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return true;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateKeyboardEdit = function() {
 		var _target = self._keyboard_edit_target;
 		if is_undefined(_target) return false;
@@ -817,7 +866,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return true;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _keyboardFocusRoot = function() {
 		for (var i = array_length(self._open_popups) - 1; i >= 0; i--) {
 			var _panel = self._open_popups[i].panel;
@@ -826,13 +877,17 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return self._activeModal() ?? self;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _hasFocusListener = function(_element, _event) {
 		var _listeners = _element.event_listeners[$ _event];
 		return is_array(_listeners) && array_length(_listeners) > 0;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _isKeyboardFocusable = function(_element) {
 		return _element._keyboard_focusable
 			?? (!_element.ignore_mouse && (self._hasFocusListener(_element, LUI_EV_CLICK)
@@ -841,7 +896,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 				|| self._hasFocusListener(_element, LUI_EV_KEYBOARD_ADJUST)));
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _moveKeyboardFocus = function(_dx, _dy) {
 		var _root = self._keyboardFocusRoot();
 		var _focused = self.element_in_focus;
@@ -868,8 +925,10 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Searches layout bounds, including offscreen rows inside scroll panels.
 	///@ignore
+	/// @pass false
 	static _findKeyboardFocus = function(_element, _inside_scroll, _search) {
 		if !_element.visible || _element.is_destroyed || _element.deactivated return;
 		if !_element._intersects_clip_region && (!_inside_scroll || is_undefined(_search.origin)) return;
@@ -892,7 +951,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _scoreKeyboardFocus = function(_element, _bounds, _search) {
 		var _origin = _search.origin;
 		if is_undefined(_origin) {
@@ -916,7 +977,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _revealKeyboardFocus = function(_element) {
 		var _bounds = _element.getLayoutBounds();
 		var _node = _element;
@@ -928,7 +991,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _drawFocusFrame = function(_identity_matrix) {
 		var _focused = self.element_in_focus;
 		if is_undefined(_focused) || !self.isInputAllowed(_focused) return;
@@ -966,13 +1031,17 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// POPUPS AND POINTER ROUTING
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _registerPopup = function(_owner, _panel, _close, _place) {
 		self._unregisterPopup(_panel);
 		array_push(self._open_popups, {owner: _owner, panel: _panel, close: _close, place: _place});
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _unregisterPopup = function(_panel) {
 		for (var i = array_length(self._open_popups) - 1; i >= 0; i--) {
 			if self._open_popups[i].panel == _panel {
@@ -982,7 +1051,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _closePopupsOutside = function(_target) {
 		for (var i = array_length(self._open_popups) - 1; i >= 0; i--) {
 			var _popup = self._open_popups[i];
@@ -992,7 +1063,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updatePopups = function() {
 		for (var i = array_length(self._open_popups) - 1; i >= 0; i--) {
 			var _popup = self._open_popups[i];
@@ -1004,7 +1077,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _raiseOwnedPopups = function(_ancestor) {
 		for (var i = 0; i < array_length(self._open_popups); i++) {
 			var _popup = self._open_popups[i];
@@ -1014,7 +1089,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateRightPointer = function(_mouse_x, _mouse_y) {
 		var _pressed = mouse_check_button_pressed(mb_right);
 		var _released = mouse_check_button_released(mb_right);
@@ -1042,18 +1119,24 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _dispatchPointerClick = function(_target, _button) {
 		self._dispatchPointer(_target, LUI_EV_POINTER_CLICK, _button);
 		self._activateElement(_target, _button == mb_right ? LUI_EV_RIGHT_CLICK : LUI_EV_CLICK);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _dispatchPointer = function(_target, _event, _button) {
 		self._dispatchBubbledInput(_target, _event, {target: _target, button: _button, stop_propagation: false});
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _dispatchBubbledInput = function(_target, _event, _data) {
 		if !self.isInputAllowed(_target) return;
 		var _wheel = _event == LUI_EV_POINTER_WHEEL;
@@ -1080,8 +1163,10 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Returns topmost element on UI
 	///@ignore
+	/// @pass false
 	static _getTopmostElement = function(_mouse_x, _mouse_y) {
 		var _grid = self.main_ui._screen_grid;
 		var _cx = floor(_mouse_x / LUI_GRID_SIZE);
@@ -1107,7 +1192,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return _best;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _activeModal = function() {
 		for (var i = array_length(self._modal_stack) - 1; i >= 0; i--) {
 			var _dialog = self._modal_stack[i].dialog;
@@ -1116,7 +1203,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return undefined;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _beginScrollDrag = function(_element, _x, _y) {
 		var _ancestor = _element;
 		while !is_undefined(_ancestor) {
@@ -1131,7 +1220,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateScrollDrag = function(_x, _y, _held) {
 		var _drag = self._scroll_drag;
 		if is_undefined(_drag) return;
@@ -1142,7 +1233,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		_drag.area._dragScroll(_drag, _x, _y);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _cancelPointerDrag = function() {
 		var _drag = self.dragging_element;
 		self.dragging_element = undefined;
@@ -1156,7 +1249,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _isInSubtree = function(_element, _dialog) {
 		while !is_undefined(_element) {
 			if _element == _dialog return true;
@@ -1165,7 +1260,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return false;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _pushModal = function(_dialog, _initial_focus) {
 		var _previous_focus = self.element_in_focus;
 		_dialog._is_modal = true;
@@ -1193,7 +1290,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _popModal = function(_dialog) {
 		var _count = array_length(self._modal_stack);
 		for (var i = _count - 1; i >= 0; i--) {
@@ -1224,9 +1323,11 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// TREE DRAWING AND CLIPPING
 
+	/// @pass true
 	///@desc Draws element with its subtree.
 	/// Invariant on entry: matrix_world == _pm, scissor == _clip. Restored on exit.
 	///@ignore
+	/// @pass false
 	static _drawTree = function(_el, _pm, _pa, _clip) {
 		if !_el.visible || _el.is_destroyed || !_el._intersects_clip_region return;
 
@@ -1250,9 +1351,11 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Own draw (with own material) + children (with clipping if the element clips its content).
 	/// Invariant on entry: matrix_world == _m, scissor == _clip. Restored on exit.
 	///@ignore
+	/// @pass false
 	static _drawSelfAndChildren = function(_el, _m, _a, _clip) {
 		if is_method(_el.draw) {
 			draw_set_alpha(_a);
@@ -1295,8 +1398,10 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Next slot of the preallocated clip stack filled with (_clip ∩ children clip of _el)
 	///@ignore
+	/// @pass false
 	static _pushClip = function(_clip, _el, _m) {
 		self._clip_depth++;
 		if self._clip_depth >= array_length(self._clip_stack) {
@@ -1309,9 +1414,11 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// SURFACE CACHES
 
+	/// @pass true
 	///@desc Bottom-up: decides which elements use a cache this frame and (re)bakes dirty ones.
 	/// Cache is used for: explicit cache_as_surface, group alpha (visual_alpha < 1 with children), group material.
 	///@ignore
+	/// @pass false
 	static _prepareCaches = function(_el) {
 		if !_el.visible || _el.is_destroyed || !_el._intersects_clip_region return;
 
@@ -1342,9 +1449,11 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Renders the element and its children into a premultiplied surface.
 	/// The root's visual transform and alpha are applied only on blit.
 	///@ignore
+	/// @pass false
 	static _bakeCache = function(_el) {
 		var _pad = _el.cache_padding;
 		var _local = !is_undefined(_el._cache_bake_clip);
@@ -1417,8 +1526,10 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return true;
 	}
 
+	/// @pass true
 	///@desc Draws a cached surface (premultiplied) with group alpha and optional group material
 	///@ignore
+	/// @pass false
 	static _blitCache = function(_el, _a) {
 		var _v = floor(255 * _a);
 		var _mat = _el.material;
@@ -1448,8 +1559,10 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 
 	// MODAL BACKDROP
 
+	/// @pass true
 	///@desc Composites the root children behind the topmost blurred modal.
 	///@ignore
+	/// @pass false
 	static _drawBackdrop = function(_children, _modal_start, _matrix, _clip) {
 		var _index = 0;
 		var _radius = 0;
@@ -1544,7 +1657,9 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		return _index;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _freeBackdrop = function() {
 		if surface_exists(self._backdrop_surface) {
 			surface_free(self._backdrop_surface);

@@ -1,8 +1,15 @@
+/// @title LuiToggleSwitch
+/// @category Controls
+/// @constructor
+/// @func LuiToggleSwitch([_params])
 ///@desc A switch in the form of a small slider that can be in the on and off position
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// text
-/// value
-/// icon_spacing
+///
+/// - text
+/// - value
+/// - icon_spacing
 ///@arg {Struct} [_params] Struct with parameters
 function LuiToggleSwitch(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -19,8 +26,10 @@ function LuiToggleSwitch(_params = {}) : LuiBase(_params) constructor {
 	
 	// PUBLIC API
 
+	/// @method setText(_text)
 	///@desc Set display text (render right of element)
 	///@arg {string} _text
+	///@return {Struct} This element
 	static setText = function(_text) {
 		self.text = _text;
 		return self;
@@ -28,7 +37,9 @@ function LuiToggleSwitch(_params = {}) : LuiBase(_params) constructor {
 	
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateSlider = function() {
 		var _style = self.getStyle();
 		var _sprite_height = is_undefined(_style.sprite_toggleswitch) ? self.height : sprite_get_height(_style.sprite_toggleswitch);

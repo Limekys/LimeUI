@@ -1,11 +1,18 @@
+/// @title LuiWindow, LuiWindowHeader
+/// @category Containers
+/// @constructor
+/// @func LuiWindow([_params])
 ///@desc A draggable window with a header, similar to Windows windows
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// title
-/// show_controls
-/// control_button_size (default: 32 GUI pixels)
-/// allow_resize
-/// scroll_x
-/// scroll_y
+///
+/// - title
+/// - show_controls
+/// - control_button_size (default: 32 GUI pixels)
+/// - allow_resize
+/// - scroll_x
+/// - scroll_y
 ///@arg {Struct} [_params] Struct with parameters
 function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -30,6 +37,7 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 
 	// PUBLIC API
 
+	/// @method setCacheAsSurface(_enable)
 	///@desc Enables or disables persistent caching of this window. A position-only move can reuse the surface.
 	///@arg {Bool} _enable Enable a surface cache for this window
 	///@return {Struct} This element
@@ -42,6 +50,7 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 		return self._base_set_cache_as_surface(_enable);
 	}
 
+	/// @method setAllowResize(_allow)
 	///@desc Enables or disables resizing with the bottom-right handle.
 	///@arg {Bool} _allow Allow pointer resizing
 	///@return {Struct} This element
@@ -60,8 +69,10 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 
+	/// @method setTitle(_title)
 	///@desc Set window title
 	///@arg {string} _title
+	///@return {Struct} This element
 	static setTitle = function(_title) {
 		self.title = _title;
 		if !is_undefined(self.window_header) {
@@ -70,8 +81,10 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 
+	/// @method showControls(_show)
 	///@desc Show controls buttons or not
 	///@arg {bool} _show
+	///@return {Struct} This element
 	static showControls = function(_show) {
 		self.show_controls = _show;
 		if !is_undefined(self.window_header) {
@@ -83,18 +96,21 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 
+	/// @method getContainer()
 	///@desc Change getContainer function for compatibility with setFlex... functions
 	self.getContainer = function() {
 		self._initWindowContainer();
 		return self.window_container.getContainer();
 	}
 
+	/// @method toggleWindow()
 	///@desc Toggle window show or hide
 	static toggleWindow = function() {
 		self.window_container.setVisible(!self.window_container.visible);
 		self.ignore_mouse = !self.window_container.visible;
 	}
 
+	/// @method closeWindow()
 	///@desc Destroy window
 	static closeWindow = function() {
 		self.destroy();
@@ -102,7 +118,9 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _initHeader = function() {
 		if is_undefined(self.window_header) {
 			self.window_header = new LuiWindowHeader({title: self.title, show_controls: self.show_controls})
@@ -113,8 +131,10 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Create container
 	///@ignore
+	/// @pass false
 	static _initWindowContainer = function() {
 		if is_undefined(self.window_container) {
 			self.window_container = new LuiScrollArea({scroll_x: self._body_scroll_x, scroll_y: self._body_scroll_y}).setFlexGrow(1);
@@ -123,8 +143,10 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Moves the window in GUI coordinates while keeping its header accessible.
 	///@ignore
+	/// @pass false
 	static _moveInViewport = function(_x, _y) {
 		var _bounds = self.getLayoutBounds();
 		if self._keep_in_viewport {
@@ -206,10 +228,15 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 	});
 }
 
+/// @constructor
+/// @func LuiWindowHeader([_params])
 ///@desc Header for LuiWindow, handles dragging and contains title/buttons
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// title
-/// show_controls
+///
+/// - title
+/// - show_controls
 ///@arg {Struct} [_params] Struct with parameters
 function LuiWindowHeader(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -224,20 +251,26 @@ function LuiWindowHeader(_params = {}) : LuiBase(_params) constructor {
 
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _initTitle = function() {
 		self.text_title = new LuiText({value: self.title}).setMouseIgnore(true);
 		self._applyTitleInset(self.getStyle());
 		self.addContentDirect(self.text_title);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applyTitleInset = function(_style) {
 		if is_undefined(self.text_title) return;
 		self.text_title.setMargin([0, 0, 0, _style.window_title_inset]);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _initControlButtons = function() {
 		var _button_size = self.parent_window.control_button_size;
 		var _close_button = new LuiButton({width: _button_size, height: _button_size, text: "X", color: self.getStyle().color_semantic_error}).setPadding(0);
@@ -289,7 +322,9 @@ function LuiWindowHeader(_params = {}) : LuiBase(_params) constructor {
 	});
 }
 
+/// @pass true
 ///@ignore
+/// @pass false
 function LuiResizeHandle(_owner) : LuiBase({r: 0, b: 0}) constructor {
 	// STATE
 
@@ -300,7 +335,9 @@ function LuiResizeHandle(_owner) : LuiBase({r: 0, b: 0}) constructor {
 
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applySize = function(_style) {
 		var _size = max(1, round(_style.resize_handle_size));
 		self.setMinWidth(_size).setMinHeight(_size).setSize(_size, _size);

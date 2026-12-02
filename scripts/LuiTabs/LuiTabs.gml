@@ -1,9 +1,16 @@
+/// @title LuiTabs, LuiTab
+/// @category Containers
+/// @constructor
+/// @func LuiTabs([_params])
 ///@desc Panel with tabs
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// tab_height
-/// tab_indent
-/// scroll_x
-/// scroll_y
+///
+/// - tab_height
+/// - tab_indent
+/// - scroll_x
+/// - scroll_y
 ///@arg {Struct} [_params] Struct with parameters
 function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -21,14 +28,17 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 
 	// PUBLIC API
 
+	/// @method getContainer()
 	///@desc Returns the container that holds the tab pages.
 	self.getContainer = function() {
 		self._initPagesHost();
 		return self._pages_host.getContainer();
 	}
 
+	/// @method setTabHeight(_tab_height)
 	///@desc Set tabs height
 	///@arg {real} _tab_height
+	///@return {Struct} This element
 	static setTabHeight = function(_tab_height) {
 		self.tab_height = _tab_height;
 		if !is_undefined(self.tabs_header) {
@@ -37,8 +47,10 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 
+	/// @method setTabIndent(_tab_indent)
 	///@desc Set tabs indent
 	///@arg {real} _tab_indent
+	///@return {Struct} This element
 	static setTabIndent = function(_tab_indent) {
 		self.tab_indent = _tab_indent;
 		flexpanel_node_style_set_gap(self.flex_node, flexpanel_gutter.all_gutters, self.tab_indent);
@@ -49,6 +61,7 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 
+	/// @method addTab(_tab)
 	///@desc Appends a tab to this group.
 	///@arg {Struct} _tab LuiTab instance
 	///@return {Struct} This tab group
@@ -64,6 +77,7 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 
+	/// @method addTabs(_tabs)
 	///@desc Appends one or more tabs.
 	///@arg {Struct|Array} _tabs Tab or array of tabs
 	///@return {Struct} This tab group
@@ -75,6 +89,7 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 
+	/// @method getTab(_name)
 	///@desc Finds a tab by its element name.
 	///@arg {String} _name Tab name
 	///@return {Struct|Undefined} Matching tab, or undefined if absent
@@ -87,6 +102,7 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		return undefined;
 	}
 
+	/// @method switchTab(_new_tab)
 	///@desc Switches to a tab belonging to this group.
 	///@arg {String|Struct} _new_tab Tab name or LuiTab instance
 	static switchTab = function(_new_tab) {
@@ -106,6 +122,7 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		_new_tab.tabActivate();
 	}
 
+	/// @method deactivateAllTabs()
 	///@desc Deactivates every tab in this group.
 	static deactivateAllTabs = function() {
 		for (var i = 0, n = array_length(self.tabs); i < n; i++) {
@@ -114,12 +131,14 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		self.active_tab = undefined;
 	}
 
+	/// @method tabDeactivateAll()
 	///@desc Use deactivateAllTabs() to clear the active tab.
 	///@deprecated
 	static tabDeactivateAll = function() {
 		self.deactivateAllTabs();
 	}
 
+	/// @method removeTab(index)
 	///@desc Removes and destroys a tab and its contents.
 	///@arg {Real|String|Struct} index Zero-based index, name, or tab instance
 	///@return {Struct} This tab group
@@ -140,7 +159,9 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _initPagesHost = function() {
 		if !is_undefined(self._pages_host) return;
 		self._pages_host = new LuiScrollArea({scroll_x: self._page_scroll_x, scroll_y: self._page_scroll_y});
@@ -149,7 +170,9 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		self._pages_host.getContainer()._content_spacing_owner = self;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _attachTab = function(_tab) {
 		if _tab.is_destroyed || !is_undefined(_tab.main_ui) return;
 		_tab._initContainer();
@@ -160,7 +183,9 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _dropTab = function(_tab) {
 		if self.is_destroyed return;
 		var _index = array_get_index(self.tabs, _tab);
@@ -178,7 +203,9 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _setTabHeightFloor = function(_height) {
 		self._content_min_height = _height;
 		if !is_undefined(self.main_ui) {
@@ -257,10 +284,15 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 	});
 }
 
+/// @constructor
+/// @func LuiTab([_params])
 ///@desc Tab, used for LuiTabs.
+/// Inherits from [LuiButton](controls-luibutton).
+///
 /// Available parameters:
-/// text
-/// color
+///
+/// - text
+/// - color
 ///@arg {Struct} [_params] Struct with parameters
 function LuiTab(_params = {}) : LuiButton(_params) constructor {
 	// STATE
@@ -271,12 +303,14 @@ function LuiTab(_params = {}) : LuiButton(_params) constructor {
 
 	// PUBLIC API
 
+	/// @method getContainer()
 	///@desc Change getContainer function for compatibility with setFlex... functions
 	self.getContainer = function() {
 		self._initContainer();
 		return self.container;
 	}
 
+	/// @method setActiveState(_is_active)
 	///@desc Set active state of tab
 	///@arg {bool} _is_active
 	static setActiveState = function(_is_active) {
@@ -289,11 +323,13 @@ function LuiTab(_params = {}) : LuiButton(_params) constructor {
 		}
 	}
 
+	/// @method tabActivate()
 	///@desc Activate current tab
 	static tabActivate = function() {
 		self.setActiveState(true);
 	}
 
+	/// @method tabDeactivate()
 	///@desc Deactivate current tab
 	static tabDeactivate = function() {
 		self.setActiveState(false);
@@ -301,7 +337,9 @@ function LuiTab(_params = {}) : LuiButton(_params) constructor {
 
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _initContainer = function() {
 		if is_undefined(self.tab_container) {
 			self.tab_container = new LuiContainer({x: 0, y: 0}).setVisible(false).setFlexDisplay(flexpanel_display.none).setFlexGrow(1);

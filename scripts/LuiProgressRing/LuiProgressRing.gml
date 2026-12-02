@@ -1,12 +1,19 @@
+/// @title LuiProgressRing
+/// @category Display
+/// @constructor
+/// @func LuiProgressRing([_params])
 ///@desc A progress ring for display loading/filling anything
+/// Inherits from [LuiProgressBar](display-luiprogressbar).
+///
 /// Available parameters:
-/// value
-/// min_value
-/// max_value
-/// rounding
-/// display_value
-/// bar_height
-/// color - custom bar accent color
+///
+/// - value
+/// - min_value
+/// - max_value
+/// - rounding
+/// - display_value
+/// - bar_height
+/// - color - custom bar accent color
 ///@arg {Struct} [_params] Struct with parameters
 function LuiProgressRing(_params = {}) : LuiProgressBar(_params) constructor {
 	// STATE
@@ -19,8 +26,10 @@ function LuiProgressRing(_params = {}) : LuiProgressBar(_params) constructor {
 	
 	// INTERNALS
 
+	/// @pass true
 	///@desc Calculate scale to fit size and position
 	///@ignore
+	/// @pass false
 	static _calcSpritePos = function(_sprite) {
 		if is_undefined(_sprite) return;
 		var _spr_width = sprite_get_width(_sprite);

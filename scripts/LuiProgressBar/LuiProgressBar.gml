@@ -1,12 +1,19 @@
+/// @title LuiProgressBar
+/// @category Display
+/// @constructor
+/// @func LuiProgressBar([_params])
 ///@desc A progress bar for display loading/filling anything
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// value
-/// min_value
-/// max_value
-/// rounding
-/// display_value
-/// bar_height
-/// color - custom bar accent color
+///
+/// - value
+/// - min_value
+/// - max_value
+/// - rounding
+/// - display_value
+/// - bar_height
+/// - color - custom bar accent color
 ///@arg {Struct} [_params] Struct with parameters
 function LuiProgressBar(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -24,8 +31,10 @@ function LuiProgressBar(_params = {}) : LuiBase(_params) constructor {
 	
 	// PUBLIC API
 
+	/// @method setMinValue(_min_value)
 	///@desc Set min value
 	///@arg {real} _min_value
+	///@return {Struct} This element
 	static setMinValue = function(_min_value) {
 		self.min_value = _min_value;
 		self.set(self._calculateValue(self.get()));
@@ -34,8 +43,10 @@ function LuiProgressBar(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 	
+	/// @method setMaxValue(_max_value)
 	///@desc Set max value
 	///@arg {real} _max_value
+	///@return {Struct} This element
 	static setMaxValue = function(_max_value) {
 		self.max_value = _max_value;
 		self.set(self._calculateValue(self.get()));
@@ -44,15 +55,19 @@ function LuiProgressBar(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 	
+	/// @method setDisplayValue(_display_value)
 	///@desc Set state of value (show/hide)
 	///@arg {bool} _display_value True - show value, False - hide value
+	///@return {Struct} This element
 	static setDisplayValue = function(_display_value) {
 		self.display_value = _display_value;
 		return self;
 	}
 	
+	/// @method setRounding(_rounding)
 	///@desc Sets the rounding rule for the value (0 - no rounding, 0.1 - round to tenths...).
 	///@arg {real} _rounding
+	///@return {Struct} This element
 	static setRounding = function(_rounding) {
 		self.rounding = _rounding;
 		self._updateBarTarget();
@@ -60,15 +75,19 @@ function LuiProgressBar(_params = {}) : LuiBase(_params) constructor {
 		return self;
 	}
 	
+	/// @method setBarHeight(_height)
 	///@desc Sets bar height
 	///@arg {real} _height
+	///@return {Struct} This element
 	static setBarHeight = function(_height) {
 		self.bar_height = _height;
 		return self;
 	}
 	
+	/// @method setColor(_color)
 	///@desc Set custom bar color
 	///@arg {any} _color
+	///@return {Struct} This element
 	static setColor = function(_color) {
 		self.bar_color = _color;
 		return self;
@@ -76,19 +95,25 @@ function LuiProgressBar(_params = {}) : LuiBase(_params) constructor {
 	
 	// INTERNALS
 
+	/// @pass true
 	///@desc Calculate final value with rounding and clamping
 	///@ignore
+	/// @pass false
 	static _calculateValue = function(_value) {
 		var _new_value = self.rounding > 0 ? round(_value / self.rounding) * self.rounding : _value;
 		return clamp(_new_value, self.min_value, self.max_value);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _valueAffectsRender = function(_previous, _next) {
 		return self._calculateValue(_previous) != self._calculateValue(_next);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateBarTarget = function(_immediate = false) {
 		var _target = 0;
 		if self.max_value > self.min_value {

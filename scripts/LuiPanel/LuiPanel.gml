@@ -1,7 +1,14 @@
+/// @title LuiPanel
+/// @category Containers
+/// @constructor
+/// @func LuiPanel([_params])
 ///@desc A framed panel with optional horizontal and vertical scrolling.
+/// Inherits from [LuiScrollArea](containers-luiscrollarea,-luiscrollbar,-luiscrollthumb).
+///
 /// Available parameters:
-/// scroll_x
-/// scroll_y
+///
+/// - scroll_x
+/// - scroll_y
 ///@arg {Struct} [_params] Panel parameters
 function LuiPanel(_params = {}) : LuiScrollArea(_params) constructor {
 	self.ignore_mouse = false;

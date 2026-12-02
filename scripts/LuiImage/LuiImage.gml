@@ -1,10 +1,17 @@
+/// @title LuiImage
+/// @category Display
+/// @constructor
+/// @func LuiImage([_params])
 ///@desc This item displays the specified sprite with certain settings.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// value
-/// subimg
-/// color
-/// alpha
-/// maintain_aspect
+///
+/// - value
+/// - subimg
+/// - color
+/// - alpha
+/// - maintain_aspect
 ///@arg {Struct} [_params] Struct with parameters
 function LuiImage(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -21,36 +28,46 @@ function LuiImage(_params = {}) : LuiBase(_params) constructor {
 	
 	// PUBLIC API
 
+	/// @method setSprite(_sprite)
 	///@desc Set sprite
 	///@arg {asset.GMSprite} _sprite
+	///@return {Struct} This element
 	static setSprite = function(_sprite) {
 		self.set(_sprite);
 		return self;
 	}
 	
+	/// @method setSubimg(_subimg)
 	///@desc Set subimg of sprite
 	///@arg {real} _subimg
+	///@return {Struct} This element
 	static setSubimg = function(_subimg) {
 		self.subimg = _subimg;
 		return self;
 	}
 	
+	/// @method setColor(color_blend)
 	///@desc Set blend color for sprite
-	///@arg {any} _color_blend
+	///@arg {any} color_blend
+	///@return {Struct} This element
 	static setColor = function(color_blend) {
 		self.color_blend = color_blend;
 		return self;
 	}
 	
+	/// @method setAlpha(_alpha)
 	///@desc Set alpha for sprite
 	///@arg {real} _alpha
+	///@return {Struct} This element
 	static setAlpha = function(_alpha) {
 		self.alpha = _alpha;
 		return self;
 	}
 	
+	/// @method setMaintainAspect(_maintain_aspect)
 	///@desc Set maintain aspect of sprite
 	///@arg {bool} _maintain_aspect
+	///@return {Struct} This element
 	static setMaintainAspect = function(_maintain_aspect) {
 		self.maintain_aspect = _maintain_aspect;
 		return self;
@@ -58,7 +75,9 @@ function LuiImage(_params = {}) : LuiBase(_params) constructor {
 	
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _calcSpriteSize = function() {
 		if !is_undefined(self.value) && sprite_exists(self.value) {
 			self.sprite_real_width = sprite_get_width(self.value);
@@ -67,7 +86,9 @@ function LuiImage(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 	
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _drawImage = function(_blend_color) {
 		if is_undefined(self.value) || !sprite_exists(self.value) || self.width <= 0 || self.height <= 0 return;
 		var _width = self.width;

@@ -1,11 +1,19 @@
+/// @title LuiContainer, LuiRow, LuiColumn, LuiAbsoluteContainer
+/// @category Containers
+/// @constructor
+/// @func LuiContainer([_params])
 ///@desc An empty, invisible container for elements with padding on the sides for elements with column stacking
+/// Inherits from [LuiBase](foundations-luibase).
 ///@arg {Struct} [_params] Struct with parameters
 function LuiContainer(_params = {}) : LuiBase(_params) constructor {
 	
 	self.ignore_mouse = true;
 }
 
+/// @constructor
+/// @func LuiRow([_params])
 ///@desc An empty, invisible container with no padding on the sides for elements with row stacking
+/// Inherits from [LuiContainer](containers-luicontainer,-luirow,-luicolumn,-luiabsolutecontainer).
 ///@arg {Struct} [_params] Struct with parameters
 function LuiRow(_params = {}) : LuiContainer(_params) constructor {
 	
@@ -14,7 +22,10 @@ function LuiRow(_params = {}) : LuiContainer(_params) constructor {
 	});
 }
 
+/// @constructor
+/// @func LuiColumn([_params])
 ///@desc An empty, invisible container with no padding on the sides for elements with column stacking
+/// Inherits from [LuiContainer](containers-luicontainer,-luirow,-luicolumn,-luiabsolutecontainer).
 ///@arg {Struct} [_params] Struct with parameters
 function LuiColumn(_params = {}) : LuiContainer(_params) constructor {
 	
@@ -23,7 +34,10 @@ function LuiColumn(_params = {}) : LuiContainer(_params) constructor {
 	});
 }
 
+/// @constructor
+/// @func LuiAbsoluteContainer([_params])
 ///@desc An empty, invisible container with absolute position on the screen for elements
+/// Inherits from [LuiContainer](containers-luicontainer,-luirow,-luicolumn,-luiabsolutecontainer).
 ///@arg {Struct} [_params] Struct with parameters
 function LuiAbsoluteContainer(_params = {}) : LuiContainer(_params) constructor {
 	

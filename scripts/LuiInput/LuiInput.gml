@@ -1,3 +1,5 @@
+/// @title LuiInput
+/// @category Controls
 enum LUI_INPUT_MODE {
 	text,          // All characters
 	password,      // Letters, digits, specific symbols (!?@#$%&_); no spaces
@@ -7,15 +9,20 @@ enum LUI_INPUT_MODE {
 	alphanumeric   // A-Z, a-z, 0-9
 }
 
+/// @constructor
+/// @func LuiInput([_params])
 ///@desc A field for entering text.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// value
-/// placeholder
-/// is_masked (bool, default: false, masks text with dots)
-/// max_length
-/// input_mode (LUI_INPUT_MODE: text, password, numbers, sint, letters, alphanumeric)
-/// excluded_chars (string of forbidden chars, e.g. "!@#")
-/// allowed_chars (string of allowed chars, e.g. "!@", takes priority over excluded_chars)
+///
+/// - value
+/// - placeholder
+/// - is_masked (bool, default: false, masks text with dots)
+/// - max_length
+/// - input_mode (LUI_INPUT_MODE: text, password, numbers, sint, letters, alphanumeric)
+/// - excluded_chars (string of forbidden chars, e.g. "!@#")
+/// - allowed_chars (string of allowed chars, e.g. "!@", takes priority over excluded_chars)
 ///@arg {Struct} [_params] Struct with parameters
 function LuiInput(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -43,62 +50,79 @@ function LuiInput(_params = {}) : LuiBase(_params) constructor {
     
 	// PUBLIC API
 
+	/// @method setText(_text)
 	///@desc Set text
 	///@arg {string} _text
+	///@return {Struct} This element
 	static setText = function(_text) {
 		self.set(_text);
 		return self;
 	}
     
+	/// @method setPlaceholder(_placeholder)
 	///@desc Set placeholder text
 	///@arg {string} _placeholder
+	///@return {Struct} This element
 	static setPlaceholder = function(_placeholder) {
 		self.placeholder = _placeholder;
 		return self;
 	}
     
+	/// @method setMasked(_is_masked)
 	///@desc Set whether text is masked (displayed as dots)
 	///@arg {bool} _is_masked Enable masked mode (true) or show text (false)
+	///@return {Struct} This element
 	static setMasked = function(_is_masked) {
 		self.is_masked = _is_masked;
 		return self;
 	}
     
+	/// @method setMaxLength(_max_length)
 	///@desc Set text max length
 	///@arg {real} _max_length
+	///@return {Struct} This element
 	static setMaxLength = function(_max_length) {
 		self.max_length = _max_length;
 		return self;
 	}
     
+	/// @method setInputMode(_mode)
 	///@desc Set input mode
 	///@arg {real} _mode LUI_INPUT_MODE
+	///@return {Struct} This element
 	static setInputMode = function(_mode) {
 		self.input_mode = _mode;
 		return self;
 	}
     
+	/// @method setExcludedChars(_chars)
 	///@desc Set excluded characters (string)
 	///@arg {string} _chars Forbidden chars, e.g. "!@#"
+	///@return {Struct} This element
 	static setExcludedChars = function(_chars) {
 		self.excluded_chars = _chars;
 		return self;
 	}
     
+	/// @method setAllowedChars(_chars)
 	///@desc Set allowed characters (string)
 	///@arg {string} _chars Allowed chars, e.g. "!@", takes priority over excluded_chars
+	///@return {Struct} This element
 	static setAllowedChars = function(_chars) {
 		self.allowed_chars = _chars;
 		return self;
 	}
     
+	/// @method setIncorrect(_is_incorrect)
 	///@desc Set whether input is marked as incorrect (affects border, background, and placeholder color)
 	///@arg {bool} _is_incorrect Mark input as incorrect (true) or not (false)
+	///@return {Struct} This element
 	static setIncorrect = function(_is_incorrect) {
 		self.is_incorrect = _is_incorrect;
 		return self;
 	}
     
+	/// @method getReal([_default_value])
 	///@desc Return real number or _default_value
 	///@arg {real} [_default_value] Value to return if string is not a valid number, default is 0
 	///@return {real}
@@ -111,12 +135,16 @@ function LuiInput(_params = {}) : LuiBase(_params) constructor {
     
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _limit_value = function(_string) {
 		return string_copy(_string, 1, self.max_length);
 	}
     
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _filter_input = function(_input) {
 		var _filtered = "";
 		var _len = string_length(_input);
@@ -147,7 +175,9 @@ function LuiInput(_params = {}) : LuiBase(_params) constructor {
 		return _filtered;
 	}
     
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _is_char_allowed = function(_char, _is_first) {
 		// Allow chars in allowed_chars, overriding excluded_chars
 		if string_pos(_char, self.allowed_chars) > 0 return true;

@@ -1,9 +1,16 @@
-///@desc Colored and may be transparent rectangle area.
+/// @title LuiBox
+/// @category Containers
+/// @constructor
+/// @func LuiBox([_params])
+/// @desc Colored and may be transparent rectangle area.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// color
-/// alpha
-/// corner_radius - corner radius in GUI pixels, defaults to 0
-///@arg {Struct} [_params] Struct with parameters
+///
+/// - color
+/// - alpha
+/// - corner_radius - corner radius in GUI pixels, defaults to 0
+/// @arg {Struct} [_params] Struct with parameters
 function LuiBox(_params = {}) : LuiBase(_params) constructor {
 	// STATE
 
@@ -13,15 +20,19 @@ function LuiBox(_params = {}) : LuiBase(_params) constructor {
 	
 	// PUBLIC API
 
-	///@desc Set color for block area (default is c_black)
-	///@arg {any} _color
+	/// @method setColor(_color)
+	/// @desc Set color for block area (default is c_black)
+	/// @arg {any} _color
+	///@return {Struct} This element
 	static setColor = function(_color) {
 		self.color = _color;
 		return self;
 	}
 	
-	///@desc Set alpha for block area (default is 0.5)
-	///@arg {real} _alpha
+	/// @method setAlpha(_alpha)
+	/// @desc Set alpha for block area (default is 0.5)
+	/// @arg {real} _alpha
+	///@return {Struct} This element
 	static setAlpha = function(_alpha) {
 		self.alpha = _alpha;
 		return self;

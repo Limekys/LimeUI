@@ -1,3 +1,7 @@
+/// @title LuiTween
+/// @category Foundations
+/// @constructor
+/// @func LuiTween(target_element, property, end_value, duration, easing_func)
 ///@desc A Tween object that handles animating a single property of an element.
 ///@arg {Struct.LuiBase} target_element The element to animate.
 ///@arg {String} property The name of the property to animate (e.g., "slider_x", "alpha").
@@ -13,6 +17,7 @@ function LuiTween(target_element, property, end_value, duration, easing_func) co
 	self.elapsed_time = 0;
 	self.is_finished = false;
 
+	/// @method update(delta_time)
 	///@desc Updates the animation state. Returns true if still running.
 	static update = function(delta_time) {
 		// Increment time

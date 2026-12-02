@@ -20,6 +20,8 @@
     {"name":"Core","order":10,"path":"folders/Limekys/LimeUI/Core.yy",},
     {"name":"Widgets","order":11,"path":"folders/Limekys/LimeUI/Widgets.yy",},
     {"name":"UsefulTools","order":3,"path":"folders/Limekys/UsefulTools.yy",},
+    {"name":"Tome","order":9,"path":"folders/Tome.yy",},
+    {"name":"_system","order":1,"path":"folders/Tome/_system.yy",},
   ],
   "ResourceOrderSettings":[
     {"name":"fDebug","order":1,"path":"fonts/fDebug/fDebug.yy",},
@@ -59,6 +61,8 @@
     {"name":"LuiToggleSwitch","order":6,"path":"scripts/LuiToggleSwitch/LuiToggleSwitch.yy",},
     {"name":"LuiTween","order":5,"path":"scripts/LuiTween/LuiTween.yy",},
     {"name":"LuiWindow","order":3,"path":"scripts/LuiWindow/LuiWindow.yy",},
+    {"name":"tomeConfig","order":2,"path":"scripts/tomeConfig/tomeConfig.yy",},
+    {"name":"tomeDocSetup","order":3,"path":"scripts/tomeDocSetup/tomeDocSetup.yy",},
     {"name":"shd_lui_backdrop_blur","order":13,"path":"shaders/shd_lui_backdrop_blur/shd_lui_backdrop_blur.yy",},
     {"name":"shd_lui_grayscale","order":7,"path":"shaders/shd_lui_grayscale/shd_lui_grayscale.yy",},
     {"name":"shd_lui_mask","order":8,"path":"shaders/shd_lui_mask/shd_lui_mask.yy",},

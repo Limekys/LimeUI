@@ -1,4 +1,8 @@
+/// @title LuiText
+/// @category Display
+/// @pass true
 /// @enum LuiTextOverflow
+/// @pass false
 enum LUI_TEXT_OVERFLOW {
 	Clip,       // Clip and add "..." at the end
 	Wrap,       // Wrap by words
@@ -6,13 +10,18 @@ enum LUI_TEXT_OVERFLOW {
 	WrapScale   // Wrap by words, and scale down if it still exceeds element height
 }
 
+/// @constructor
+/// @func LuiText([_params])
 ///@desc Just a text.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// value
-/// text_halign
-/// text_valign
-/// overflow (LuiTextOverflow enum)
-/// scale_to_fit (deprecated)
+///
+/// - value
+/// - text_halign
+/// - text_valign
+/// - overflow (LuiTextOverflow enum)
+/// - scale_to_fit (deprecated)
 ///@arg {Struct} [_params] Struct with parameters
 function LuiText(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -34,37 +43,47 @@ function LuiText(_params = {}) : LuiBase(_params) constructor {
 	
 	// PUBLIC API
 
+	/// @method setText(_text)
 	///@desc Set text
 	///@arg {string} _text
+	///@return {Struct} This element
 	static setText = function(_text) {
 		self.set(_text);
 		return self;
 	}
 	
+	/// @method setTextHalign(_halign)
 	///@desc Set horizontal aligment of text.
 	///@arg {constant.HAlign} _halign
+	///@return {Struct} This element
 	static setTextHalign = function(_halign) {
 		self.text_halign = _halign;
 		return self;
 	}
 	
+	/// @method setTextValign(_valign)
 	///@desc Set vertical aligment of text.
 	///@arg {constant.VAlign} _valign
+	///@return {Struct} This element
 	static setTextValign = function(_valign) {
 		self.text_valign = _valign;
 		return self;
 	}
 	
+	/// @method setScaleToFit(_scale_to_fit)
 	///@desc Set scale to fit text
 	///@arg {bool} _scale_to_fit True is scale text to fit element size
 	///@deprecated
+	///@return {Struct} This element
 	static setScaleToFit = function(_scale_to_fit) {
 		self.setOverflow(LUI_TEXT_OVERFLOW.Scale);
 		return self;
 	}
 	
+	/// @method setOverflow(_mode)
 	///@desc Set text overflow mode
 	///@arg {enum.LUI_TEXT_OVERFLOW} _mode
+	///@return {Struct} This element
 	static setOverflow = function(_mode) {
 		self.overflow = _mode;
 		return self;
@@ -72,8 +91,10 @@ function LuiText(_params = {}) : LuiBase(_params) constructor {
 	
 	// INTERNALS
 
+	/// @pass true
 	///@desc Recalculates text scale only if text, size, font or overflow mode changed
 	///@ignore
+	/// @pass false
 	static _updateScaleCache = function(_target_w, _target_h) {
 		var _font = draw_get_font();
 		if (self._lc_value == self.value && self._lc_w == _target_w && self._lc_h == _target_h

@@ -1,12 +1,19 @@
+/// @title LuiSlider
+/// @category Controls
+/// @constructor
+/// @func LuiSlider([_params])
 ///@desc Slider with a limited value from and to, e.g. to change the volume.
+/// Inherits from [LuiProgressBar](display-luiprogressbar).
+///
 /// Available parameters:
-/// value
-/// min_value
-/// max_value
-/// rounding
-/// display_value
-/// bar_height
-/// color - custom bar accent color
+///
+/// - value
+/// - min_value
+/// - max_value
+/// - rounding
+/// - display_value
+/// - bar_height
+/// - color - custom bar accent color
 ///@arg {Struct} [_params] Struct with parameters
 function LuiSlider(_params = {}) : LuiProgressBar(_params) constructor {
 	// STATE

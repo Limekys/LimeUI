@@ -1,10 +1,17 @@
+/// @title LuiImageButton
+/// @category Controls
+/// @constructor
+/// @func LuiImageButton([_params])
 ///@desc This item displays the specified sprite with certain settings but works like a button.
+/// Inherits from [LuiImage](display-luiimage).
+///
 /// Available parameters:
-/// value
-/// subimg
-/// color
-/// alpha
-/// maintain_aspect
+///
+/// - value
+/// - subimg
+/// - color
+/// - alpha
+/// - maintain_aspect
 ///@arg {Struct} [_params] Struct with parameters
 function LuiImageButton(_params = {}) : LuiImage(_params) constructor {
 	

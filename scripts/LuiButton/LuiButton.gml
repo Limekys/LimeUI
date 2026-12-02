@@ -1,7 +1,14 @@
+/// @title LuiButton
+/// @category Controls
+/// @constructor
+/// @func LuiButton([_params])
 ///@desc It's just a button.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// text
-/// color
+///
+/// - text
+/// - color
 ///@arg {Struct} [_params] Struct with parameters
 function LuiButton(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -20,27 +27,34 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 	
 	// PUBLIC API
 
+	/// @method setText(_text)
 	///@desc Set button text
 	///@arg {string} _text
+	///@return {Struct} This element
 	static setText = function(_text) {
 		self.text = _text;
 		self.invalidateCache();
 		return self;
 	}
 	
+	/// @method setColor(_color)
 	///@desc Set custom button color
 	///@arg {any} _color
+	///@return {Struct} This element
 	static setColor = function(_color) {
 		self.button_color = _color;
 		self.invalidateCache();
 		return self;
 	}
 	
+	/// @method setIcon(_sprite, [_scale], [_angle], [_color], [_alpha])
+	///@desc Sets the sprite, scale, rotation, tint and opacity of the button icon.
 	///@arg {Asset.GMSprite} _sprite
 	///@arg {real} _scale
 	///@arg {real} _angle
 	///@arg {any} _color
 	///@arg {real} _alpha
+	///@return {Struct} This element
 	static setIcon = function(_sprite, _scale = 1, _angle = 0, _color = c_white, _alpha = 1) {
 		self.icon.sprite = _sprite;
 		self.icon.scale = _scale;
@@ -56,7 +70,9 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 	
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _calcIconSize = function() {
 		if sprite_exists(self.icon.sprite) {
 			var _spr_width = sprite_get_width(self.icon.sprite);
@@ -75,7 +91,9 @@ function LuiButton(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 	
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _drawIconAndText = function(_text_color, _include_padding = true) {
 		if self.text != "" {
 			var _style = self.getStyle();

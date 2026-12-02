@@ -1,8 +1,15 @@
+/// @title LuiCheckbox
+/// @category Controls
+/// @constructor
+/// @func LuiCheckbox([_params])
 ///@desc A button with a boolean value, either marked or unmarked.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// value
-/// text
-/// icon_spacing
+///
+/// - value
+/// - text
+/// - icon_spacing
 ///@arg {Struct} [_params] Struct with parameters
 function LuiCheckbox(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -13,8 +20,10 @@ function LuiCheckbox(_params = {}) : LuiBase(_params) constructor {
 	
 	// PUBLIC API
 
+	/// @method setText(_text)
 	///@desc Set display text of checkbox (render right of checkbox)
 	///@arg {string} _text
+	///@return {Struct} This element
 	static setText = function(_text) {
 		self.text = _text;
 		return self;

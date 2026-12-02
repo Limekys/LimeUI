@@ -1,18 +1,24 @@
+/// @title LuiBase
+/// @category Foundations
+/// @constructor
+/// @func LuiBase([_params])
 ///@desc The basic constructor of all elements, which contains all the basic functions and logic of each element.
+///
 /// Available parameters:
-/// x - x position for element (left position of flex node)
-/// y - y position for element (top position of flex node)
-/// r - right position for element (right position of flex node)
-/// b - bottom position for element (bottom position of flex node)
-/// width - width of element
-/// w - alias for width
-/// height - height of element
-/// h - alias for height
-/// min_width - minimum width of element
-/// min_height - minimum height of element
-/// max_width - maximum width of element
-/// max_height - maximum height of element
-/// name - unique name_id for element
+///
+/// - x - x position for element (left position of flex node)
+/// - y - y position for element (top position of flex node)
+/// - r - right position for element (right position of flex node)
+/// - b - bottom position for element (bottom position of flex node)
+/// - width - width of element
+/// - w - alias for width
+/// - height - height of element
+/// - h - alias for height
+/// - min_width - minimum width of element
+/// - min_height - minimum height of element
+/// - max_width - maximum width of element
+/// - max_height - maximum height of element
+/// - name - unique name_id for element
 ///@arg {Struct} [_params] Struct with parameters
 function LuiBase(_params = {}) constructor {
 	// STATE AND PARAMETERS
@@ -207,14 +213,17 @@ function LuiBase(_params = {}) constructor {
 
 	// Data and identity
 
+	/// @method get()
 	///@desc Get value of this element
 	///@return {any} Value depends on element
 	static get = function() {
 		return self.value;
 	}
 
+	/// @method set(_value)
 	///@desc Set value
 	///@arg {any} _value
+	///@return {Struct} This element
 	static set = function(_value) {
 		if self.value != _value {
 			var _redraw = self._valueAffectsRender(self.value, _value);
@@ -230,11 +239,14 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _valueAffectsRender = function(_previous, _next) {
 		return true;
 	}
 
+	/// @method getData([_key])
 	///@desc Get data struct or specified value from it
 	///@arg {string} _key variable name
 	static getData = function(_key = undefined) {
@@ -245,6 +257,7 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @method setData(_key, [_value])
 	///@desc Sets one data field or merges all fields from a struct.
 	///@arg {String|Struct} _key Field name or struct of fields
 	///@arg {Any} [_value] Value when a field name is supplied
@@ -265,6 +278,7 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method addTag(_tag)
 	///@desc Adds a case-sensitive tag. Built-in tags use the lowercase concrete widget class without the Lui prefix.
 	///@arg {String} _tag Tag to add
 	///@return {Struct} This element
@@ -277,6 +291,7 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method removeTag(_tag)
 	///@desc Removes a tag from this element.
 	///@arg {String} _tag Tag to remove
 	///@return {Struct} This element
@@ -290,7 +305,9 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setName(_string)
 	///@desc Set element unique identificator name (Used for get element from main ui container via getElement())
+	///@return {Struct} This element
 	static setName = function(_string) {
 		if is_undefined(self.main_ui) || !variable_struct_exists(self.main_ui, "_elements_by_name") {
 			self.name = _string;
@@ -306,7 +323,9 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method bindVariable(_source, _variable)
 	///@desc Binds the object/struct variable to the element value
+	///@return {Struct} This element
 	static bindVariable = function(_source, _variable) {
 		if _source != noone && _variable != "" {
 			self._value_binding = {
@@ -324,12 +343,15 @@ function LuiBase(_params = {}) constructor {
 
 	// Content and containers
 
+	/// @method getContainer()
 	///@desc Get container element
 	self.getContainer = function() {
 		return self.container;
 	}
 
+	/// @method setContainer(_container)
 	///@desc Sets the inner container that receives user content.
+	///@return {Struct} This element
 	static setContainer = function(_container) {
 		var _previous = self.container;
 		if !is_undefined(_previous) && _previous._content_spacing_owner == self {
@@ -342,31 +364,38 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method getContent()
 	///@desc Get content array
 	self.getContent = function() {
 		return self.getContainer().content;
 	}
 
+	/// @method getFirst()
 	///@desc Returns the first user content element.
 	static getFirst = function() {
 		return array_first(self.getContent());
 	}
 
+	/// @method getLast()
 	///@desc Returns the last user content element.
 	static getLast = function() {
 		return array_last(self.getContent());
 	}
 
+	/// @method addContent(elements)
 	///@desc Added elements into container of these element
 	///@arg {Any} elements
+	///@return {Struct} This element
 	self.addContent = function(elements) {
 		if self.is_destroyed return self;
 		self.getContainer().addContentDirect(elements);
 		return self;
 	}
 
+	/// @method addContentDirect(elements)
 	///@desc Adds content directly to this element, bypassing its redirected content container.
 	///@arg {Any} elements Element or array of elements
+	///@return {Struct} This element
 	self.addContentDirect = function(elements) {
 
 		// Convert to array if one element
@@ -502,18 +531,21 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method addContentOriginal(elements)
 	///@desc Use addContentDirect() to add content directly.
 	///@deprecated
 	self.addContentOriginal = function(elements) {
 		return self.addContentDirect(elements);
 	}
 
+	/// @method destroyContent()
 	///@desc Destroys all elements from real element container
 	self.destroyContent = function() {
 		if self.is_destroyed return;
 		self.getContainer()._destroyAllNestedElements();
 	}
 
+	/// @method requestContentUpdate([_update_parent])
 	///@desc Requests a content update. Optionally also requests updates on all ancestors.
 	///@arg {Bool} [_update_parent] Include ancestors
 	///@return {Struct} This element
@@ -526,6 +558,7 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setNeedToUpdateContent([_update_parent])
 	///@desc Compatibility alias for requestContentUpdate().
 	///@deprecated
 	///@arg {Bool} [_update_parent] Include ancestors
@@ -537,6 +570,7 @@ function LuiBase(_params = {}) constructor {
 
 	// Layout
 
+	/// @method getLayoutBounds([_relative])
 	///@desc Returns the last Flex layout bounds without recalculating layout.
 	/// Bounds are in GUI coordinates by default and exclude visual transforms.
 	/// Coordinates and dimensions are zero before the first layout and after destruction.
@@ -574,20 +608,24 @@ function LuiBase(_params = {}) constructor {
 		return _bounds;
 	}
 
+	/// @method getWidth()
 	///@desc Returns the width from the last Flex layout in GUI units.
 	///@return {Real} Calculated width
 	static getWidth = function() {
 		return self.getLayoutBounds().width;
 	}
 
+	/// @method getHeight()
 	///@desc Returns the height from the last Flex layout in GUI units.
 	///@return {Real} Calculated height
 	static getHeight = function() {
 		return self.getLayoutBounds().height;
 	}
 
+	/// @method setPositionType([_type])
 	///@desc Set flexpanel(element) position type (default is flexpanel_position_type.relative)
 	///@arg {constant.flexpanel_position_type} [_type]
+	///@return {Struct} This element
 	static setPositionType = function(_type = flexpanel_position_type.relative) {
 		var _flex_node = self.flex_node;
 		self._position_type = _type;
@@ -599,41 +637,49 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setPositionAbsolute()
 	///@desc Shortcut method to make element position type absolute (eq. setPositionType(flexpanel_position_type.absolute))
+	///@return {Struct} This element
 	static setPositionAbsolute = function() {
 		self.setPositionType(flexpanel_position_type.absolute);
 		return self;
 	}
 
+	/// @method setPosX([_x])
 	///@desc Set flexpanel(element) X position
 	///@arg {real} [_x] left = X
 	static setPosX = function(_x = LUI_AUTO) {
 		return self.setPosition(_x);
 	}
 
+	/// @method setPosY([_y])
 	///@desc Sets the requested top position.
 	///@arg {Real} [_y] Top position
 	static setPosY = function(_y = LUI_AUTO) {
 		return self.setPosition(, _y);
 	}
 
+	/// @method setPosR([_r])
 	///@desc Sets the requested right position.
 	///@arg {Real} [_r] Right position
 	static setPosR = function(_r = LUI_AUTO) {
 		return self.setPosition(, , _r);
 	}
 
+	/// @method setPosB([_b])
 	///@desc Sets the requested bottom position.
 	///@arg {Real} [_b] Bottom position
 	static setPosB = function(_b = LUI_AUTO) {
 		return self.setPosition(, , , _b);
 	}
 
+	/// @method setPosition([_x], [_y], [_r], [_b])
 	///@desc Sets the requested Flex offsets. Omit an offset to keep its current value.
 	///@arg {Real} [_x] Left position
 	///@arg {Real} [_y] Top position
 	///@arg {Real} [_r] Right position
 	///@arg {Real} [_b] Bottom position
+	///@return {Struct} This element
 	static setPosition = function(_x = LUI_AUTO, _y = LUI_AUTO, _r = LUI_AUTO, _b = LUI_AUTO) {
 		var _changed = false;
 		if _x != LUI_AUTO {
@@ -654,6 +700,7 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setKeepInViewport([_enabled])
 	///@desc Keeps an absolute element within the GUI viewport after layout.
 	///@arg {Bool} [_enabled] Enable viewport clamping
 	///@return {Struct} This element
@@ -663,21 +710,25 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setWidth([_width])
 	///@desc Sets width in pixels or as a percentage of the Flex containing block.
 	///@arg {Real|String} [_width] Pixel size or a string such as "50%"
 	static setWidth = function(_width = LUI_AUTO) {
 		return self.setSize(_width);
 	}
 
+	/// @method setHeight([_height])
 	///@desc Sets height in pixels or as a percentage of the Flex containing block.
 	///@arg {Real|String} [_height] Pixel size or a string such as "50%"
 	static setHeight = function(_height = LUI_AUTO) {
 		return self.setSize(, _height);
 	}
 
+	/// @method setSize([_width], [_height])
 	///@desc Sets the size. Omit either dimension to keep it unchanged.
 	///@arg {Real|String} [_width] Pixel size or a percentage string
 	///@arg {Real|String} [_height] Pixel size or a percentage string
+	///@return {Struct} This element
 	static setSize = function(_width = LUI_AUTO, _height = LUI_AUTO) {
 		var _width_changed = self._setDimension(true, _width);
 		var _height_changed = self._setDimension(false, _height);
@@ -687,13 +738,16 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFullSize()
 	///@desc Sets both dimensions to 100% of the Flex containing block.
 	static setFullSize = function() {
 		return self.setSize("100%", "100%");
 	}
 
+	/// @method setMinWidth([_min_width])
 	///@desc Set flexpanel(element) min width
 	///@arg {real} [_min_width]
+	///@return {Struct} This element
 	static setMinWidth = function(_min_width = LUI_AUTO) {
 		if _min_width != LUI_AUTO {
 			self._explicit_min_width = _min_width;
@@ -711,8 +765,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setMaxWidth([_max_width])
 	///@desc Set flexpanel(element) max width
 	///@arg {real} [_max_width]
+	///@return {Struct} This element
 	static setMaxWidth = function(_max_width = LUI_AUTO) {
 		var _flex_node = self.flex_node;
 		var _update_flex = false;
@@ -727,8 +783,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setMinHeight([_min_height])
 	///@desc Set flexpanel(element) min height
 	///@arg {real} [_min_height]
+	///@return {Struct} This element
 	static setMinHeight = function(_min_height = LUI_AUTO) {
 		if _min_height != LUI_AUTO {
 			self._explicit_min_height = _min_height;
@@ -746,8 +804,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setMaxHeight([_max_height])
 	///@desc Set flexpanel(element) max height
 	///@arg {real} [_max_height]
+	///@return {Struct} This element
 	static setMaxHeight = function(_max_height = LUI_AUTO) {
 		var _flex_node = self.flex_node;
 		var _update_flex = false;
@@ -762,11 +822,13 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setMinMaxSize([_min_width], [_max_width], [_min_height], [_max_height])
 	///@desc Set flexpanel(element) min/max sizes
 	///@arg {real} [_min_width]
 	///@arg {real} [_max_width]
 	///@arg {real} [_min_height]
 	///@arg {real} [_max_height]
+	///@return {Struct} This element
 	static setMinMaxSize = function(_min_width = LUI_AUTO, _max_width = LUI_AUTO, _min_height = LUI_AUTO, _max_height = LUI_AUTO) {
 		if _min_width != LUI_AUTO {
 			self._explicit_min_width = _min_width;
@@ -802,32 +864,38 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setMargin(_margin)
 	///@desc Sets the outer margin of this element.
 	///@arg {Real|Array<Real>} _margin Uniform value or [top, right, bottom, left]
 	static setMargin = function(_margin) {
 		return self.setLocalStyle({margin: _margin});
 	}
 
+	/// @method setPadding(_padding)
 	///@desc Sets the inset between the element's layout border and its content.
 	///@arg {Real|Array<Real>} _padding Uniform value or [top, right, bottom, left]
 	static setPadding = function(_padding) {
 		return self.setLocalStyle({padding: _padding});
 	}
 
+	/// @method setGap(_gap)
 	///@desc Sets the space between children in this element's content layout.
 	///@arg {real} _gap
 	static setGap = function(_gap) {
 		return self.setLocalStyle({gap: _gap});
 	}
 
+	/// @method setBorder(_border)
 	///@desc Reserves space for a layout border. Frame sprites are configured in the theme.
 	///@arg {Real|Array<Real>} _border Uniform value or [top, right, bottom, left]
 	static setBorder = function(_border) {
 		return self.setLocalStyle({border: _border});
 	}
 
+	/// @method setFlexDirection([_direction])
 	///@desc Set flexpanel direction (Default: flexpanel_flex_direction.column)
 	///@arg {constant.flexpanel_flex_direction} [_direction]
+	///@return {Struct} This element
 	static setFlexDirection = function(_direction = flexpanel_flex_direction.column) {
 		var _flex_node = self.getContainer().flex_node;
 		flexpanel_node_style_set_flex_direction(_flex_node, _direction);
@@ -835,8 +903,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFlexWrap([_wrap])
 	///@desc Set flexpanel wrap type (Default: flexpanel_wrap.no_wrap)
 	///@arg {constant.flexpanel_wrap} [_wrap]
+	///@return {Struct} This element
 	static setFlexWrap = function(_wrap = flexpanel_wrap.no_wrap) {
 		var _flex_node = self.getContainer().flex_node;
 		flexpanel_node_style_set_flex_wrap(_flex_node, _wrap);
@@ -844,8 +914,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFlexGrow([_grow])
 	///@desc Set flexpanel grow (Default: 1)
 	///@arg {real} [_grow]
+	///@return {Struct} This element
 	static setFlexGrow = function(_grow = 1) {
 		var _flex_node = self.flex_node;
 		flexpanel_node_style_set_flex_grow(_flex_node, _grow);
@@ -853,8 +925,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFlexShrink([_shrink])
 	///@desc Set flexpanel shrink type (Default: 1)
 	///@arg {real} [_shrink]
+	///@return {Struct} This element
 	static setFlexShrink = function(_shrink = 1) {
 		var _flex_node = self.flex_node;
 		flexpanel_node_style_set_flex_shrink(_flex_node, _shrink);
@@ -862,9 +936,11 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFlexJustifyContent([_flex_justify])
 	///@desc Set flexpanel justify content (Default: flexpanel_justify.start)
 	///Aligns items along the main axis, controlling horizontal spacing
 	///@arg {constant.flexpanel_justify} [_flex_justify]
+	///@return {Struct} This element
 	static setFlexJustifyContent = function(_flex_justify = flexpanel_justify.start) {
 		var _flex_node = self.getContainer().flex_node;
 		flexpanel_node_style_set_justify_content(_flex_node, _flex_justify);
@@ -872,9 +948,11 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFlexAlignItems([_flex_align])
 	///@desc Set flexpanel align items (Default: flexpanel_align.stretch)
 	///Aligns items along the cross axis, affecting vertical alignment
 	///@arg {constant.flexpanel_align} [_flex_align]
+	///@return {Struct} This element
 	static setFlexAlignItems = function(_flex_align = flexpanel_align.stretch) {
 		var _flex_node = self.getContainer().flex_node;
 		flexpanel_node_style_set_align_items(_flex_node, _flex_align);
@@ -882,9 +960,11 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFlexAlignContent([_flex_justify])
 	///@desc Set flexpanel align content (Default: flexpanel_justify.start)
 	///Defines the spacing between flex lines when wrapping occurs.
 	///@arg {constant.flexpanel_justify} [_flex_justify]
+	///@return {Struct} This element
 	static setFlexAlignContent = function(_flex_justify = flexpanel_justify.start) {
 		var _flex_node = self.getContainer().flex_node;
 		flexpanel_node_style_set_align_content(_flex_node, _flex_justify);
@@ -892,9 +972,11 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFlexAlignSelf([_flex_align])
 	///@desc Set flexpanel align self (Default: flexpanel_align.auto)
 	///Overrides the container's alignment for this item on the cross axis
 	///@arg {constant.flexpanel_align} [_flex_align]
+	///@return {Struct} This element
 	static setFlexAlignSelf = function(_flex_align = flexpanel_align.auto) {
 		var _flex_node = self.flex_node;
 		flexpanel_node_style_set_align_self(_flex_node, _flex_align);
@@ -902,33 +984,40 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method alignCenter()
 	///@desc Centers this element in the free space available on both axes in its Flex parent.
 	static alignCenter = function() {
 		return self._setSelfAlignment(0, 0);
 	}
 
+	/// @method alignLeft()
 	///@desc Aligns this element to the left in its Flex parent.
 	static alignLeft = function() {
 		return self._setSelfAlignment(-1, undefined);
 	}
 
+	/// @method alignRight()
 	///@desc Aligns this element to the right in its Flex parent.
 	static alignRight = function() {
 		return self._setSelfAlignment(1, undefined);
 	}
 
+	/// @method alignTop()
 	///@desc Aligns this element to the top in its Flex parent.
 	static alignTop = function() {
 		return self._setSelfAlignment(undefined, -1);
 	}
 
+	/// @method alignBottom()
 	///@desc Aligns this element to the bottom in its Flex parent.
 	static alignBottom = function() {
 		return self._setSelfAlignment(undefined, 1);
 	}
 
+	/// @method setFlexDisplay([_flex_display])
 	///@desc Set flexpanel display(flex) or not(none) (Default: flexpanel_display.flex)
 	///@arg {constant.flexpanel_display} [_flex_display]
+	///@return {Struct} This element
 	static setFlexDisplay = function(_flex_display = flexpanel_display.flex) {
 		var _flex_node = self.flex_node;
 		if flexpanel_node_style_get_display(_flex_node) != _flex_display {
@@ -939,7 +1028,9 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method centerContent()
 	///@desc Centers the content. Calls setFlexJustifyContent and setFlexAlignItems with centering
+	///@return {Struct} This element
 	static centerContent = function() {
 		self.setFlexJustifyContent(flexpanel_justify.center)
 			.setFlexAlignItems(flexpanel_align.center);
@@ -948,6 +1039,7 @@ function LuiBase(_params = {}) constructor {
 
 	// Style
 
+	/// @method getStyle()
 	///@desc Returns the effective style (inherited style + class rules + local overrides).
 	/// The result is cached and rebuilt only when the style is marked dirty.
 	static getStyle = function() {
@@ -958,11 +1050,13 @@ function LuiBase(_params = {}) constructor {
 		return self._cached_style;
 	}
 
+	/// @method getMainStyle()
 	///@desc Returns the inheritable style without local overrides
 	static getMainStyle = function() {
 		return self.style;
 	}
 
+	/// @method setStyle(_style)
 	///@desc Sets the style for this element and its subtree.
 	/// - Plain struct (e.g. { padding: 8 }) is merged as overrides on top of the inherited style.
 	///   The overrides are persistent and survive parent theme changes.
@@ -970,6 +1064,7 @@ function LuiBase(_params = {}) constructor {
 	/// - LuiStyle instance replaces the style completely (fully autonomous style).
 	/// - undefined resets the own style back to parent inheritance.
 	///@arg {Struct|LuiStyle} [_style] Style data or a LuiStyle instance
+	///@return {Struct} This element
 	static setStyle = function(_style) {
 		if is_undefined(_style) {
 			// Reset: inherit from the parent again
@@ -1003,11 +1098,13 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setLocalStyle(_local_style)
 	///@desc Merges local style overrides for this element only (not inherited by children).
 	/// Accepts a full style definition or a partial struct, e.g. { padding: 16 }.
 	/// Pass undefined to clear all local overrides.
 	/// Pass undefined as a value to remove a single override, e.g. { padding: undefined }.
 	///@arg {Struct} [_local_style] Local overrides struct or undefined to clear all
+	///@return {Struct} This element
 	static setLocalStyle = function(_local_style) {
 		if is_undefined(_local_style) {
 			// Full reset of the local style
@@ -1022,8 +1119,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method invalidateStyle()
 	///@desc Invalidates the cached effective style and re-applies styles in this subtree.
 	/// Call this after mutating a shared style object in place.
+	///@return {Struct} This element
 	static invalidateStyle = function() {
 		self._style_dirty = true;
 		self._applyStyles(true);
@@ -1035,7 +1134,9 @@ function LuiBase(_params = {}) constructor {
 
 	// Visibility and input
 
+	/// @method setVisible(_visible)
 	///@desc Set element visibility (only visibility not flex display)
+	///@return {Struct} This element
 	static setVisible = function(_visible) {
 		if self._allows_visibility_changes {
 			if self.visible != _visible {
@@ -1060,31 +1161,40 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method show()
 	///@desc Set visible to true and flex display to flex
+	///@return {Struct} This element
 	static show = function() {
 		self.setVisible(true).setFlexDisplay(flexpanel_display.flex);
 		return self;
 	}
 
+	/// @method hide()
 	///@desc Set visible to false and flex display to none
+	///@return {Struct} This element
 	static hide = function() {
 		self.setVisible(false).setFlexDisplay(flexpanel_display.none);
 		return self;
 	}
 
+	/// @method allowVisibilityChanges([_allow])
 	///@desc Enable or disable visibility switching by function setVisible()
+	///@return {Struct} This element
 	static allowVisibilityChanges = function(_allow = true) {
 		self._allows_visibility_changes = _allow;
 		return self;
 	}
 
+	/// @method setVisibilitySwitching(_allow)
 	///@desc Use allowVisibilityChanges() to control whether visibility can change.
 	///@deprecated
 	static setVisibilitySwitching = function(_allow) {
 		return self.allowVisibilityChanges(_allow);
 	}
 
+	/// @method activate()
 	///@desc Activate an element
+	///@return {Struct} This element
 	static activate = function() {
 		if self.deactivated {
 			self.deactivated = false;
@@ -1098,7 +1208,9 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method deactivate()
 	///@desc Deactivate an element
+	///@return {Struct} This element
 	static deactivate = function() {
 		if !self.deactivated {
 			self.deactivated = true;
@@ -1112,27 +1224,34 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setFocus()
 	///@desc setFocus
+	///@return {Struct} This element
 	static setFocus = function() {
 		self.has_focus = true;
 		self._dispatchEvent(LUI_EV_FOCUS_SET);
 		return self;
 	}
 
+	/// @method removeFocus()
 	///@desc Remove focus from element
+	///@return {Struct} This element
 	static removeFocus = function() {
 		self.has_focus = false;
 		self._dispatchEvent(LUI_EV_FOCUS_REMOVE);
 		return self;
 	}
 
+	/// @method setKeyboardFocusable([_focusable])
 	///@desc Overrides automatic keyboard focus detection. Pass undefined to restore automatic detection.
 	///@arg {Bool|Undefined} [_focusable] Whether arrow navigation can focus this element
+	///@return {Struct} This element
 	static setKeyboardFocusable = function(_focusable = true) {
 		self._keyboard_focusable = _focusable;
 		return self;
 	}
 
+	/// @method setShortcut([_key])
 	///@desc Binds a key to this element's click action. Omit the key to clear the binding.
 	///@arg {Real|Undefined} [_key] GameMaker keyboard key code
 	///@return {Struct} This element
@@ -1142,13 +1261,17 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setMouseIgnore([_ignore])
 	///@desc Enables/Disables mouse ignore mode
+	///@return {Struct} This element
 	static setMouseIgnore = function(_ignore = true) {
 		self.ignore_mouse = _ignore;
 		return self;
 	}
 
+	/// @method setMouseIgnoreAll([_ignore])
 	///@desc Enables/Disables mouse ignore mode for this and all nested elements
+	///@return {Struct} This element
 	static setMouseIgnoreAll = function(_ignore = true) {
 		self.ignore_mouse = _ignore;
 		self.ignore_mouse_all = _ignore;
@@ -1160,11 +1283,13 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method isMouseHovered()
 	///@desc Returns true if the mouse is hovered over this element
 	static isMouseHovered = function() {
 		return self.is_mouse_hovered;
 	}
 
+	/// @method isPointerInsideBounds()
 	///@desc Tests the pointer against this visible element's own bounds.
 	static isPointerInsideBounds = function() {
 		if !self.visible return false;
@@ -1176,6 +1301,7 @@ function LuiBase(_params = {}) constructor {
 		return _on_this;
 	}
 
+	/// @method isPointerInsideClippedBounds()
 	///@desc Tests this element and all its clipping ancestors against the pointer.
 	static isPointerInsideClippedBounds = function() {
 		if !self.isPointerInsideBounds() return false;
@@ -1187,6 +1313,7 @@ function LuiBase(_params = {}) constructor {
 		return true;
 	}
 
+	/// @method isMouseHoveredChilds()
 	///@desc Returns whether this element or one of its descendants is hovered.
 	///@deprecated
 	static isMouseHoveredChilds = function() {
@@ -1203,19 +1330,23 @@ function LuiBase(_params = {}) constructor {
 		return self.isMouseHovered() ? true : false;
 	}
 
+	/// @method isMouseHoveredExc()
 	///@desc Use isPointerInsideBounds() to test this element's bounds.
 	///@deprecated
 	static isMouseHoveredExc = function() {
 		return self.isPointerInsideBounds();
 	}
 
+	/// @method isMouseHoveredParents()
 	///@desc Use isPointerInsideClippedBounds() to include clipping ancestors.
 	///@deprecated
 	static isMouseHoveredParents = function() {
 		return self.isPointerInsideClippedBounds();
 	}
 
+	/// @method setTooltip(_string)
 	///@desc Set popup text to element when mouse on it
+	///@return {Struct} This element
 	static setTooltip = function(_string) {
 		self.tooltip = _string;
 		return self;
@@ -1223,7 +1354,9 @@ function LuiBase(_params = {}) constructor {
 
 	// Draw order and cache settings
 
+	/// @method setDepth(_new_z)
 	///@desc Sets a new depth value for the element and recalculates _z_order_path for itself and its children
+	///@return {Struct} This element
 	static setDepth = function(_new_z) {
 		self.z = _new_z;
 		if !is_undefined(self.main_ui) {
@@ -1237,12 +1370,14 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method bringToFront()
 	///@desc Brings the element to the front by setting a new maximum z value
 	static bringToFront = function() {
 		if is_undefined(self.main_ui) return self;
 		return self.setDepth(self.main_ui._next_z);
 	}
 
+	/// @method setRenderRegionOffset([_region], right : 0, top : 0, bottom : 0})
 	///@desc Sets this element's clip insets through a local style override.
 	///@arg {struct, array} _region struct{left, right, top, bottom} or array [left, right, top, bottom]
 	///@deprecated
@@ -1264,16 +1399,20 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setMaterial(_material)
 	///@desc Set material (see luiMaterial)
 	///@arg {Struct} _material
+	///@return {Struct} This element
 	static setMaterial = function(_material) {
 		self.material = _material;
 		self.invalidateCache();
 		return self;
 	}
 
+	/// @method setCacheAsSurface(_enable)
 	///@desc Enables or disables surface caching (flattens children into a single texture)
 	///@arg {bool} _enable
+	///@return {Struct} This element
 	static setCacheAsSurface = function(_enable) {
 		if self.cache_as_surface == _enable return self;
 		self.cache_as_surface = _enable;
@@ -1286,16 +1425,20 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method setCachePadding(_padding)
 	///@desc Extra pixels around the element inside cached surface (for shadows, glow, overflowing children)
 	///@arg {real} _padding
+	///@return {Struct} This element
 	static setCachePadding = function(_padding) {
 		self.cache_padding = max(0, _padding);
 		self.invalidateCache();
 		return self;
 	}
 
+	/// @method invalidateCache([_reason])
 	///@desc Marks this element's cache and its ancestor caches for redraw.
 	///@arg {String} [_reason] Optional reason for cache diagnostics.
+	///@return {Struct} This element
 	static invalidateCache = function(_reason = "content") {
 		var _probe = is_undefined(self.main_ui) ? undefined : self.main_ui._cache_probe;
 		var _trace = !is_undefined(_probe) && !_probe.window._is_cache_dirty;
@@ -1311,6 +1454,7 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method updateMainUiSurface()
 	///@desc Use invalidateCache() after changing rendered content.
 	///@deprecated
 	static updateMainUiSurface = function() {
@@ -1320,6 +1464,7 @@ function LuiBase(_params = {}) constructor {
 
 	// Events
 
+	/// @method addEvent(_eventType, _callback)
 	///@desc Add a callback for a specific event
 	/// Check "LuiEvents" script for available events
 	///@arg {string} _eventType The event type (constants of string e.g., LUI_EV_CREATE, LUI_EV_CLICK)
@@ -1333,6 +1478,7 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method removeEvent(_eventType, _callback)
 	///@desc Removes every listener registered for this event with the same callback reference.
 	///@arg {string} _eventType The event type
 	///@arg {function} _callback The same callback reference passed to addEvent()
@@ -1351,8 +1497,10 @@ function LuiBase(_params = {}) constructor {
 
 	// LIFECYCLE
 
+	/// @pass true
 	///@desc Init element variables
 	///@ignore
+	/// @pass false
 	static _initElement = function() {
 		self.auto_x = self.x == LUI_AUTO && self.r == LUI_AUTO;
 		self.auto_y = self.y == LUI_AUTO && self.b == LUI_AUTO;
@@ -1362,7 +1510,9 @@ function LuiBase(_params = {}) constructor {
 		self.is_initialized = true;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _syncShortcutRegistration = function() {
 		if is_undefined(self.main_ui) return;
 		var _ui = self.main_ui;
@@ -1376,8 +1526,10 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Adds elements from a delayed array
 	///@ignore
+	/// @pass false
 	static _addDelayedContent = function() {
 		var _batches = self.delayed_content;
 		self.delayed_content = [];
@@ -1386,6 +1538,7 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @method update()
 	///@desc This function updates all nested elements
 	static update = function() {
 		if !self._intersects_clip_region || !self.visible || self.deactivated return false;
@@ -1428,6 +1581,7 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @method destroy()
 	///@desc Destroys self and all nested elements
 	self.destroy = function() {
 		// Double-Destroy protection
@@ -1490,8 +1644,10 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Destroys all nested elements
 	///@ignore
+	/// @pass false
 	static _destroyAllNestedElements = function() {
 		var _pending = self.delayed_content;
 		self.delayed_content = [];
@@ -1516,12 +1672,16 @@ function LuiBase(_params = {}) constructor {
 
 	// Event dispatch and registration
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _handlePointerWheel = function(_data) {
 	}
 
+	/// @pass true
 	///@desc Call events from event listener
 	///@ignore
+	/// @pass false
 	static _dispatchEvent = function(_eventType, _data = undefined) {
 		if !is_undefined(self.event_listeners[$ _eventType]) {
 			var _listeners = self.event_listeners[$ _eventType];
@@ -1531,7 +1691,9 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _registerElementName = function() {
 		if !variable_struct_exists(self.main_ui._elements_by_name, self.name) && self.name != LUI_AUTO_NAME {
 			variable_struct_set(self.main_ui._elements_by_name, self.name, self);
@@ -1548,7 +1710,9 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _deleteElementName = function() {
 		if !is_undefined(self.main_ui) && self != self.main_ui {
 			if self.main_ui._elements_by_name[$ self.name] == self {
@@ -1557,7 +1721,9 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _registerTags = function() {
 		var _class = instanceof(self);
 		if string_copy(_class, 1, 3) == "Lui" {
@@ -1571,7 +1737,9 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _indexTag = function(_tag) {
 		var _index = self.main_ui._elements_by_tag;
 		var _elements = _index[$ _tag] ?? [];
@@ -1579,7 +1747,9 @@ function LuiBase(_params = {}) constructor {
 		_index[$ _tag] = _elements;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _unindexTag = function(_tag) {
 		var _index = self.main_ui._elements_by_tag;
 		var _elements = _index[$ _tag];
@@ -1594,7 +1764,9 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _validateConstructorParams = function() {
 		if is_undefined(self._debug_param_keys) return;
 		var _keys = self._debug_param_keys;
@@ -1612,8 +1784,10 @@ function LuiBase(_params = {}) constructor {
 
 	// Variable binding
 
+	/// @pass true
 	///@desc Update element value from binded variable
 	///@ignore
+	/// @pass false
 	static _readBoundValue = function() {
 		var _source = self._value_binding.source;
 		var _variable = self._value_binding.variable;
@@ -1626,8 +1800,10 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Update binded variable from element value
 	///@ignore
+	/// @pass false
 	static _writeBoundValue = function() {
 		var _source = self._value_binding.source;
 		var _variable = self._value_binding.variable;
@@ -1642,8 +1818,10 @@ function LuiBase(_params = {}) constructor {
 
 	// Style inheritance
 
+	/// @pass true
 	///@desc Builds the effective style: style <- class rules <- local_style
 	///@ignore
+	/// @pass false
 	static _buildEffectiveStyle = function() {
 		var _base = self.style;
 		var _has_local = is_struct(self.local_style) && array_length(variable_struct_get_names(self.local_style)) > 0;
@@ -1666,9 +1844,11 @@ function LuiBase(_params = {}) constructor {
 		return new LuiStyle(_raw);
 	}
 
+	/// @pass true
 	///@desc Passes the inheritable style down to children. Skips elements with a fully
 	/// autonomous style; delta-based styles are rebuilt on top of the new inherited style.
 	///@ignore
+	/// @pass false
 	static _propagateStyleToChildren = function(_force_notify = false) {
 		if self.is_destroyed return self;
 		// Composite widgets can redirect getContent to an inner container.
@@ -1684,8 +1864,10 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @pass true
 	///@desc Applies a style inherited from the parent. Called by the parent during propagation.
 	///@ignore
+	/// @pass false
 	static _applyInheritedStyle = function(_style, _force_notify = false) {
 		self._rebuildStyleFromInherited(_style);
 		self._applyStyles(_force_notify);
@@ -1694,10 +1876,12 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @pass true
 	///@desc Rebuilds own style from the inherited style, applying delta overrides on top.
 	/// Without delta, the inherited style is used as-is (shared reference, no copy).
 	///@arg {Struct} _inherited_style Style inherited from the parent
 	///@ignore
+	/// @pass false
 	static _rebuildStyleFromInherited = function(_inherited_style) {
 		if is_struct(self._style_delta) {
 			var _raw = is_undefined(_inherited_style) ? {} : _luiStyleToRawStruct(_inherited_style);
@@ -1709,9 +1893,11 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @pass true
 	///@desc Applies the effective style to the flex node. Class rules and local overrides
 	/// are already baked into the effective style by _buildEffectiveStyle().
 	///@ignore
+	/// @pass false
 	static _applyStyles = function(_force_notify = false) {
 		if self.is_destroyed return;
 		var _style = self.getStyle();
@@ -1748,23 +1934,31 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getLayoutMargin = function(_style) {
 		return is_undefined(self._content_spacing_owner) ? _style.margin : 0;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getLayoutBorder = function(_style) {
 		return is_undefined(self._content_spacing_owner) ? _style.border : 0;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	self._applyLayoutBorder = function(_border) {
 		_luiApplyFlexSpacing(self.flex_node, flexpanel_node_style_set_border, _border);
 	}
 
+	/// @pass true
 	///@desc Returns the area available to built-in drawing in untransformed UI coordinates.
 	///@ignore
+	/// @pass false
 	static _getDrawContentBounds = function(_style, _include_padding = true) {
 		var _border = _luiSpacingEdges(self._getLayoutBorder(_style));
 		var _padding = _luiSpacingEdges(_include_padding ? _style.padding : 0);
@@ -1779,7 +1973,9 @@ function LuiBase(_params = {}) constructor {
 		};
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applyStyleMinSize = function(_style) {
 		var _min_width = self._explicit_min_width;
 		var _min_height = self._explicit_min_height;
@@ -1800,8 +1996,10 @@ function LuiBase(_params = {}) constructor {
 
 	// Flex layout
 
+	/// @pass true
 	///@desc Initialize flex node
 	///@ignore
+	/// @pass false
 	static _initFlexNode = function() {
 		if self.x != LUI_AUTO {
 			self._setPositionEdge(flexpanel_edge.left, "x", self.x);
@@ -1835,7 +2033,9 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _setDimension = function(_horizontal, _size) {
 		var _previous = _horizontal ? self._requested_width : self._requested_height;
 		if _size == LUI_AUTO || _size == _previous return false;
@@ -1874,7 +2074,9 @@ function LuiBase(_params = {}) constructor {
 		return true;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _setSelfAlignment = function(_x, _y) {
 		if !is_undefined(_x) {
 			self._align_x = _x;
@@ -1888,7 +2090,9 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applySelfAlignment = function(_margin) {
 		if !is_undefined(self._align_x) {
 			self._setAlignMargin(flexpanel_edge.left, self._align_x >= 0, _luiSpacingEdge(_margin, 3, true));
@@ -1900,13 +2104,17 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _setAlignMargin = function(_edge, _auto, _margin) {
 		flexpanel_node_style_set_margin(self.flex_node, _edge, _auto ? 0 : _margin,
 			_auto ? flexpanel_unit.auto : flexpanel_unit.point);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _setPositionEdge = function(_edge, _key, _value) {
 		if self._position_edges[$ _key] == _value return false;
 		self._position_edges[$ _key] = _value;
@@ -1923,7 +2131,9 @@ function LuiBase(_params = {}) constructor {
 		return true;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applyAbsoluteDefaults = function() {
 		if self.auto_x {
 			self._setPositionEdge(flexpanel_edge.left, "x", 0);
@@ -1933,7 +2143,9 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _moveAbsoluteInViewport = function(_left, _top, _width, _height, _target_x, _target_y, _allow_translation = false) {
 		var _ui = self.main_ui;
 		if _ui.width <= 0 || _ui.height <= 0 || _width <= 0 || _height <= 0 return;
@@ -1969,8 +2181,10 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Queues a position-only move for a fixed-size absolute child of the UI root.
 	///@ignore
+	/// @pass false
 	static _tryTranslateAbsolute = function(_x, _y) {
 		var _ui = self.main_ui;
 		var _edges = self._position_edges;
@@ -2011,6 +2225,7 @@ function LuiBase(_params = {}) constructor {
 		return true;
 	}
 
+	/// @method requestFlexLayout()
 	///@desc Requests a Flex layout pass for the UI.
 	///@return {Struct} This element
 	static requestFlexLayout = function() {
@@ -2020,6 +2235,7 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @method updateMainUiFlex([_update_parent])
 	///@desc Use requestFlexLayout() to request a layout pass.
 	///@deprecated
 	///@arg {Bool} [_update_parent] Legacy argument retained for compatibility
@@ -2027,8 +2243,10 @@ function LuiBase(_params = {}) constructor {
 		return self.requestFlexLayout();
 	}
 
+	/// @pass true
 	///@desc Calculate all sizes and positions of elements
 	///@ignore
+	/// @pass false
 	static _calculateLayout = function() {
 		if !is_undefined(self.main_ui) {
 			var _ui = self.main_ui;
@@ -2041,8 +2259,10 @@ function LuiBase(_params = {}) constructor {
 		return false;
 	}
 
+	/// @pass true
 	///@desc Update position, size and z depth for specified flex node
 	///@ignore
+	/// @pass false
 	static _applyLayoutGeometry = function(_scroll_only = false, _offset_x = undefined, _offset_y = 0) {
 		if is_undefined(self.flex_node) return;
 		if is_undefined(_offset_x) {
@@ -2179,15 +2399,19 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applyChildLayoutGeometry = function(_reuse_children, _offset_x, _offset_y) {
 		for (var i = 0, n = array_length(self.content); i < n; i++) {
 			self.content[i]._applyLayoutGeometry(_reuse_children, _offset_x, _offset_y);
 		}
 	}
 
+	/// @pass true
 	///@desc Tracks overlay movement relative to its parent for ancestor cache invalidation.
 	///@ignore
+	/// @pass false
 	static _updateOverlayLocalPosition = function(_left, _top) {
 		if is_undefined(self.parent) return false;
 		var _x = _left - self.parent.x;
@@ -2206,18 +2430,24 @@ function LuiBase(_params = {}) constructor {
 
 	// Visible regions and screen grid
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getClipInsets = function() {
 		return self._getStyleClipInsets(self.getStyle());
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getStyleClipInsets = function(_style) {
 		if !is_undefined(_style) return _style.render_region_offset;
 		return { left: 0, right: 0, top: 0, bottom: 0 };
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateViewRegion = function() {
 
 		// Prevent this element from being updated if it has just been added
@@ -2260,8 +2490,10 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Recursively forces an invisible state onto itself and all descendants
 	///@ignore
+	/// @pass false
 	static _propagateVisibleRegionState = function() {
 		if self.is_destroyed || !self._intersects_clip_region return;
 
@@ -2275,8 +2507,10 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Update element in system ui grid
 	///@ignore
+	/// @pass false
 	static _updateScreenGrid = function() {
 		if self.is_destroyed || is_undefined(self.main_ui) return;
 		var _metrics = self.main_ui._layout_profile_metrics;
@@ -2294,9 +2528,11 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Updates grid membership when the clipped bounds cover a different set of cells.
 	///@return {Bool} Whether the existing membership was reused.
 	///@ignore
+	/// @pass false
 	static _syncScreenGridCells = function() {
 		var _cells = self._screen_grid_cell_ids;
 		var _count = array_length(_cells);
@@ -2348,8 +2584,10 @@ function LuiBase(_params = {}) constructor {
 		return false;
 	}
 
+	/// @pass true
 	///@desc Delete element from system ui grid
 	///@ignore
+	/// @pass false
 	static _deleteFromScreenGrid = function() {
 		if is_undefined(self.main_ui) || !is_array(self.main_ui._screen_grid) {
 			self._screen_grid_cell_ids = [];
@@ -2373,8 +2611,10 @@ function LuiBase(_params = {}) constructor {
 		self._screen_grid_cell_ids = [];
 	}
 
+	/// @pass true
 	///@desc Delete element from grid and clean up array
 	///@ignore
+	/// @pass false
 	static _cleanupScreenGrid = function() {
 		self._deleteFromScreenGrid();
 		self._screen_grid_cell_ids = -1;
@@ -2382,8 +2622,10 @@ function LuiBase(_params = {}) constructor {
 
 	// Draw order and transforms
 
+	/// @pass true
 	///@desc Compare two depth arrays
 	///@ignore
+	/// @pass false
 	function _compareDepthArrays(a, b) {
 		var _len_a = array_length(a);
 		var _len_b = array_length(b);
@@ -2399,15 +2641,19 @@ function LuiBase(_params = {}) constructor {
 		return 0;
 	}
 
+	/// @pass true
 	///@desc Recalculates _z_order_path for the element and all its children
 	///@ignore
+	/// @pass false
 	static _recalculateDepthArray = function() {
 		self._rebuildDepthArrayRec();
 		self.invalidateCache();
 		return self;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _rebuildDepthArrayRec = function() {
 		if self.parent != undefined {
 			self._z_order_path = array_concat(self.parent._z_order_path, [self.z]);
@@ -2420,8 +2666,10 @@ function LuiBase(_params = {}) constructor {
 		}
 	}
 
+	/// @pass true
 	///@desc Children sorted by z (rebuilt only when order changed)
 	///@ignore
+	/// @pass false
 	static _getDrawChildren = function() {
 		var _n = array_length(self.content);
 		if self._draw_order_dirty || array_length(self._draw_children) != _n {
@@ -2434,15 +2682,19 @@ function LuiBase(_params = {}) constructor {
 		return self._draw_children;
 	}
 
+	/// @pass true
 	///@desc True if element has non-identity visual transform
 	///@ignore
+	/// @pass false
 	static _hasVisualTransform = function() {
 		return self.visual_x != 0 || self.visual_y != 0 || self.visual_angle != 0
 			|| self.visual_scale_x != 1 || self.visual_scale_y != 1;
 	}
 
+	/// @pass true
 	///@desc Builds the visual transformation matrix for rendering relative to pivot
 	///@ignore
+	/// @pass false
 	static _buildVisualMatrix = function() {
 		// Absolute pivot point on the screen
 		var _abs_pivot_x = self.x + self.width * self.pivot_x;
@@ -2464,16 +2716,20 @@ function LuiBase(_params = {}) constructor {
 
 	// Cache invalidation
 
+	/// @pass true
 	///@desc Allows a surface cache to follow unchanged content through position-only moves.
 	///@ignore
+	/// @pass false
 	static _enableCacheTranslation = function() {
 		if !is_undefined(self._cache_bake_clip) return self;
 		self._cache_bake_clip = {x1: 0, y1: 0, x2: 0, y2: 0};
 		return self.invalidateCache();
 	}
 
+	/// @pass true
 	///@desc Compares the parent's clip in surface coordinates or records it after a bake.
 	///@ignore
+	/// @pass false
 	static _matchCacheBakeClip = function(_record = false) {
 		if is_undefined(self.parent) return true;
 		var _clip = self.parent._child_clip_bounds;
@@ -2497,8 +2753,10 @@ function LuiBase(_params = {}) constructor {
 		return _baked.x1 == _x1 && _baked.y1 == _y1 && _baked.x2 == _x2 && _baked.y2 == _y2;
 	}
 
+	/// @pass true
 	///@desc Marks ancestor caches for redraw when this element's appearance or visibility changes.
 	///@ignore
+	/// @pass false
 	static _invalidateAncestorCaches = function(_visibility_change = false) {
 		if is_undefined(self.main_ui) return self;
 		var _probe = self.main_ui._cache_probe;
@@ -2522,7 +2780,9 @@ function LuiBase(_params = {}) constructor {
 		return self;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _freeCache = function() {
 		if surface_exists(self._cached_surface) {
 			surface_free(self._cached_surface);
@@ -2533,8 +2793,10 @@ function LuiBase(_params = {}) constructor {
 
 	// TEXT DRAWING
 
+	/// @pass true
 	///@desc Draw text fit to width (the truncated string is memoized)
 	///@ignore
+	/// @pass false
 	static _drawTruncatedText = function(_x, _y, _string, _width = infinity, _bounds = undefined) {
 		var _font = draw_get_font();
 		if self._tc_string != _string || self._tc_width != _width || self._tc_font != _font {
@@ -2546,9 +2808,11 @@ function LuiBase(_params = {}) constructor {
 		_luiDrawContentText(_x, _y, self._tc_result, _bounds);
 	}
 
+	/// @pass true
 	///@desc Returns text fit to width
 	///@return {string}
 	///@ignore
+	/// @pass false
 	static _truncateTextToFitWidth = function(_string, _width = infinity) {
 		// Calculate initial text width
 		var _str_to_draw = _string;

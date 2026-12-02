@@ -1,4 +1,9 @@
-///@ignore
+/// @title Popup list API
+/// @category Controls
+/// @constructor
+/// @func LuiPopupList([_params])
+///@desc Shared implementation and public methods inherited by LuiComboBox and LuiDropdown.
+/// Inherits from [LuiButton](controls-luibutton).
 function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 	// STATE
 
@@ -12,14 +17,18 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 
 	// PUBLIC API
 
+	/// @method setPlaceholder(_placeholder)
 	///@desc Set placeholder text
 	///@arg {string} _placeholder
+	///@return {Struct} This element
 	static setPlaceholder = function(_placeholder) {
 		self.placeholder = _placeholder;
 		return self;
 	}
 
+	/// @method toggle()
 	///@desc Opens or closes the popup list.
+	///@return {Struct} This element
 	static toggle = function() {
 		if self.is_open {
 			self._closePopup();
@@ -43,6 +52,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		return self;
 	}
 
+	/// @method addItem(_item)
 	///@desc Appends an unattached item to the list.
 	///@arg {Struct} _item Popup item instance
 	///@return {Struct} This popup list
@@ -61,6 +71,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		return self;
 	}
 
+	/// @method addItems(_items)
 	///@desc Appends one or more items to the list.
 	///@arg {Struct|Array} _items Item or array of popup item instances
 	///@return {Struct} This popup list
@@ -72,6 +83,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		return self;
 	}
 
+	/// @method getItem(_name)
 	///@desc Finds an item by its element name.
 	///@arg {String} _name Element name
 	///@return {Struct|Undefined} Matching item, or undefined if absent
@@ -84,6 +96,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		return undefined;
 	}
 
+	/// @method removeItem(index)
 	///@desc Removes and destroys an item.
 	///@arg {Real|String|Struct} index Zero-based index, element name, or item instance
 	///@return {Struct} This popup list
@@ -104,30 +117,42 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	self._activateItem = function(_item) {
 		self._closePopup();
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	self._configurePopupPanel = function(_panel) {
 		_panel.setPadding(4).setGap(0);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	self._configurePopupItem = function(_item) {
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	self._onPopupItemRemoved = function(_item) {
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	self._getPreferredPopupItem = function() {
 		return undefined;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _initPopupPanel = function() {
 		var _host = self.main_ui._activeModal() ?? self.main_ui;
 		self._popup_panel = new LuiPanel({x: 0, y: 0, width: 1, height: 1, min_width: 1, min_height: 1, scroll_y: true})
@@ -137,7 +162,9 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		_host.addContentDirect(self._popup_panel);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _initItems = function() {
 		self._popup_row_height = max(self.min_height, self.height);
 		for (var i = 0; i < array_length(self.items); i++) {
@@ -145,14 +172,18 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _attachItem = function(_item) {
 		_item.setHeight(self._popup_row_height).setFlexShrink(0);
 		self._configurePopupItem(_item);
 		self._popup_panel.addContent(_item);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _dropItem = function(_item) {
 		if self.is_destroyed return;
 		var _index = array_get_index(self.items, _item);
@@ -175,7 +206,9 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _placePopup = function() {
 		var _ui = self.main_ui;
 		var _panel = self._popup_panel;
@@ -215,7 +248,9 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		_panel.setSize(_width, _height).setPosition(_x - _host.x, _y - _host.y);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _focusPopupItem = function() {
 		var _ui = self.main_ui;
 		var _panel = self._popup_panel;
@@ -248,7 +283,9 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _closePopup = function() {
 		if !self.is_open return;
 		self.is_open = false;
@@ -363,7 +400,10 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 	});
 }
 
-///@ignore
+/// @constructor
+/// @func LuiPopupListItem([_params])
+///@desc Shared item implementation inherited by LuiComboBoxItem and LuiDropdownItem.
+/// Inherits from [LuiButton](controls-luibutton).
 function LuiPopupListItem(_params = {}) : LuiButton(_params) constructor {
 	// STATE
 
@@ -371,6 +411,7 @@ function LuiPopupListItem(_params = {}) : LuiButton(_params) constructor {
 
 	// PUBLIC API
 
+	/// @method chooseItem()
 	///@desc Activates this item in its owning popup.
 	static chooseItem = function() {
 		if self.is_destroyed || is_undefined(self._popup_owner) || self._popup_owner.is_destroyed return;

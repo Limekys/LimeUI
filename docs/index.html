@@ -1,0 +1,597 @@
+<!-- You shouldn't need to edit this file -->
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title></title>
+		<link id="favicon" rel="shortcut icon" type="image/png" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+		<meta name="description"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
+		<!-- Fonts -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?&family=Roboto+Mono&family=Roboto:wght@400;600&family=Rubik:wght@400;600&display=swap"
+			rel="stylesheet"
+		/>
+		<!-- Themes -->
+		<link rel="stylesheet" href="https://unpkg.com/docsify-themeable/dist/css/theme-simple-dark.css" />
+		<link rel="stylesheet" href="assets/codeTheme.css" />
+		<style>
+			/* https://jhildenbiddle.github.io/docsify-themeable/#/customization */
+			:root {
+				/* Basic */
+				--base-background-color: #293338;
+				--base-color: #f8f8f2;
+				--base-font-weight: 400;
+				--strong-color: #fff;
+				--strong-font-weight: 600;
+				--base-font-family: 'Roboto', sans-serif;
+				--heading-font-family: 'Rubik', sans-serif;
+				--heading-font-weight: 600;
+				--heading-h1-font-weight: var(--heading-font-weight);
+				--heading-h2-font-weight: var(--heading-font-weight);
+				--heading-h3-font-weight: var(--heading-font-weight);
+				--heading-h4-font-weight: var(--heading-font-weight);
+				--heading-h5-font-weight: var(--heading-font-weight);
+				--heading-h6-font-weight: var(--heading-font-weight);
+
+				/* Content */
+				--content-max-width: 90em;
+				--link-color--hover: var(--theme-color);
+				--heading-h1-color: var(--theme-color);
+				--heading-h2-color: var(--theme-color);
+				--heading-h2-border-color: var(--theme-color);
+				--table-head-border-width: 1px;
+				--table-cell-border-width: 1px;
+				--table-row-odd-background: #242e33;
+
+				/* Navbar */
+				--navbar-root-border-color: var(--theme-color);
+				--navbar-root-color: var(--theme-color);
+				--navbar-root-color--hover: var(--base-background-color);
+				--navbar-root-background--hover: var(--theme-color);
+				--navbar-root-border-width: 1px;
+				--navbar-root-border-radius: 5px;
+				--navbar-root-padding: 5px;
+				--navbar-root-margin: 0 0 0 1em;
+			}
+			/*
+			#version-selector {
+				background: var(--base-background-color);
+				color: var(--theme-color);
+				border-color: var(--blockquote-border-color);
+				border-radius: 5px;
+				margin-top: 0.75em;
+				padding: 0 5px;
+				font-family: var(--code-font-family);
+				font-size: 18px;
+			}
+			*/
+			/* Base Version Selector Styles (Theme-Agnostic) */
+
+			/* Base Version Selector Styles (Theme-Agnostic) */
+			.version-dropdown-container {
+				--dropdown-padding: 2px 24px 2px 10px;
+				--dropdown-active-weight: 600;
+
+				position: relative;
+				display: grid;
+				grid-template-areas: "stack";
+				margin: 0.75em auto 0 auto; 
+				font-family: var(--code-font-family, inherit);
+				font-size: 18px;
+				user-select: none;
+				width: max-content;
+				min-width: 140px; 
+			}
+
+			.version-dropdown-sizer {
+				grid-area: stack;
+				visibility: hidden;
+				padding: var(--dropdown-padding);
+				font-weight: var(--dropdown-active-weight);
+				white-space: nowrap;
+				display: grid;
+			}
+
+			.version-dropdown-sizer div {
+				grid-area: 1 / 1; 
+			}
+
+			.version-dropdown-selected {
+				grid-area: stack;
+				width: 100%;
+				box-sizing: border-box;
+				background: var(--base-background-color);
+				color: var(--theme-color);
+				border: 1px solid var(--blockquote-border-color);
+				border-radius: 5px;
+				padding: var(--dropdown-padding); 
+				font-weight: var(--dropdown-active-weight);
+				cursor: pointer;
+				display: block;
+				text-align: left; 
+			}
+
+			.version-dropdown-selected::after {
+				content: '▼';
+				font-size: 0.5em;
+				position: absolute;
+				right: 10px;
+				top: 50%;
+				transform: translateY(-50%);
+			}
+
+			.version-dropdown-options {
+				display: none;
+				position: absolute;
+				top: 100%;
+				left: 0;
+				min-width: 100%;
+				background-color: var(--base-background-color);
+				border: 1px solid var(--blockquote-border-color);
+				border-radius: 5px;
+				margin: 4px 0 0 0;
+				padding: 0;
+				list-style: none;
+				z-index: 100;
+				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+			}
+
+			.version-dropdown-container.open .version-dropdown-options {
+				display: block;
+			}
+
+			.version-dropdown-options li {
+				padding: 6px 10px;
+				color: var(--base-color);
+				cursor: pointer;
+				font-size: 16px;
+				white-space: nowrap;
+				text-align: left; /* Forces left justification */
+				transition: background-color 0.2s ease, color 0.2s ease;
+			}
+
+			.version-dropdown-options li:hover {
+				background-color: var(--table-row-odd-background, rgba(128, 128, 128, 0.1));
+				color: var(--theme-color);
+			}
+
+			.version-dropdown-options li.version-active {
+				color: var(--theme-color);
+				font-weight: 600;
+			}
+
+			pre[class*='language-'] {
+				border: 1px solid #1f282d;
+				overflow: auto;
+				position: relative;
+			}
+			a code:hover {
+				color: var(--theme-color);
+				transition: 0.25s;
+			}
+			a code {
+				transition: 0.25s;
+			}
+			a:hover {
+				color: var(--theme-color);
+				transition: 0.25s;
+			}
+			a {
+				text-underline-offset: 2px;
+				transition: 0.25s;
+			}
+			footer a {
+				text-decoration: none !important;
+				font-weight: bold;
+			}
+			
+		/* Ensure long API names in headers wrap cleanly on small screens without breaking the layout */
+		.markdown-section h1, 
+		.markdown-section h2 {
+			word-break: break-word;
+			overflow-wrap: break-word;
+			min-width: 0;
+		}
+		</style>
+		<link rel="stylesheet" href="assets/customTheme.css" />
+		<!-- Config -->
+		<script type="text/javascript" src="config.js"></script>
+	</head>
+	<body>
+		<div id="app"></div>
+		<script>
+			// SET TITLE
+			document.title = config.name + ' Documentation';
+
+			// SET META DESCRIPTION
+			document.querySelector('meta[name="description"]').setAttribute('content', config.description);
+
+			/* DOCSIFY CONFIG */
+			window.$docsify = {
+				executeScript: config.executeScript == "true",
+				name:
+					'<a id="home-link" class="app-name-link" data-nosearch href="/"><span id="home-text" title="' +
+					config.description + '">' + config.name +
+					' Docs</span><br></a>' +
+					'<div class="version-dropdown-container">' +
+					'   <div class="version-dropdown-sizer"></div>' +
+					'   <div class="version-dropdown-selected"></div>' +
+					'   <ul class="version-dropdown-options"></ul>' +
+					'</div>' +
+					'<select id="version-selector" name="version" style="display:none;"></select>',
+				nameLink: false,
+				loadSidebar: '_sidebar.md',
+				loadNavbar: true,
+				//basePath: '/Augury-Docs/',
+				subMaxLevel: 3,
+				relativePath: true,
+				auto2top: true,
+				footer: {
+					pre: '<br><hr>',
+					copy: '<span>' + config.name + ' &copy; ' + new Date().getFullYear() + '</span>',
+					auth:
+						'Generated with <a href="https://github.com/chesrowe/Tome" target="_blank">Tome</a>' +
+						' and powered by <a href="https://github.com/docsifyjs/docsify/" target="_blank">Docsify</a>',
+					style: 'text-align: right;',
+				},
+				tabs: {
+					persist: false,
+					sync: false,
+					theme: 'classic',
+					tabComments: false,
+					tabHeadings: true,
+				},
+				copyCode: {
+					buttonText: '📋',
+				},
+				search: {
+					paths: 'auto',
+					namespace: config.name.toLowerCase(),
+					hideOtherSidebarContent: true,
+					depth: 3,
+					pathNamespaces: (() => {
+						let pathNamespacesArray = ['/' + config.latestVersion];
+						for (const version of config.otherVersions) {
+							pathNamespacesArray.push('/' + version);
+						}
+						return pathNamespacesArray;
+					})(), // Run a self executed function to construct our pathNamespaces
+				},
+				namespaces: [
+					{
+						id: 'version',
+						values: [config.latestVersion, ...config.otherVersions],
+						optional: true,
+						default: config.latestVersion,
+						selector: '#version-selector',
+					},
+				],
+				plugins: [
+					function (hook, vm) {
+						hook.init(() => {
+							// REPLACE `LATEST` IN URL WITH LATEST VERSION
+							window.addEventListener('hashchange', () => {
+								const regexp = /#\/latest\/*(.*)/;
+								location.href = location.href.replace(regexp, '#/' + config.latestVersion + '/$1');
+							});
+
+							// SET FAVICON
+							document.querySelector('#favicon').href = config.favicon;
+
+							// SET THEME COLOR FROM CONFIG
+							const color = hexToHSL(config.themeColor);
+							document.documentElement.style.setProperty('--theme-hue', color.hue);
+							document.documentElement.style.setProperty('--theme-saturation', color.saturation);
+							document.documentElement.style.setProperty('--theme-lightness', color.lightness);
+
+							// COLOR THE SIDEBAR ARROWS PROPERLY
+							const themeColor = window
+								.getComputedStyle(document.documentElement)
+								.getPropertyValue('--theme-color');
+
+							document.documentElement.style.setProperty(
+								'--sidebar-nav-pagelink-background-image--collapse',
+								"url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='11.2' viewBox='0 0 7 11.2'%3E%3Cpath d='M1.5 1.5l4 4.1 -4 4.1' stroke-width='1.5' stroke='" +
+									themeColor +
+									"' fill='none' stroke-linecap='square' stroke-linejoin='miter' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")"
+							);
+
+							document.documentElement.style.setProperty(
+								'--sidebar-nav-pagelink-background-image--active',
+								"url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='11.2' height='7' viewBox='0 0 11.2 7'%3E%3Cpath d='M1.5 1.5l4.1 4 4.1-4' stroke-width='1.5' stroke='" +
+									themeColor +
+									"' fill='none' stroke-linecap='square' stroke-linejoin='miter' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")"
+							);
+
+							document.documentElement.style.setProperty(
+								'--sidebar-nav-pagelink-background-image--loaded',
+								"url(\"data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='11.2' height='7' viewBox='0 0 11.2 7'%3E%3Cpath d='M1.5 1.5l4.1 4 4.1-4' stroke-width='1.5' stroke='" +
+									themeColor +
+									"' fill='none' stroke-linecap='square' stroke-linejoin='miter' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E\")"
+							);
+						});
+
+						hook.doneEach(() => {
+							// ENSURE CLICKING THE LOGO TAKES US TO THE CORRECT VERSION DOCS
+							var appNameLink = Docsify.dom.find('#home-link');
+
+							if (appNameLink) {
+								appNameLink.href = vm.config.currentNamespace;
+							}
+
+							// ENSURE ANCHOR LINKS WILL STILL SCROLL INTO VIEW AS MANY TIMES AS NEEDED
+							var sidebarLinks = document.getElementsByTagName('a');
+							for (let link of sidebarLinks) {
+								if (Docsify.util.isExternal(link.href) === false && link.id !== 'home-link') {
+									link.addEventListener('click', (e) => {
+										// Only trigger hash changes on parent "A" link elements
+										if (e.target.tagName == 'A') {
+											location.hash = '#dummy-hash'; // Dummy hash to change URL
+											history.replaceState(null, '', e.currentTarget.href); // Replace dummy hash so the browser can jump to actual target
+										} else {
+											e.preventDefault();
+											e.stopPropagation();
+											e.currentTarget.click(); // Manually trigger a click event for the current target.
+										}
+									});
+								}
+							}
+
+							// REMOVE BLANK ANCHOR LINKS SINCE THEY MESS UP SCROLLING
+							const anchorLinks = document.querySelectorAll('.anchor');
+							for (const anchorLink of anchorLinks) {
+								if (anchorLink.clientWidth === 0 || anchorLink.clientHeight === 0) {
+									anchorLink.remove();
+								}
+							}
+
+							// ADD ANCHOR CLASS & DATA ID TO HEADER LINKS THAT DON'T HAVE THEM
+							const headerLinks = document.querySelectorAll(
+								'.content :is(h1, h2, h3, h4, h5, h6) a:not(.anchor)'
+							);
+							for (const headerLink of headerLinks) {
+								headerLink.classList.add('anchor');
+								headerLink.setAttribute('data-id', headerLink.parentElement.id);
+							}
+							// SYNC CUSTOM DROPDOWN TO CURRENT ROUTE ON PAGE CHANGE
+							const customSelected = Docsify.dom.find('.version-dropdown-selected');
+							const customOptionsItems = Docsify.dom.findAll('.version-dropdown-options li');
+							const nativeSelector = Docsify.dom.find('#version-selector');
+							
+							if (customSelected && customOptionsItems.length > 0) {
+								let activeVersionValue = config.latestVersion;
+								
+								// Read the route directly from Docsify's internal state to avoid URL race conditions
+								if (vm.route && vm.route.path) {
+									// vm.route.path always starts with '/', so index 1 is the first folder (the version)
+									const potentialVersion = vm.route.path.split('/')[1]; 
+									
+									const isValidVersion = Array.from(customOptionsItems).some(li => li.dataset.value === potentialVersion);
+									if (isValidVersion) {
+										activeVersionValue = potentialVersion;
+									}
+								}
+								
+								customOptionsItems.forEach(li => {
+									if (li.dataset.value === activeVersionValue) {
+										li.classList.add('version-active');
+										customSelected.textContent = li.textContent;
+									} else {
+										li.classList.remove('version-active');
+									}
+								});
+
+								// Keep the hidden native selector in sync just in case
+								if (nativeSelector) {
+									nativeSelector.value = activeVersionValue;
+								}
+							}
+						});
+
+						hook.mounted(() => {
+							const versionSelector = Docsify.dom.find('#version-selector');
+
+							// CONSTRUCT DATA FOR OUR VERSION SELECTOR
+							const versionSelections = [];
+							versionSelections.push({
+								text: 'Latest (v' + config.latestVersion + ')',
+								value: config.latestVersion,
+								isDefault: true,
+							});
+							for (const version of config.otherVersions) {
+								versionSelections.push({
+									text: 'v' + version,
+									value: version,
+									isDefault: false,
+								});
+							}
+							
+							// POPULATE VERSION SELECTOR DROP DOWN
+							const customContainer = Docsify.dom.find('.version-dropdown-container');
+							const customSizer = Docsify.dom.find('.version-dropdown-sizer');
+							const customSelected = Docsify.dom.find('.version-dropdown-selected');
+							const customOptionsList = Docsify.dom.find('.version-dropdown-options');
+
+							// 1. Check the actual URL to see what version we are currently viewing
+							let currentVersionValue = config.latestVersion; 
+							const hashMatch = window.location.hash.match(/^#\/([^\/]+)/);
+							if (hashMatch) {
+								const urlVersion = hashMatch[1];
+								if (versionSelections.some(v => v.value === urlVersion)) {
+									currentVersionValue = urlVersion;
+								}
+							}
+
+							versionSelections.forEach((version, index) => {
+								versionSelector.options[index] = new Option(
+									version.text,
+									version.value,
+									version.isDefault
+								);
+
+								const sizerText = document.createElement('div');
+								sizerText.textContent = version.text;
+								customSizer.appendChild(sizerText);
+
+								const li = document.createElement('li');
+								li.textContent = version.text;
+								li.dataset.value = version.value;
+								
+								// 2. Highlight based on the URL, NOT the default config
+								if (version.value === currentVersionValue) {
+									li.classList.add('version-active');
+									customSelected.textContent = version.text;
+									versionSelector.value = version.value;
+								}
+
+								li.addEventListener('click', (e) => {
+									e.stopPropagation();
+									
+									versionSelector.value = version.value;
+									versionSelector.dispatchEvent(new Event('change'));
+
+									customSelected.textContent = version.text;
+									Docsify.dom.findAll('.version-dropdown-options li').forEach(el => el.classList.remove('version-active'));
+									li.classList.add('active');
+									customContainer.classList.remove('open');
+								});
+
+								customOptionsList.appendChild(li);
+							});
+
+							customSelected.addEventListener('click', (e) => {
+								e.stopPropagation();
+								customContainer.classList.toggle('open');
+							});
+
+							document.addEventListener('click', () => {
+								if (customContainer) {
+									customContainer.classList.remove('open');
+								}
+							});
+							// --- START RESIZABLE SIDEBAR CODE ---
+							var resizer = document.createElement('div');
+							
+							// Style the drag handle (invisible 5px strip on the edge)
+							resizer.style.cssText = `
+								width: 10px;
+								background: transparent;
+								cursor: col-resize;
+								position: fixed;
+								top: 0;
+								bottom: 0;
+								left: var(--sidebar-width); 
+								z-index: 99999;
+								margin-left: -5px; /* Centers the handle on the edge */
+							`;
+							
+							document.body.appendChild(resizer);
+
+							// Logic to handle the dragging
+							var isResizing = false;
+
+							resizer.addEventListener('mousedown', function(e) {
+								isResizing = true;
+								e.preventDefault(); // Prevents text selection while dragging
+								document.body.style.cursor = 'col-resize'; // Force cursor everywhere
+							});
+
+							document.addEventListener('mousemove', function(e) {
+								if (!isResizing) return;
+								
+								// Set limits (min 200px, max 800px)
+								var newWidth = e.clientX;
+								if (newWidth < 200) newWidth = 200;
+								if (newWidth > 800) newWidth = 800;
+
+								// Update the Themeable CSS variable
+								document.documentElement.style.setProperty('--sidebar-width', newWidth + 'px');
+							});
+
+							document.addEventListener('mouseup', function() {
+								if (isResizing) {
+									isResizing = false;
+									document.body.style.cursor = 'default';
+								}
+							});
+							// --- END RESIZABLE SIDEBAR CODE ---
+						});
+					},
+				],
+			};
+
+			// HELPER FUNCTION FOR SETTING THEME COLOR
+			hexToHSL = (H) => {
+				// Convert hex to RGB first
+				let r = 0,
+					g = 0,
+					b = 0;
+				if (H.length == 4) {
+					r = '0x' + H[1] + H[1];
+					g = '0x' + H[2] + H[2];
+					b = '0x' + H[3] + H[3];
+				} else if (H.length == 7) {
+					r = '0x' + H[1] + H[2];
+					g = '0x' + H[3] + H[4];
+					b = '0x' + H[5] + H[6];
+				}
+				// Then to HSL
+				r /= 255;
+				g /= 255;
+				b /= 255;
+				const cmin = Math.min(r, g, b);
+				const cmax = Math.max(r, g, b);
+				const delta = cmax - cmin;
+				let h = 0;
+				let s = 0;
+				let l = 0;
+
+				if (delta == 0) h = 0;
+				else if (cmax == r) h = ((g - b) / delta) % 6;
+				else if (cmax == g) h = (b - r) / delta + 2;
+				else h = (r - g) / delta + 4;
+
+				h = Math.round(h * 60);
+
+				if (h < 0) h += 360;
+
+				l = (cmax + cmin) / 2;
+				s = delta == 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+				s = +(s * 100).toFixed(0);
+				l = +(l * 100).toFixed(0);
+
+				return {
+					hue: h.toString(),
+					saturation: s.toString() + '%',
+					lightness: l.toString() + '%',
+				};
+			};
+		</script>
+		<!-- Docsify v4 -->
+		<script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/docsify.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/docsify@4.13.1/lib/plugins/search.min.js"></script>
+		<script src="https://unpkg.com/docsify-namespaced/dist/docsify-namespaced.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/docsify-themeable@0/dist/js/docsify-themeable.min.js"></script>
+		<script src="https://unpkg.com/docsify-footer-enh/dist/docsify-footer-enh.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/docsify-tabs@1"></script>
+		<script src="https://unpkg.com/prismjs@1.24.0/components/prism-gml.min.js"></script>
+		<script src="https://unpkg.com/docsify-copy-code@2"></script>
+		<script>
+			/* Add word break opportunity after function opening parentheses */
+			postLoad = function(){
+				var titles = document.querySelectorAll('.markdown-section h2 a code:not([class*="lang-"]):not([class*="language-"]), .markdown-section li a code:not([class*="lang-"]):not([class*="language-"])');
+				[].forEach.call(titles, function(title) {
+					title.innerHTML = title.innerHTML.replace("(", "(<wbr>");
+				});
+			};
+			
+			window.addEventListener("load", function () {
+			    window.setTimeout(postLoad, 1000);
+			}, false);
+		</script>
+	</body>
+</html>

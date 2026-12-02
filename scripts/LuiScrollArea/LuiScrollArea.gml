@@ -1,9 +1,16 @@
+/// @title LuiScrollArea, LuiScrollBar, LuiScrollThumb
+/// @category Containers
+/// @constructor
+/// @func LuiScrollArea([_params])
 ///@desc A transparent viewport with optional horizontal and vertical scrolling.
+/// Inherits from [LuiBase](foundations-luibase).
 /// During vertical scrolling, offscreen rows in an ordered list refresh their screen position when they enter the viewport.
 /// Use getLayoutBounds() to query the current position of an offscreen row.
+///
 /// Available parameters:
-/// scroll_x
-/// scroll_y
+///
+/// - scroll_x
+/// - scroll_y
 ///@arg {Struct} [_params] Struct with parameters
 function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 	// STATE
@@ -40,6 +47,7 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 
 	// PUBLIC API
 
+	/// @method scrollTo([_offset_x], [_offset_y], [_immediate])
 	///@desc Scrolls to offsets in GUI pixels. Zero starts at the beginning and negative values advance through the content.
 	///@arg {Real|Undefined} [_offset_x] Horizontal offset or undefined to keep the current target
 	///@arg {Real|Undefined} [_offset_y] Vertical offset or undefined to keep the current target
@@ -86,12 +94,16 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 
 	// INTERNALS
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getScrollGutter = function(_style) {
 		return _style.scroll_slider_width > 0 ? _style.scroll_slider_width + self._scrollbar_edge_inset : 0;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	self._applyLayoutBorder = function(_border) {
 		_luiApplyFlexSpacing(self.flex_node, flexpanel_node_style_set_border, _border);
 		if !self.scroll_x && !self.scroll_y return;
@@ -106,13 +118,17 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getClipInsets = function() {
 		if self.scroll_x || self.scroll_y return self._panel_insets;
 		return self._getStyleClipInsets(self.getStyle());
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getScrollInsets = function() {
 		var _style = self.getStyle();
 		var _o = self._getStyleClipInsets(_style);
@@ -126,7 +142,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		return _insets;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getScrollContentInsets = function() {
 		var _content = self.scroll_container;
 		var _clip = self._getScrollInsets();
@@ -138,7 +156,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		return _insets;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _requestScrollUpdate = function() {
 		if self.is_destroyed || is_undefined(self.main_ui) return;
 		var _queue = self.main_ui._pending_scroll_areas;
@@ -147,7 +167,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applyScrollUpdate = function() {
 		var _container = self.scroll_container;
 		if _container.is_destroyed return;
@@ -158,7 +180,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		self._updateScrollBars();
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _clampScrollOffsets = function() {
 		var _min_x = self.scroll_x ? self._getMinScrollOffset(true) : 0;
 		var _min_y = self.scroll_y ? self._getMinScrollOffset() : 0;
@@ -168,17 +192,23 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		self.scroll_offset_y = clamp(self.scroll_offset_y, _min_y, 0);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getLayoutOffset = function() {
 		return {x: self.scroll_offset_x, y: self.scroll_offset_y};
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _needsScrollBoundsRefresh = function() {
 		return self.scroll_y && !self.scroll_x && self._scroll_layout_revision != self.main_ui._layout_revision;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _indexScrollRows = function(_children, _origin_y) {
 		var _rows = [];
 		var _previous_bottom = 0;
@@ -194,7 +224,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		return _rows;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _findScrollRow = function(_rows, _edge, _find_start) {
 		var _low = 0;
 		var _high = array_length(_rows);
@@ -210,7 +242,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		return _low;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateScrollChildren = function(_reuse_bounds, _offset_x, _offset_y) {
 		if self.scroll_x || !self.scroll_y {
 			self.scroll_container._applyChildLayoutGeometry(_reuse_bounds, _offset_x, _offset_y);
@@ -251,13 +285,17 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		self._visible_row_end_exclusive = _end;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _queueFocusReveal = function(_item) {
 		self._pending_focus_reveal = _item;
 		self._requestScrollUpdate();
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _applyPendingFocusReveal = function() {
 		var _item = self._pending_focus_reveal;
 		self._pending_focus_reveal = undefined;
@@ -268,7 +306,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		self.scroll_offset_y = self.scroll_target_offset_y;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _getMinScrollOffset = function(_horizontal = false) {
 		var _content = self.scroll_container._flex_bounds;
 		if is_undefined(_content) || is_undefined(self._flex_bounds) return 0;
@@ -277,14 +317,18 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		return min(0, self._flex_bounds.top + self.height - _o.bottom - (_content.top + _content.height));
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _focusShift = function(_start, _size, _view_start, _view_end) {
 		if _start < _view_start return _view_start - _start;
 		if _start + _size > _view_end return max(_view_start - _start, _view_end - _start - _size);
 		return 0;
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _revealFocusBounds = function(_bounds) {
 		var _view = self.getLayoutBounds();
 		var _o = self._getScrollInsets();
@@ -300,7 +344,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _updateScrollBars = function() {
 		if !is_undefined(self._scroll_bar_x) && !self._scroll_bar_x.is_destroyed {
 			self._scroll_bar_x._applyLayoutGeometry(true);
@@ -310,7 +356,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		}
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _handlePointerWheel = function(_data) {
 		if !self.scroll_x && !self.scroll_y return;
 		var _horizontal = self.scroll_x && (!self.scroll_y || _data.shift);
@@ -334,7 +382,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 
 	// UPDATE
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _dragScroll = function(_drag, _x, _y) {
 		var _dx = self.scroll_x ? _x - _drag.x : 0;
 		var _dy = self.scroll_y ? _y - _drag.y : 0;
@@ -347,7 +397,9 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		self.scrollTo(self.scroll_target_offset_x + _dx, self.scroll_target_offset_y + _dy);
 	}
 
+	/// @pass true
 	///@ignore
+	/// @pass false
 	static _advanceScroll = function() {
 		var _previous_x = self.scroll_offset_x;
 		var _previous_y = self.scroll_offset_y;
@@ -405,10 +457,15 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 	});
 }
 
+/// @constructor
+/// @func LuiScrollBar(_params)
 ///@desc Scroll track with a draggable thumb, attached to a scroll area.
+/// Inherits from [LuiBase](foundations-luibase).
+///
 /// Available parameters:
-/// area
-/// horizontal
+///
+/// - area
+/// - horizontal
 ///@arg {Struct} _params Scroll area and orientation
 function LuiScrollBar(_params) : LuiBase({x: 0, y: 0, width: 1, height: 1}) constructor {
 	// STATE
@@ -463,10 +520,15 @@ function LuiScrollBar(_params) : LuiBase({x: 0, y: 0, width: 1, height: 1}) cons
 	});
 }
 
+/// @constructor
+/// @func LuiScrollThumb([_params])
 ///@desc Draggable button used as the thumb of a scroll bar.
+/// Inherits from [LuiButton](controls-luibutton).
+///
 /// Available parameters:
-/// panel
-/// horizontal
+///
+/// - panel
+/// - horizontal
 ///@arg {Struct} [_params] Struct with parameters
 function LuiScrollThumb(_params = {}) : LuiButton({x: 0, y: 0, width: 1, height: 1}) constructor {
 	// STATE
@@ -552,7 +614,9 @@ function LuiScrollThumb(_params = {}) : LuiButton({x: 0, y: 0, width: 1, height:
 	});
 }
 
+/// @pass true
 ///@ignore
+/// @pass false
 function _luiGetScrollBarGeometry(_area, _horizontal) {
 	var _limit = _area._getMinScrollOffset(_horizontal);
 	if _limit >= 0 return undefined;
