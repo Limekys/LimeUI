@@ -51,6 +51,7 @@ self._showcase_active_button = undefined;
 self._showcase_bound_value = false;
 self._showcase_benchmark = undefined;
 self._showcase_stress_windows = [];
+self._showcase_window_cache = undefined;
 
 // PAGE HELPERS
 
@@ -80,6 +81,11 @@ self._showcaseOpenPage = function(_button) {
 		self._showcase_benchmark.stop();
 	}
 	self._showcase_benchmark = undefined;
+	if !is_undefined(self._showcase_window_cache) {
+		self.my_ui._cache_probe = undefined;
+		self._showcase_window_cache.window.destroy();
+		self._showcase_window_cache = undefined;
+	}
 	for (var i = 0; i < array_length(self._showcase_stress_windows); i++) {
 		self._showcase_stress_windows[i].destroy();
 	}
@@ -413,9 +419,10 @@ var _sections = [
 	},
 	{
 		title: "LuiWindow",
-		description: "Open a floating window, drag its title bar, resize it from the corner, and use its title bar controls.",
+		description: "Drag and resize a floating window. Open the cached test window to see which interactions redraw its surface.",
 		build: function(_demo) {
-			return [new LuiButton({text: "Open window"}).addEvent(LUI_EV_CLICK, function(_e) {
+			var _status = _demo._showcaseText("Open the cached test window to see bake counts.", 52);
+			var _direct = new LuiButton({text: "Open window"}).addEvent(LUI_EV_CLICK, function(_e) {
 				var _ui = _e.main_ui;
 				var _window = new LuiWindow({title: "Showcase window", x: _ui.width * 0.35, y: _ui.height * 0.25,
 					width: 360, height: 260, min_width: 240, min_height: 160, scroll_y: true, allow_resize: true});
@@ -428,7 +435,42 @@ var _sections = [
 					})
 				]);
 				_ui.addContent(_window);
-			})];
+			});
+			var _cached = new LuiButton({text: "Open cached test window"}).setData({demo: _demo, status: _status})
+				.addEvent(LUI_EV_CLICK, function(_e) {
+					var _demo = _e.getData("demo");
+					var _check = _demo._showcase_window_cache;
+					if !is_undefined(_check) && !_check.window.is_destroyed return;
+
+					var _ui = _e.main_ui;
+					var _window = new LuiWindow({title: "Cached window test", x: max(0, _ui.width - 380), y: _ui.height * 0.25,
+						width: 360, height: 320, min_width: 240, min_height: 180, scroll_y: true, allow_resize: true});
+					var _count = _demo._showcaseText("Clicks 0").setData("clicks", 0).setFlexShrink(0);
+					var _button = new LuiButton({text: "Hover or click"}).setData("counter", _count).setFlexShrink(0)
+						.addEvent(LUI_EV_CLICK, function(_element) {
+							var _counter = _element.getData("counter");
+							var _clicks = _counter.getData("clicks") + 1;
+							_counter.setData("clicks", _clicks).setText($"Clicks {_clicks}");
+						});
+					_window.addContent([
+						_button, _count,
+						new LuiInput({placeholder: "Type here"}).setFlexShrink(0),
+						new LuiCheckbox({text: "Toggle checkbox"}).setFlexShrink(0)
+					]);
+					for (var i = 1; i <= 12; i++) {
+						_window.addContent(new LuiButton({text: $"Scroll row {i}", height: 36}).setFlexShrink(0));
+					}
+					_window.setCacheAsSurface(true);
+					_ui.addContent(_window);
+					_demo._showcase_window_cache = {
+						window: _window, status: _e.getData("status"), metrics: {cache_bake_target: _window},
+						first: 0, rebaked: 0, recreated: 0, x: _window.x, y: _window.y,
+						drag_moves: 0, drag_reuses: 0, reason: undefined, source: undefined, logged_causes: {},
+						layout_revision: _ui._layout_revision
+					};
+					_ui._cache_probe = _demo._showcase_window_cache;
+				});
+			return [new LuiRow().setGap(8).addContent([_direct, _cached]), _status];
 		}
 	},
 	{
@@ -625,7 +667,7 @@ var _sections = [
 	{group: "TESTS"},
 	{
 		title: "Stress test",
-		description: "Scroll through 1,000 mixed samples or compare window movement with and without a full layout. Press Esc to stop the benchmark.",
+		description: "Scroll through 1,000 mixed samples, benchmark moving windows, or compare their rendering with and without a cache. Press Esc to stop a benchmark.",
 		build: function(_demo) {
 			return demoBuildShowcaseStressTest(_demo);
 		}

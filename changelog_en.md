@@ -19,6 +19,7 @@
 
 - Elements keep their pointer grid registration while their clipped bounds cover the same cells.
 - Dragging a fixed-size top-level LuiWindow can update its subtree geometry without recalculating the entire Flex layout.
+- LuiWindow can reuse its surface during position-only moves when caching is enabled through setCacheAsSurface(true).
 - LuiLayer reuses its cache during scrolling while its content and clipping stay the same. Fractional movement leaves the surface dimensions stable.
 - Idle scroll areas refresh on layout events. Smooth scrolling updates run only while an area is moving.
 - The basic debug card shows the element value, tags, and dimensions. Spacing mode adds values for all four sides and highlights gaps in the selected non-wrapping row or column. Advanced mode adds the full path and input state.

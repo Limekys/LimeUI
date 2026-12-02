@@ -153,7 +153,7 @@ function LuiScrollArea(_params = {}) : LuiBase(_params) constructor {
 		if _container.is_destroyed return;
 		self._clampScrollOffsets();
 		self._applyPendingFocusReveal();
-		_container.invalidateCache();
+		_container.invalidateCache("scroll updated");
 		_container._applyLayoutGeometry(true);
 		self._updateScrollBars();
 	}

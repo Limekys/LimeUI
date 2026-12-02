@@ -349,6 +349,35 @@ function demoCheckSpacingContracts() {
 	_passed = _passed && _fit_valid;
 	show_debug_message("LimeUI spacing scroll exact fit and one-pixel overflow: " + (_fit_valid ? "PASS" : "FAIL"));
 
+	var _bar = _panel._scroll_bar_y;
+	var _bar_bounds = _bar._overlay_bounds();
+	_bar._updateOverlayLocalPosition(_bar_bounds.left, _bar_bounds.top);
+	var _same_position = !_bar._updateOverlayLocalPosition(_bar_bounds.left, _bar_bounds.top);
+	var _panel_x = _panel.x;
+	var _panel_y = _panel.y;
+	_panel.x += 13.25;
+	_panel.y += 8.125;
+	var _shifted_bar = _bar._overlay_bounds();
+	var _same_local_position = !_bar._updateOverlayLocalPosition(_shifted_bar.left, _shifted_bar.top);
+	_panel.x = _panel_x;
+	_panel.y = _panel_y;
+	var _local_move = _bar._updateOverlayLocalPosition(_bar_bounds.left, _bar_bounds.top + 1);
+	_bar._updateOverlayLocalPosition(_bar_bounds.left, _bar_bounds.top);
+	var _overlay_valid = _same_position && _same_local_position && _local_move;
+	_passed = _passed && _overlay_valid;
+	show_debug_message("LimeUI scrollbar cache translation: " + (_overlay_valid ? "PASS" : "FAIL"));
+
+	var _window_cache_valid = !_window.cache_as_surface && is_undefined(_window._cache_bake_clip);
+	_window.setCacheAsSurface(true);
+	var _window_cache_clip = _window._cache_bake_clip;
+	_window.setCacheAsSurface(true);
+	_window_cache_valid = _window_cache_valid && _window.cache_as_surface && is_struct(_window_cache_clip)
+		&& _window._cache_bake_clip == _window_cache_clip;
+	_window.setCacheAsSurface(false);
+	_window_cache_valid = _window_cache_valid && !_window.cache_as_surface && is_undefined(_window._cache_bake_clip);
+	_passed = _passed && _window_cache_valid;
+	show_debug_message("LimeUI window cache opt-in: " + (_window_cache_valid ? "PASS" : "FAIL"));
+
 	_panel.setLocalStyle({scroll_slider_width: 12, render_region_offset: {left: 0, right: 0, top: 0, bottom: 3}});
 	_ui._flushFlexLayout();
 	var _insets = _panel._getScrollInsets();
@@ -627,14 +656,21 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 
 	self.running = false;
 	self.sample_ready = false;
-	self.metrics = {measure_layout_details: true};
+	self.metrics = {};
 	self._demo = _demo;
-	self._batches = [
-		{count: 0, mode: "idle", translate: false},
-		{count: 10, mode: "flex", translate: false}, {count: 10, mode: "translation", translate: true},
-		{count: 25, mode: "flex", translate: false}, {count: 25, mode: "translation", translate: true},
-		{count: 100, mode: "flex", translate: false}, {count: 100, mode: "translation", translate: true}
+	self._movement_batches = [
+		{count: 0, mode: "idle"},
+		{count: 10, mode: "translation"},
+		{count: 25, mode: "translation"},
+		{count: 100, mode: "translation"}
 	];
+	self._cache_batches = [
+		{count: 10, mode: "direct", cached: false}, {count: 10, mode: "cached", cached: true},
+		{count: 25, mode: "direct", cached: false}, {count: 25, mode: "cached", cached: true},
+		{count: 100, mode: "direct", cached: false}, {count: 100, mode: "cached", cached: true}
+	];
+	self._batches = self._movement_batches;
+	self._compare_cache = false;
 	self._batch_index = 0;
 	self._load_next = false;
 	self._windows = [];
@@ -645,6 +681,7 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 	self._sample_frames = 180;
 	self._samples = 0;
 	self._totals = {};
+	self._warmup_bakes = {};
 	self._report_lines = [];
 	self._results = new LuiColumn().setGap(4);
 	self._status = _demo._showcaseText("Window benchmark ready", 36);
@@ -652,19 +689,26 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").start();
 		});
+	self._cache_button = new LuiButton({text: "Compare window caches"}).setData("benchmark", self)
+		.addEvent(LUI_EV_CLICK, function(_e) {
+			_e.getData("benchmark").start(true);
+		});
 	self._stop_button = new LuiButton({text: "Stop"}).setData("benchmark", self).deactivate()
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").stop();
 		});
 	self.page = new LuiColumn().setGap(8).addContent([
-		new LuiRow().setGap(8).addContent([self._start_button, self._stop_button]),
+		new LuiRow().setGap(8).addContent([self._start_button, self._cache_button, self._stop_button]),
 		self._status, self._results
 	]);
 
 	// BENCHMARK CONTROLS
 
-	static start = function() {
+	static start = function(_compare_cache = false) {
 		if self.running return;
+		self._compare_cache = _compare_cache;
+		self._batches = _compare_cache ? self._cache_batches : self._movement_batches;
+		self.metrics.measure_layout_details = !_compare_cache;
 		self._batch_index = 0;
 		self._load_next = true;
 		self._report_lines = [];
@@ -679,6 +723,7 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 		}
 		self.running = true;
 		self._start_button.deactivate();
+		self._cache_button.deactivate();
 		self._stop_button.activate();
 	}
 
@@ -700,7 +745,7 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 			self._loadBatch();
 		}
 
-		self.sample_ready = self._warmup_frames == 0;
+		self.sample_ready = self._warmup_frames == 0 || self._compare_cache;
 		var _start = self.sample_ready ? get_timer() : 0;
 		self._moveWindows();
 		if self.sample_ready {
@@ -711,14 +756,21 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 
 	static recordFrame = function() {
 		if !self.running return;
+		var _metrics = self.metrics;
 		if self._warmup_frames > 0 {
+			if self._compare_cache && self.sample_ready {
+				var _warmup = self._warmup_bakes;
+				_warmup.first_bakes += _metrics.first_bakes;
+				_warmup.rebakes += _metrics.rebakes;
+				_warmup.surface_recreates += _metrics.surface_recreates;
+			}
 			self._warmup_frames--;
+			self.sample_ready = false;
 			return;
 		}
 		if !self.sample_ready return;
 		self.sample_ready = false;
 
-		var _metrics = self.metrics;
 		var _totals = self._totals;
 		_totals.motion_us += _metrics.motion_us;
 		_totals.update_us += _metrics.update_us;
@@ -726,10 +778,18 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 		_totals.layout_us += _metrics.layout_us;
 		_totals.flex_passes += _metrics.flex_passes;
 		_totals.layout_moves += _metrics.layout_moves;
-		_totals.screen_grid_us += _metrics.screen_grid_us;
-		_totals.screen_grid_calls += _metrics.screen_grid_calls;
-		_totals.screen_grid_same_cells += _metrics.screen_grid_same_cells;
-		_totals.screen_grid_same_cells_us += _metrics.screen_grid_same_cells_us;
+		if self._compare_cache {
+			_totals.cache_us += _metrics.cache_us;
+			_totals.draw_us += _metrics.draw_us;
+			_totals.first_bakes += _metrics.first_bakes;
+			_totals.rebakes += _metrics.rebakes;
+			_totals.surface_recreates += _metrics.surface_recreates;
+		} else {
+			_totals.screen_grid_us += _metrics.screen_grid_us;
+			_totals.screen_grid_calls += _metrics.screen_grid_calls;
+			_totals.screen_grid_same_cells += _metrics.screen_grid_same_cells;
+			_totals.screen_grid_same_cells_us += _metrics.screen_grid_same_cells_us;
+		}
 		_totals.bakes += _metrics.bakes;
 		self._samples++;
 		if self._samples < self._sample_frames return;
@@ -743,10 +803,17 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 		var _batch = self._batches[self._batch_index];
 		var _line = $"{_batch.count} windows / {_batch.mode} — {_total} ms CPU | motion {_motion} | update {_update} (layout {_layout}) | render {_render} | Flex passes {_totals.flex_passes} | translated {_totals.layout_moves} | bakes {_totals.bakes}";
 		show_debug_message($"[Showcase window benchmark] {_line}");
-		var _grid = string_format(_totals.screen_grid_us / _divisor, 1, 3);
-		var _same_cells_time = string_format(_totals.screen_grid_same_cells_us / _divisor, 1, 3);
-		var _same_cells_percent = string_format(100 * _totals.screen_grid_same_cells / max(1, _totals.screen_grid_calls), 1, 1);
-		show_debug_message($"[Showcase window grid] {_batch.count} windows / {_batch.mode} — {_grid} ms/frame | {_totals.screen_grid_same_cells}/{_totals.screen_grid_calls} same cells ({_same_cells_percent}%) | same cells {_same_cells_time} ms/frame");
+		if self._compare_cache {
+			var _cache = string_format(_totals.cache_us / _divisor, 1, 3);
+			var _draw = string_format(_totals.draw_us / _divisor, 1, 3);
+			var _warmup = self._warmup_bakes;
+			show_debug_message($"[Showcase window cache] {_batch.count} windows / {_batch.mode} — cache {_cache} ms/frame | draw {_draw} ms/frame | warmup (first {_warmup.first_bakes}, rebaked {_warmup.rebakes}, recreated {_warmup.surface_recreates}) | samples (first {_totals.first_bakes}, rebaked {_totals.rebakes}, recreated {_totals.surface_recreates})");
+		} else {
+			var _grid = string_format(_totals.screen_grid_us / _divisor, 1, 3);
+			var _same_cells_time = string_format(_totals.screen_grid_same_cells_us / _divisor, 1, 3);
+			var _same_cells_percent = string_format(100 * _totals.screen_grid_same_cells / max(1, _totals.screen_grid_calls), 1, 1);
+			show_debug_message($"[Showcase window grid] {_batch.count} windows / {_batch.mode} — {_grid} ms/frame | {_totals.screen_grid_same_cells}/{_totals.screen_grid_calls} same cells ({_same_cells_percent}%) | same cells {_same_cells_time} ms/frame");
+		}
 		array_push(self._report_lines, _line);
 		self._closeWindows();
 		self._batch_index++;
@@ -766,8 +833,10 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 		self._warmup_frames = 30;
 		self._totals = {
 			motion_us: 0, update_us: 0, render_us: 0, layout_us: 0, flex_passes: 0, layout_moves: 0, bakes: 0,
-			screen_grid_us: 0, screen_grid_calls: 0, screen_grid_same_cells: 0, screen_grid_same_cells_us: 0
+			screen_grid_us: 0, screen_grid_calls: 0, screen_grid_same_cells: 0, screen_grid_same_cells_us: 0,
+			cache_us: 0, draw_us: 0, first_bakes: 0, rebakes: 0, surface_recreates: 0
 		};
+		self._warmup_bakes = {first_bakes: 0, rebakes: 0, surface_recreates: 0};
 		var _ui = self._demo.my_ui;
 		var _max_x = max(0, _ui.width - self._window_width);
 		var _max_y = max(0, _ui.height - self._window_height);
@@ -778,13 +847,18 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 			var _x = round(_trajectory.x * _max_x);
 			var _y = round(_trajectory.y * _max_y);
 			var _window = new LuiWindow({title: $"Window {i + 1}", width: self._window_width,
-				height: self._window_height, x: _x, y: _y})
+				height: self._window_height, x: _x, y: _y, scroll_y: true})
 				.addContent([
-					new LuiText({value: "Motion benchmark"}),
-					new LuiInput({placeholder: "Window input"}),
-					new LuiCheckbox({text: "Window checkbox"})
+					new LuiText({value: "Motion benchmark", height: 32}).setFlexShrink(0),
+					new LuiInput({placeholder: "Window input", height: 32}).setFlexShrink(0),
+					new LuiCheckbox({text: "Window checkbox", height: 32}).setFlexShrink(0),
+					new LuiText({value: "End of list", height: 32}).setFlexShrink(0)
 				])
+				.setGap(4).setPadding(6)
 				.setMouseIgnoreAll();
+			if self._compare_cache && _batch.cached {
+				_window.setCacheAsSurface(true);
+			}
 			_ui.addContent(_window);
 			array_push(self._windows, {window: _window, x: _x, y: _y,
 				dx: _trajectory.dx, dy: _trajectory.dy});
@@ -796,7 +870,6 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 		var _ui = self._demo.my_ui;
 		var _max_x = max(0, _ui.width - self._window_width);
 		var _max_y = max(0, _ui.height - self._window_height);
-		var _translate = self._batches[self._batch_index].translate;
 		for (var i = 0, n = array_length(self._windows); i < n; i++) {
 			var _entry = self._windows[i];
 			var _x = _entry.x + _entry.dx;
@@ -811,7 +884,7 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 			_entry.y = clamp(_y, 0, _max_y);
 			var _left = round(_entry.x);
 			var _top = round(_entry.y);
-			if _translate && _entry.window._tryTranslateAbsolute(_left, _top) continue;
+			if _entry.window._tryTranslateAbsolute(_left, _top) continue;
 			_entry.window.setPosition(_left, _top);
 		}
 	}
@@ -830,6 +903,7 @@ function DemoShowcaseWindowBenchmark(_demo) constructor {
 		self.sample_ready = false;
 		self._closeWindows();
 		self._start_button.activate();
+		self._cache_button.activate();
 		self._stop_button.deactivate();
 		self._status.setText(_status);
 		for (var i = 0, n = array_length(self._report_lines); i < n; i++) {

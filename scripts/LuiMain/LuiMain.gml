@@ -64,8 +64,8 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	self._is_rendering_to_surface = false;
 	self._backdrop_surface = -1;
 	self._backdrop_blur_surface = -1;
-	self._cache_bakes = 0;
 	self._cache_bake_metrics = undefined;
+	self._cache_probe = undefined;
 
 	// Diagnostics
 	self.debug_overlay_mode = 0;
@@ -545,6 +545,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	// FRAME RENDER
 
 	///@arg {Struct} [_metrics] Optional CPU timings in microseconds and counts for first bakes, rebakes, and surface recreations
+	/// Set cache_bake_target to an element to count only its bakes.
 	self.render = function(_metrics = undefined) {
 		var _measure = is_struct(_metrics);
 		if _measure {
@@ -554,7 +555,6 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			_metrics.first_bakes = 0;
 			_metrics.rebakes = 0;
 			_metrics.surface_recreates = 0;
-			self._cache_bakes = 0;
 			self._cache_bake_metrics = _metrics;
 		}
 		var _prev_alpha = draw_get_alpha();
@@ -591,7 +591,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			var _draw_start = _measure ? get_timer() : 0;
 			if _measure {
 				_metrics.cache_us = _draw_start - _cache_start;
-				_metrics.bakes = self._cache_bakes;
+				_metrics.bakes = _metrics.first_bakes + _metrics.rebakes + _metrics.surface_recreates;
 			}
 			
 			// 2. Draw the tree directly (children are already in z order)
@@ -1401,9 +1401,8 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		if _local {
 			_el._matchCacheBakeClip(true);
 		}
-		self._cache_bakes++;
 		var _metrics = self._cache_bake_metrics;
-		if !is_undefined(_metrics) {
+		if !is_undefined(_metrics) && (is_undefined(_metrics[$ "cache_bake_target"]) || _metrics.cache_bake_target == _el) {
 			if !_el._has_baked_cache {
 				_metrics.first_bakes++;
 			} else if _reuse_surface {
@@ -1571,6 +1570,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		_e._pending_scroll_areas = [];
 		_e._pending_layout_moves = [];
 		_e._active_tweens = -1;
+		_e._cache_probe = undefined;
 		_e._screen_grid = undefined;
 		delete _e._elements_by_name;
 		_e._elements_by_tag = {};

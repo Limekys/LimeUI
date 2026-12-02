@@ -24,10 +24,23 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 	self.window_container = undefined;
 	self._body_scroll_x = _params[$ "scroll_x"] ?? false;
 	self._body_scroll_y = _params[$ "scroll_y"] ?? false;
+	self._base_set_cache_as_surface = method(self, self.setCacheAsSurface);
 	self._viewport_align_right = true;
 	self.setKeepInViewport();
 
 	// PUBLIC API
+
+	///@desc Enables or disables persistent caching of this window. A position-only move can reuse the surface.
+	///@arg {Bool} _enable Enable a surface cache for this window
+	///@return {Struct} This element
+	self.setCacheAsSurface = function(_enable) {
+		if _enable {
+			self._enableCacheTranslation();
+		} else {
+			self._cache_bake_clip = undefined;
+		}
+		return self._base_set_cache_as_surface(_enable);
+	}
 
 	///@desc Enables or disables resizing with the bottom-right handle.
 	///@arg {Bool} _allow Allow pointer resizing

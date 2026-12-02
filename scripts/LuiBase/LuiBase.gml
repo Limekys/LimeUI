@@ -72,6 +72,7 @@ function LuiBase(_params = {}) constructor {
 	self._flex_bounds = undefined;
 	self._layout_move = undefined;
 	self._overlay_bounds = undefined;
+	self._overlay_local_position = undefined;
 	self._child_bounds_stale = true;
 	self.content = [];
 	self.delayed_content = [];
@@ -1294,11 +1295,18 @@ function LuiBase(_params = {}) constructor {
 	}
 
 	///@desc Marks this element's cache and its ancestor caches for redraw.
-	static invalidateCache = function() {
+	///@arg {String} [_reason] Optional reason for cache diagnostics.
+	static invalidateCache = function(_reason = "content") {
+		var _probe = is_undefined(self.main_ui) ? undefined : self.main_ui._cache_probe;
+		var _trace = !is_undefined(_probe) && !_probe.window._is_cache_dirty;
 		var _element = self;
 		while !is_undefined(_element) {
 			_element._is_cache_dirty = true;
 			_element = _element.parent;
+		}
+		if _trace && _probe.window._is_cache_dirty {
+			_probe.reason = _reason;
+			_probe.source = instanceof(self);
 		}
 		return self;
 	}
@@ -2077,10 +2085,12 @@ function LuiBase(_params = {}) constructor {
 			self._viewport_clamp_revision = self.main_ui._layout_revision;
 			self._moveAbsoluteInViewport(_left, _top, _pos.width, _pos.height, _left, _top);
 		}
+		var _overlay_moved = false;
 		if is_method(self._overlay_bounds) {
 			_pos = self._overlay_bounds();
 			_left = _pos.left;
 			_top = _pos.top;
+			_overlay_moved = self._updateOverlayLocalPosition(_left, _top);
 		}
 
 		// Check position change
@@ -2109,18 +2119,28 @@ function LuiBase(_params = {}) constructor {
 			// A cached ancestor may gain or lose this element during culling.
 			self._invalidateAncestorCaches(true);
 		}
+		if _scroll_only && _overlay_moved {
+			self.invalidateCache("overlay moved within parent");
+		}
 
 		// On position change
 		if _position_changed {
 			self._dispatchEvent(LUI_EV_POSITION_UPDATE);
 			if _scroll_only {
-				if is_method(self._overlay_bounds) || !is_undefined(self.event_listeners[$ LUI_EV_POSITION_UPDATE]) {
-					self.invalidateCache();
+				if !is_undefined(self.event_listeners[$ LUI_EV_POSITION_UPDATE]) {
+					self.invalidateCache("position event");
 				} else if !self._is_cache_dirty && (is_undefined(self._cache_bake_clip) || !self._matchCacheBakeClip()) {
 					self._is_cache_dirty = true;
+					if !is_undefined(self._cache_bake_clip) {
+						var _probe = self.main_ui._cache_probe;
+						if !is_undefined(_probe) && _probe.window == self {
+							_probe.reason = "viewport clip changed";
+							_probe.source = instanceof(self);
+						}
+					}
 				}
 			} else {
-				self.invalidateCache();
+				self.invalidateCache("position updated by Flex");
 			}
 			self.prev_x = self.x;
 			self.prev_y = self.y;
@@ -2129,7 +2149,7 @@ function LuiBase(_params = {}) constructor {
 		// On size change
 		if _size_changed {
 			self._dispatchEvent(LUI_EV_SIZE_UPDATE);
-			self.invalidateCache();
+			self.invalidateCache("size changed");
 			self.prev_w = self.width;
 			self.prev_h = self.height;
 		}
@@ -2164,6 +2184,24 @@ function LuiBase(_params = {}) constructor {
 		for (var i = 0, n = array_length(self.content); i < n; i++) {
 			self.content[i]._applyLayoutGeometry(_reuse_children, _offset_x, _offset_y);
 		}
+	}
+
+	///@desc Tracks overlay movement relative to its parent for ancestor cache invalidation.
+	///@ignore
+	static _updateOverlayLocalPosition = function(_left, _top) {
+		if is_undefined(self.parent) return false;
+		var _x = _left - self.parent.x;
+		var _y = _top - self.parent.y;
+		var _last = self._overlay_local_position;
+		if is_undefined(_last) {
+			self._overlay_local_position = {x: _x, y: _y};
+			return true;
+		}
+		// GML equality already applies its floating-point comparison epsilon.
+		if _x == _last.x && _y == _last.y return false;
+		_last.x = _x;
+		_last.y = _y;
+		return true;
 	}
 
 	// Visible regions and screen grid
@@ -2426,6 +2464,14 @@ function LuiBase(_params = {}) constructor {
 
 	// Cache invalidation
 
+	///@desc Allows a surface cache to follow unchanged content through position-only moves.
+	///@ignore
+	static _enableCacheTranslation = function() {
+		if !is_undefined(self._cache_bake_clip) return self;
+		self._cache_bake_clip = {x1: 0, y1: 0, x2: 0, y2: 0};
+		return self.invalidateCache();
+	}
+
 	///@desc Compares the parent's clip in surface coordinates or records it after a bake.
 	///@ignore
 	static _matchCacheBakeClip = function(_record = false) {
@@ -2455,6 +2501,8 @@ function LuiBase(_params = {}) constructor {
 	///@ignore
 	static _invalidateAncestorCaches = function(_visibility_change = false) {
 		if is_undefined(self.main_ui) return self;
+		var _probe = self.main_ui._cache_probe;
+		var _trace = !is_undefined(_probe) && !_probe.window._is_cache_dirty;
 		var _metrics = _visibility_change ? self.main_ui._layout_profile_metrics : undefined;
 		var _measure = !is_undefined(_metrics);
 		var _start = _measure ? get_timer() : 0;
@@ -2466,6 +2514,10 @@ function LuiBase(_params = {}) constructor {
 		if _measure {
 			_metrics.visibility_cache_us += get_timer() - _start;
 			_metrics.visibility_cache_calls++;
+		}
+		if _trace && _probe.window._is_cache_dirty {
+			_probe.reason = _visibility_change ? "visibility changed" : "descendant cache or transform changed";
+			_probe.source = instanceof(self);
 		}
 		return self;
 	}
