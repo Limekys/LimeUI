@@ -9,7 +9,7 @@
   
 </a></div>
 
-<div align="center"><a href="https://github.com/Limekys/LimeUI/releases">✅ LATEST RELEASE</a> | <a href="https://github.com/Limekys/LimeUI/wiki">📃 DOCUMENTATION</a></div>
+<div align="center"><a href="https://github.com/Limekys/LimeUI/releases">✅ LATEST RELEASE</a> | <a href="https://limekys.github.io/LimeUI/#/Latest/">📃 DOCUMENTATION</a></div>
 
 # Components
 LimeUI includes a variety of UI components to build flexible interfaces:
