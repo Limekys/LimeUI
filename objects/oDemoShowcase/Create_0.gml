@@ -76,6 +76,9 @@ self._showcaseOpenPage = function(_button) {
 
 	var _page = _button.getData("page");
 	var _content = self._showcase_content;
+	if !is_undefined(self._showcase_benchmark) {
+		self._showcase_benchmark.stop();
+	}
 	self._showcase_benchmark = undefined;
 	for (var i = 0; i < array_length(self._showcase_stress_windows); i++) {
 		self._showcase_stress_windows[i].destroy();
@@ -622,14 +625,14 @@ var _sections = [
 	{group: "TESTS"},
 	{
 		title: "Stress test",
-		description: "Scroll through 1,000 mixed samples and interact with the widgets. Floating windows and modal alerts open separately.",
+		description: "Scroll through 1,000 mixed samples or compare window movement with and without a full layout. Press Esc to stop the benchmark.",
 		build: function(_demo) {
 			return demoBuildShowcaseStressTest(_demo);
 		}
 	},
 	{
 		title: "Benchmark",
-		description: "Scroll through 100 elements per type. Keep the preview in view. Results report average UI CPU time per frame after warm-up.",
+		description: "Scroll through 1,000 elements per type over 180 frames. Profile scroll compares viewports and logs screen grid and cache timings. Keep the preview in view.",
 		build: function(_demo) {
 			var _benchmark = new DemoShowcaseScrollBenchmark(_demo);
 			_demo._showcase_benchmark = _benchmark;

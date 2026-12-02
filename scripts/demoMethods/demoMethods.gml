@@ -470,12 +470,7 @@ function demoShowcaseScrollCases() {
 			return new LuiPanel().setPadding(8).addContent(new LuiText({value: $"Panel {_index}"}));
 		}},
 		{name: "LuiScrollArea", make: function(_index, _demo) {
-			return new LuiScrollArea({scroll_y: true}).setGap(2).addContent([
-				new LuiText({value: $"Scroll area {_index}", height: 32}),
-				new LuiText({value: "Row 2", height: 32}),
-				new LuiText({value: "Row 3", height: 32}),
-				new LuiText({value: "Row 4", height: 32})
-			]);
+			return demoMakeShowcaseScrollArea(_index, true);
 		}},
 		{name: "LuiLayer", make: function(_index, _demo) {
 			return new LuiContainer().addContent(
@@ -553,6 +548,34 @@ function demoShowcaseScrollCases() {
 }
 
 ///@ignore
+function demoMakeShowcaseScrollArea(_index, _scroll_enabled) {
+	var _area = new LuiScrollArea({scroll_y: _scroll_enabled}).setGap(2);
+	// Match the visible content in both cases while leaving scrolling disabled in the control.
+	_area._clip_children = true;
+	return _area.addContent([
+		new LuiText({value: $"Scroll area {_index}", height: 32}).setFlexShrink(0),
+		new LuiText({value: "Row 2", height: 32}).setFlexShrink(0),
+		new LuiText({value: "Row 3", height: 32}).setFlexShrink(0),
+		new LuiText({value: "Row 4", height: 32}).setFlexShrink(0)
+	]);
+}
+
+///@ignore
+function demoShowcaseScrollProfileCases() {
+	var _profile = [{name: "LuiScrollArea / clipped control", make: function(_index, _demo) {
+		return demoMakeShowcaseScrollArea(_index, false);
+	}}];
+	var _cases = demoShowcaseScrollCases();
+	for (var i = 0; i < array_length(_cases); i++) {
+		var _case = _cases[i];
+		if _case.name == "LuiScrollArea" || _case.name == "LuiLayer" {
+			array_push(_profile, _case);
+		}
+	}
+	return _profile;
+}
+
+///@ignore
 function demoBuildShowcaseStressTest(_demo) {
 	var _cases = demoShowcaseScrollCases();
 	var _case_count = array_length(_cases);
@@ -569,6 +592,8 @@ function demoBuildShowcaseStressTest(_demo) {
 	}
 	var _panel = new LuiPanel({height: clamp(_demo.my_ui.height * 0.55, 180, 480), scroll_y: true})
 		.setPadding(8).setGap(8).addContent(_rows);
+	var _benchmark = new DemoShowcaseWindowBenchmark(_demo);
+	_demo._showcase_benchmark = _benchmark;
 	return [
 		new LuiRow().setGap(8).addContent([
 			new LuiButton({text: "Spawn windows"}).setData("demo", _demo).addEvent(LUI_EV_CLICK, function(_e) {
@@ -590,8 +615,227 @@ function demoBuildShowcaseStressTest(_demo) {
 				_e.main_ui.alert({text: "Stress-test alert"});
 			})
 		]),
+		_benchmark.page,
 		_panel
 	];
+}
+
+///@desc Measures batches of moving windows on the Showcase stress test page.
+///@ignore
+function DemoShowcaseWindowBenchmark(_demo) constructor {
+	// STATE
+
+	self.running = false;
+	self.sample_ready = false;
+	self.metrics = {measure_layout_details: true};
+	self._demo = _demo;
+	self._batches = [
+		{count: 0, mode: "idle", translate: false},
+		{count: 10, mode: "flex", translate: false}, {count: 10, mode: "translation", translate: true},
+		{count: 25, mode: "flex", translate: false}, {count: 25, mode: "translation", translate: true},
+		{count: 100, mode: "flex", translate: false}, {count: 100, mode: "translation", translate: true}
+	];
+	self._batch_index = 0;
+	self._load_next = false;
+	self._windows = [];
+	self._trajectories = [];
+	self._window_width = 240;
+	self._window_height = 152;
+	self._warmup_frames = 0;
+	self._sample_frames = 180;
+	self._samples = 0;
+	self._totals = {};
+	self._report_lines = [];
+	self._results = new LuiColumn().setGap(4);
+	self._status = _demo._showcaseText("Window benchmark ready", 36);
+	self._start_button = new LuiButton({text: "Start window benchmark"}).setData("benchmark", self)
+		.addEvent(LUI_EV_CLICK, function(_e) {
+			_e.getData("benchmark").start();
+		});
+	self._stop_button = new LuiButton({text: "Stop"}).setData("benchmark", self).deactivate()
+		.addEvent(LUI_EV_CLICK, function(_e) {
+			_e.getData("benchmark").stop();
+		});
+	self.page = new LuiColumn().setGap(8).addContent([
+		new LuiRow().setGap(8).addContent([self._start_button, self._stop_button]),
+		self._status, self._results
+	]);
+
+	// BENCHMARK CONTROLS
+
+	static start = function() {
+		if self.running return;
+		self._batch_index = 0;
+		self._load_next = true;
+		self._report_lines = [];
+		self._results.destroyContent();
+		var _last_batch = self._batches[array_length(self._batches) - 1];
+		self._trajectories = array_create(_last_batch.count);
+		for (var i = 0; i < _last_batch.count; i++) {
+			var _speed = random_range(2, 8);
+			var _angle = random(360);
+			self._trajectories[i] = {x: random(1), y: random(1),
+				dx: lengthdir_x(_speed, _angle), dy: lengthdir_y(_speed, _angle)};
+		}
+		self.running = true;
+		self._start_button.deactivate();
+		self._stop_button.activate();
+	}
+
+	static stop = function() {
+		if !self.running return;
+		self._finish("Window benchmark stopped");
+	}
+
+	// FRAME MEASUREMENT
+
+	static prepareFrame = function() {
+		self.sample_ready = false;
+		if !self.running return false;
+		if keyboard_check_pressed(vk_escape) {
+			self.stop();
+			return false;
+		}
+		if self._load_next {
+			self._loadBatch();
+		}
+
+		self.sample_ready = self._warmup_frames == 0;
+		var _start = self.sample_ready ? get_timer() : 0;
+		self._moveWindows();
+		if self.sample_ready {
+			self.metrics.motion_us = get_timer() - _start;
+		}
+		return self.sample_ready;
+	}
+
+	static recordFrame = function() {
+		if !self.running return;
+		if self._warmup_frames > 0 {
+			self._warmup_frames--;
+			return;
+		}
+		if !self.sample_ready return;
+		self.sample_ready = false;
+
+		var _metrics = self.metrics;
+		var _totals = self._totals;
+		_totals.motion_us += _metrics.motion_us;
+		_totals.update_us += _metrics.update_us;
+		_totals.render_us += _metrics.render_us;
+		_totals.layout_us += _metrics.layout_us;
+		_totals.flex_passes += _metrics.flex_passes;
+		_totals.layout_moves += _metrics.layout_moves;
+		_totals.screen_grid_us += _metrics.screen_grid_us;
+		_totals.screen_grid_calls += _metrics.screen_grid_calls;
+		_totals.screen_grid_same_cells += _metrics.screen_grid_same_cells;
+		_totals.screen_grid_same_cells_us += _metrics.screen_grid_same_cells_us;
+		_totals.bakes += _metrics.bakes;
+		self._samples++;
+		if self._samples < self._sample_frames return;
+
+		var _divisor = self._samples * 1000;
+		var _motion = string_format(_totals.motion_us / _divisor, 1, 3);
+		var _update = string_format(_totals.update_us / _divisor, 1, 3);
+		var _render = string_format(_totals.render_us / _divisor, 1, 3);
+		var _layout = string_format(_totals.layout_us / _divisor, 1, 3);
+		var _total = string_format((_totals.motion_us + _totals.update_us + _totals.render_us) / _divisor, 1, 3);
+		var _batch = self._batches[self._batch_index];
+		var _line = $"{_batch.count} windows / {_batch.mode} — {_total} ms CPU | motion {_motion} | update {_update} (layout {_layout}) | render {_render} | Flex passes {_totals.flex_passes} | translated {_totals.layout_moves} | bakes {_totals.bakes}";
+		show_debug_message($"[Showcase window benchmark] {_line}");
+		var _grid = string_format(_totals.screen_grid_us / _divisor, 1, 3);
+		var _same_cells_time = string_format(_totals.screen_grid_same_cells_us / _divisor, 1, 3);
+		var _same_cells_percent = string_format(100 * _totals.screen_grid_same_cells / max(1, _totals.screen_grid_calls), 1, 1);
+		show_debug_message($"[Showcase window grid] {_batch.count} windows / {_batch.mode} — {_grid} ms/frame | {_totals.screen_grid_same_cells}/{_totals.screen_grid_calls} same cells ({_same_cells_percent}%) | same cells {_same_cells_time} ms/frame");
+		array_push(self._report_lines, _line);
+		self._closeWindows();
+		self._batch_index++;
+		if self._batch_index == array_length(self._batches) {
+			self._finish("Window benchmark complete");
+		} else {
+			self._load_next = true;
+		}
+	}
+
+	// WINDOW BATCHES
+
+	///@ignore
+	static _loadBatch = function() {
+		self._load_next = false;
+		self._samples = 0;
+		self._warmup_frames = 30;
+		self._totals = {
+			motion_us: 0, update_us: 0, render_us: 0, layout_us: 0, flex_passes: 0, layout_moves: 0, bakes: 0,
+			screen_grid_us: 0, screen_grid_calls: 0, screen_grid_same_cells: 0, screen_grid_same_cells_us: 0
+		};
+		var _ui = self._demo.my_ui;
+		var _max_x = max(0, _ui.width - self._window_width);
+		var _max_y = max(0, _ui.height - self._window_height);
+		var _batch = self._batches[self._batch_index];
+		self._status.setText($"Measuring {_batch.count} windows / {_batch.mode}");
+		for (var i = 0; i < _batch.count; i++) {
+			var _trajectory = self._trajectories[i];
+			var _x = round(_trajectory.x * _max_x);
+			var _y = round(_trajectory.y * _max_y);
+			var _window = new LuiWindow({title: $"Window {i + 1}", width: self._window_width,
+				height: self._window_height, x: _x, y: _y})
+				.addContent([
+					new LuiText({value: "Motion benchmark"}),
+					new LuiInput({placeholder: "Window input"}),
+					new LuiCheckbox({text: "Window checkbox"})
+				])
+				.setMouseIgnoreAll();
+			_ui.addContent(_window);
+			array_push(self._windows, {window: _window, x: _x, y: _y,
+				dx: _trajectory.dx, dy: _trajectory.dy});
+		}
+	}
+
+	///@ignore
+	static _moveWindows = function() {
+		var _ui = self._demo.my_ui;
+		var _max_x = max(0, _ui.width - self._window_width);
+		var _max_y = max(0, _ui.height - self._window_height);
+		var _translate = self._batches[self._batch_index].translate;
+		for (var i = 0, n = array_length(self._windows); i < n; i++) {
+			var _entry = self._windows[i];
+			var _x = _entry.x + _entry.dx;
+			var _y = _entry.y + _entry.dy;
+			if _x < 0 || _x > _max_x {
+				_entry.dx = -_entry.dx;
+			}
+			if _y < 0 || _y > _max_y {
+				_entry.dy = -_entry.dy;
+			}
+			_entry.x = clamp(_x, 0, _max_x);
+			_entry.y = clamp(_y, 0, _max_y);
+			var _left = round(_entry.x);
+			var _top = round(_entry.y);
+			if _translate && _entry.window._tryTranslateAbsolute(_left, _top) continue;
+			_entry.window.setPosition(_left, _top);
+		}
+	}
+
+	///@ignore
+	static _closeWindows = function() {
+		for (var i = 0, n = array_length(self._windows); i < n; i++) {
+			self._windows[i].window.destroy();
+		}
+		self._windows = [];
+	}
+
+	///@ignore
+	static _finish = function(_status) {
+		self.running = false;
+		self.sample_ready = false;
+		self._closeWindows();
+		self._start_button.activate();
+		self._stop_button.deactivate();
+		self._status.setText(_status);
+		for (var i = 0, n = array_length(self._report_lines); i < n; i++) {
+			self._results.addContent(self._demo._showcaseText(self._report_lines[i], 52));
+		}
+	}
 }
 
 ///@desc Drives the Showcase scroll benchmark with one fixed-size batch per component.
@@ -624,15 +868,21 @@ function DemoShowcaseScrollBenchmark(_demo) constructor {
 		.addEvent(LUI_EV_CLICK, function(_e) {
 			_e.getData("benchmark").stop();
 		});
+	self._profile_button = new LuiButton({text: "Profile scroll"}).setData("benchmark", self)
+		.addEvent(LUI_EV_CLICK, function(_e) {
+			_e.getData("benchmark").start(true);
+		});
 	self.page = [
-		new LuiRow().setGap(8).addContent([self._start_button, self._stop_button]),
+		new LuiRow().setGap(8).addContent([self._start_button, self._profile_button, self._stop_button]),
 		self._status, self._panel, self._results_panel
 	];
 
 	// BENCHMARK CONTROLS
 
-	static start = function() {
+	static start = function(_profile = false) {
 		if self.running return;
+		self._cases = _profile ? demoShowcaseScrollProfileCases() : demoShowcaseScrollCases();
+		self.metrics.measure_layout_details = _profile;
 		self.running = true;
 		self._case_index = -1;
 		self._load_next = true;
@@ -640,6 +890,7 @@ function DemoShowcaseScrollBenchmark(_demo) constructor {
 		self._results = [];
 		self._results_panel.destroyContent();
 		self._start_button.deactivate();
+		self._profile_button.deactivate();
 		self._stop_button.activate();
 	}
 
@@ -679,9 +930,19 @@ function DemoShowcaseScrollBenchmark(_demo) constructor {
 		var _totals = self._totals;
 		_totals.tree += _metrics.tree_us;
 		_totals.layout += _metrics.layout_us;
+		if _metrics.measure_layout_details {
+			_totals.visibility_cache_us += _metrics.visibility_cache_us;
+			_totals.visibility_cache_calls += _metrics.visibility_cache_calls;
+			_totals.screen_grid_us += _metrics.screen_grid_us;
+			_totals.screen_grid_calls += _metrics.screen_grid_calls;
+			_totals.screen_grid_same_cells += _metrics.screen_grid_same_cells;
+		}
 		_totals.cache += _metrics.cache_us;
 		_totals.draw += _metrics.draw_us;
 		_totals.bakes += _metrics.bakes;
+		_totals.first_bakes += _metrics.first_bakes;
+		_totals.rebakes += _metrics.rebakes;
+		_totals.surface_recreates += _metrics.surface_recreates;
 		self._samples++;
 		if self._samples == self._sample_frames {
 			self._recordResult();
@@ -701,13 +962,18 @@ function DemoShowcaseScrollBenchmark(_demo) constructor {
 		self._load_next = false;
 		self._warmup_frames = 12;
 		self._samples = 0;
-		self._totals = {tree: 0, layout: 0, cache: 0, draw: 0, bakes: 0};
+		self._totals = {tree: 0, layout: 0, cache: 0, draw: 0, bakes: 0, first_bakes: 0, rebakes: 0, surface_recreates: 0};
+		self._totals.visibility_cache_us = 0;
+		self._totals.visibility_cache_calls = 0;
+		self._totals.screen_grid_us = 0;
+		self._totals.screen_grid_calls = 0;
+		self._totals.screen_grid_same_cells = 0;
 		self._demo._showcase_surface_views = [];
 		self._panel.destroyContent();
 		self._panel.scrollTo(undefined, 0, true);
 
 		var _case = self._cases[self._case_index];
-		var _rows = array_create(100);
+		var _rows = array_create(1000);
 		for (var i = 0; i < array_length(_rows); i++) {
 			_rows[i] = _case.make(i + 1, self._demo).setHeight(80).setFlexShrink(0);
 		}
@@ -728,8 +994,18 @@ function DemoShowcaseScrollBenchmark(_demo) constructor {
 		var _total = string_format((_totals.tree + _totals.layout + _totals.cache + _totals.draw) / _divisor, 1, 3);
 		var _case = self._cases[self._case_index];
 		var _line = $"{_case.name} — {_total} ms total | tree {_tree} | layout {_layout} | cache {_cache} | draw {_draw} | bakes {_totals.bakes}";
+		if _totals.bakes > 0 {
+			_line += $" (first {_totals.first_bakes}, reused {_totals.rebakes}, recreated {_totals.surface_recreates})";
+		}
 		array_push(self._results, _line);
 		show_debug_message($"[Showcase benchmark] {_line}");
+		if self.metrics.measure_layout_details {
+			var _visibility_time = string_format(_totals.visibility_cache_us / self._samples, 1, 1);
+			show_debug_message($"[Showcase visibility] {_case.name} — {_visibility_time} us/frame in layout | {_totals.visibility_cache_calls} calls / {self._samples} frames");
+			var _grid_time = string_format(_totals.screen_grid_us / self._samples, 1, 1);
+			var _same_cells_percent = string_format(100 * _totals.screen_grid_same_cells / max(1, _totals.screen_grid_calls), 1, 1);
+			show_debug_message($"[Showcase screen grid] {_case.name} — {_grid_time} us/frame in layout | {_totals.screen_grid_calls} updates / {self._samples} frames | {_totals.screen_grid_same_cells} same cells ({_same_cells_percent}%)");
+		}
 	}
 
 	///@ignore
@@ -737,6 +1013,7 @@ function DemoShowcaseScrollBenchmark(_demo) constructor {
 		self.running = false;
 		self.sample_ready = false;
 		self._start_button.activate();
+		self._profile_button.activate();
 		self._stop_button.deactivate();
 		var _complete = array_length(self._results);
 		var _count = array_length(self._cases);

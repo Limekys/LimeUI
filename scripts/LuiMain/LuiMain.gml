@@ -25,9 +25,11 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	self._last_gui_height = display_get_gui_height();
 	self._flex_layout_dirty = true;
 	self._layout_revision = 0;
+	self._pending_layout_moves = [];
 	self._pending_scroll_areas = [];
 	self._active_scroll_areas = [];
 	self._screen_grid = [];
+	self._layout_profile_metrics = undefined;
 
 	// Pointer input and dragging
 	self.topmost_hovered_element = undefined;
@@ -63,6 +65,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	self._backdrop_surface = -1;
 	self._backdrop_blur_surface = -1;
 	self._cache_bakes = 0;
+	self._cache_bake_metrics = undefined;
 
 	// Diagnostics
 	self.debug_overlay_mode = 0;
@@ -112,6 +115,27 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			self._calculateLayout();
 			self._applyLayoutGeometry();
 		}
+	}
+
+	///@ignore
+	static _flushLayoutMoves = function() {
+		var _pending = self._pending_layout_moves;
+		var _count = array_length(_pending);
+		if _count == 0 return 0;
+		self._pending_layout_moves = [];
+		var _applied = 0;
+		for (var i = 0; i < _count; i++) {
+			var _element = _pending[i];
+			if _element.is_destroyed continue;
+			var _move = _element._layout_move;
+			_move.queued = false;
+			if _move.revision != self._layout_revision continue;
+			_move.x = _move.next_x;
+			_move.y = _move.next_y;
+			_element._applyLayoutGeometry(true, 0, 0);
+			_applied++;
+		}
+		return _applied;
 	}
 
 	///@ignore
@@ -281,6 +305,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	self._base_update = method(self, update);
 	///@arg {Real} [_delta_time] Frame delta in seconds, defaults to 1.
 	///@arg {Struct} [_metrics] Optional output for tree and layout CPU timings in microseconds
+	/// Set measure_layout_details to true to profile visibility invalidation and screen grid updates.
 	self.update = function(_delta_time = 1, _metrics = undefined) {
 		var _gui_width = display_get_gui_width();
 		var _gui_height = display_get_gui_height();
@@ -490,26 +515,47 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			}
 		}
 		
+		var _measure_layout_details = _measure ? (_metrics[$ "measure_layout_details"] ?? false) : false;
+		if _measure_layout_details {
+			_metrics.visibility_cache_us = 0;
+			_metrics.visibility_cache_calls = 0;
+			_metrics.screen_grid_us = 0;
+			_metrics.screen_grid_calls = 0;
+			_metrics.screen_grid_same_cells = 0;
+			_metrics.screen_grid_same_cells_us = 0;
+			self._layout_profile_metrics = _metrics;
+		}
 		var _layout_start = _measure ? get_timer() : 0;
+		var _layout_revision = self._layout_revision;
 		
 		self._flushFlexLayout();
+		var _layout_moves = self._flushLayoutMoves();
 		self._flushScrollUpdates();
 		
 		if _measure {
 			_metrics.layout_us = get_timer() - _layout_start;
+			_metrics.flex_passes = self._layout_revision - _layout_revision;
+			_metrics.layout_moves = _layout_moves;
+		}
+		if _measure_layout_details {
+			self._layout_profile_metrics = undefined;
 		}
 	}
 
 	// FRAME RENDER
 
-	///@arg {Struct} [_metrics] Optional output for CPU timings in microseconds and successful cache bakes
+	///@arg {Struct} [_metrics] Optional CPU timings in microseconds and counts for first bakes, rebakes, and surface recreations
 	self.render = function(_metrics = undefined) {
 		var _measure = is_struct(_metrics);
 		if _measure {
 			_metrics.cache_us = 0;
 			_metrics.draw_us = 0;
 			_metrics.bakes = 0;
+			_metrics.first_bakes = 0;
+			_metrics.rebakes = 0;
+			_metrics.surface_recreates = 0;
 			self._cache_bakes = 0;
+			self._cache_bake_metrics = _metrics;
 		}
 		var _prev_alpha = draw_get_alpha();
 		if LUI_FORCE_ALPHA_1 {
@@ -593,6 +639,8 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			}
 		}
 		
+		self._cache_bake_metrics = undefined;
+
 		// Reset matrix for tooltips and overlays
 		matrix_set(matrix_world, matrix_build(0, 0, 0, 0, 0, 0, 1, 1, 1));
 		
@@ -1299,22 +1347,25 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	///@ignore
 	static _bakeCache = function(_el) {
 		var _pad = _el.cache_padding;
-		var _ox = floor(_el.x);
-		var _oy = floor(_el.y);
-		var _w = ceil(ceil(_el.x + _el.width) - _ox + _pad * 2);
-		var _h = ceil(ceil(_el.y + _el.height) - _oy + _pad * 2);
+		var _local = !is_undefined(_el._cache_bake_clip);
+		var _ox = _local ? _el.x : floor(_el.x);
+		var _oy = _local ? _el.y : floor(_el.y);
+		var _w = _local ? ceil(_el.width + _pad * 2) : ceil(ceil(_el.x + _el.width) - _ox + _pad * 2);
+		var _h = _local ? ceil(_el.height + _pad * 2) : ceil(ceil(_el.y + _el.height) - _oy + _pad * 2);
 
 		if _w < 1 || _h < 1 || _w > LUI_CACHE_MAX_SIZE || _h > LUI_CACHE_MAX_SIZE {
 			_el._freeCache();
 			return false;
 		}
 
-		if surface_exists(_el._cached_surface) {
+		var _reuse_surface = surface_exists(_el._cached_surface);
+		if _reuse_surface {
 			if surface_get_width(_el._cached_surface) != _w || surface_get_height(_el._cached_surface) != _h {
 				_el._freeCache();
+				_reuse_surface = false;
 			}
 		}
-		if !surface_exists(_el._cached_surface) {
+		if !_reuse_surface {
 			_el._cached_surface = surface_create(_w, _h);
 			_el._is_cache_dirty = true;
 		}
@@ -1347,7 +1398,21 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		draw_set_alpha(_prev_alpha);
 
 		_el._is_cache_dirty = false;
+		if _local {
+			_el._matchCacheBakeClip(true);
+		}
 		self._cache_bakes++;
+		var _metrics = self._cache_bake_metrics;
+		if !is_undefined(_metrics) {
+			if !_el._has_baked_cache {
+				_metrics.first_bakes++;
+			} else if _reuse_surface {
+				_metrics.rebakes++;
+			} else {
+				_metrics.surface_recreates++;
+			}
+		}
+		_el._has_baked_cache = true;
 		// Ancestor surfaces may contain the old pixels or the direct-draw fallback.
 		_el._invalidateAncestorCaches();
 		return true;
@@ -1366,8 +1431,11 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 			}
 		}
 		_luiBlendBlit();
+		var _local = !is_undefined(_el._cache_bake_clip);
+		var _x = _local ? _el.x : floor(_el.x);
+		var _y = _local ? _el.y : floor(_el.y);
 		draw_surface_ext(_el._cached_surface,
-			floor(_el.x) - _el.cache_padding, floor(_el.y) - _el.cache_padding,
+			_x - _el.cache_padding, _y - _el.cache_padding,
 			1, 1, 0, make_colour_rgb(_v, _v, _v), _a);
 		if _group_mat {
 			shader_reset();
@@ -1501,6 +1569,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 		_e._scroll_drag = undefined;
 		_e._active_scroll_areas = [];
 		_e._pending_scroll_areas = [];
+		_e._pending_layout_moves = [];
 		_e._active_tweens = -1;
 		_e._screen_grid = undefined;
 		delete _e._elements_by_name;

@@ -33,7 +33,9 @@ if array_length(self._showcase_surface_views) > 0 {
 
 var _benchmark = self._showcase_benchmark;
 if !is_undefined(_benchmark) && _benchmark.running && _benchmark.sample_ready {
+	var _start = get_timer();
 	self.my_ui.render(_benchmark.metrics);
+	_benchmark.metrics.render_us = get_timer() - _start;
 } else {
 	self.my_ui.render();
 }

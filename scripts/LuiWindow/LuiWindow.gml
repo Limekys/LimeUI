@@ -115,7 +115,7 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 	static _moveInViewport = function(_x, _y) {
 		var _bounds = self.getLayoutBounds();
 		if self._keep_in_viewport {
-			self._moveAbsoluteInViewport(_bounds.left, _bounds.top, _bounds.width, _bounds.height, _x, _y);
+			self._moveAbsoluteInViewport(_bounds.left, _bounds.top, _bounds.width, _bounds.height, _x, _y, true);
 		} else {
 			var _relative = self.getLayoutBounds(true);
 			self.setPosition(_relative.left + _x - _bounds.left, _relative.top + _y - _bounds.top);

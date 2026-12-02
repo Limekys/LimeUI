@@ -70,6 +70,7 @@ function LuiBase(_params = {}) constructor {
 	self.parent = undefined;
 	self._scroll_owner = undefined;
 	self._flex_bounds = undefined;
+	self._layout_move = undefined;
 	self._overlay_bounds = undefined;
 	self._child_bounds_stale = true;
 	self.content = [];
@@ -155,7 +156,9 @@ function LuiBase(_params = {}) constructor {
 	self.cache_padding = 0;				// Extra space for content extending beyond the element
 	self._cache_active = false;			// A complete cache is ready to draw
 	self._cached_surface = -1;
+	self._has_baked_cache = false;
 	self._is_cache_dirty = true;
+	self._cache_bake_clip = undefined;	// Local clip recorded by caches that follow scroll translation
 	self._last_visual_alpha = self.visual_alpha;
 
 	self.material = undefined;
@@ -554,6 +557,11 @@ function LuiBase(_params = {}) constructor {
 		var _bounds = flexpanel_node_layout_get_position(self.flex_node, _relative);
 		var _node = self;
 		while !is_undefined(_node) {
+			var _move = _node._layout_move;
+			if !is_undefined(_move) && _move.revision == self.main_ui._layout_revision {
+				_bounds.left += _move.x;
+				_bounds.top += _move.y;
+			}
 			if !is_undefined(_node._scroll_owner) {
 				var _offset = _node._scroll_owner._getLayoutOffset();
 				_bounds.left += _offset.x;
@@ -1918,7 +1926,7 @@ function LuiBase(_params = {}) constructor {
 	}
 
 	///@ignore
-	static _moveAbsoluteInViewport = function(_left, _top, _width, _height, _target_x, _target_y) {
+	static _moveAbsoluteInViewport = function(_left, _top, _width, _height, _target_x, _target_y, _allow_translation = false) {
 		var _ui = self.main_ui;
 		if _ui.width <= 0 || _ui.height <= 0 || _width <= 0 || _height <= 0 return;
 		var _max_x = _ui.width - _width;
@@ -1926,6 +1934,11 @@ function LuiBase(_params = {}) constructor {
 		var _dx = _x - _left;
 		var _dy = clamp(_target_y, 0, max(0, _ui.height - _height)) - _top;
 		var _edges = self._position_edges;
+		if _allow_translation && !is_undefined(_edges.x) && !is_undefined(_edges.y) {
+			var _edge_x = _edges.x + (abs(_dx) >= 0.5 ? _dx : 0);
+			var _edge_y = _edges.y + (abs(_dy) >= 0.5 ? _dy : 0);
+			if self._tryTranslateAbsolute(_edge_x, _edge_y) return;
+		}
 		var _changed = false;
 		if abs(_dx) >= 0.5 {
 			if !is_undefined(_edges.x) {
@@ -1946,6 +1959,48 @@ function LuiBase(_params = {}) constructor {
 		if _changed {
 			self.requestFlexLayout();
 		}
+	}
+
+	///@desc Queues a position-only move for a fixed-size absolute child of the UI root.
+	///@ignore
+	static _tryTranslateAbsolute = function(_x, _y) {
+		var _ui = self.main_ui;
+		var _edges = self._position_edges;
+		if self.is_destroyed || is_undefined(_ui) || self.parent != _ui || _ui._flex_layout_dirty
+			|| is_undefined(self._flex_bounds) || self._position_type != flexpanel_position_type.absolute
+			|| !is_real(self._requested_width) || !is_real(self._requested_height) || is_method(self._overlay_bounds)
+			|| is_undefined(_edges.x) || is_undefined(_edges.y) || !is_undefined(_edges.r) || !is_undefined(_edges.b) return false;
+
+		var _dx = _x - _edges.x;
+		var _dy = _y - _edges.y;
+		if _dx == 0 && _dy == 0 return true;
+
+		// Record a delta from the native Flex bounds for the current layout revision.
+		var _move = self._layout_move;
+		if is_undefined(_move) || _move.revision != _ui._layout_revision {
+			_move = {revision: _ui._layout_revision, x: 0, y: 0, next_x: 0, next_y: 0, queued: false};
+			self._layout_move = _move;
+		}
+
+		if self._keep_in_viewport {
+			var _left = self._flex_bounds.left + _move.next_x + _dx;
+			var _top = self._flex_bounds.top + _move.next_y + _dy;
+			var _max_x = _ui.width - self.width;
+			var _min_x = self._viewport_align_right ? min(0, _max_x) : 0;
+			if _left < _min_x - 0.5 || _left > max(0, _max_x) + 0.5
+				|| _top < -0.5 || _top > max(0, _ui.height - self.height) + 0.5 return false;
+		}
+
+		// Keep the native position in sync for the next full Flex calculation.
+		self._setPositionEdge(flexpanel_edge.left, "x", _x);
+		self._setPositionEdge(flexpanel_edge.top, "y", _y);
+		_move.next_x += _dx;
+		_move.next_y += _dy;
+		if !_move.queued {
+			_move.queued = true;
+			array_push(_ui._pending_layout_moves, self);
+		}
+		return true;
 	}
 
 	///@desc Requests a Flex layout pass for the UI.
@@ -1986,6 +2041,11 @@ function LuiBase(_params = {}) constructor {
 			_offset_x = 0;
 			var _ancestor = self.parent;
 			while !is_undefined(_ancestor) {
+				var _ancestor_move = _ancestor._layout_move;
+				if !is_undefined(_ancestor_move) && _ancestor_move.revision == self.main_ui._layout_revision {
+					_offset_x += _ancestor_move.x;
+					_offset_y += _ancestor_move.y;
+				}
 				if !is_undefined(_ancestor._scroll_owner) {
 					var _ancestor_offset = _ancestor._scroll_owner._getLayoutOffset();
 					_offset_x += _ancestor_offset.x;
@@ -1993,6 +2053,11 @@ function LuiBase(_params = {}) constructor {
 				}
 				_ancestor = _ancestor.parent;
 			}
+		}
+		var _move = self._layout_move;
+		if !is_undefined(_move) && _move.revision == self.main_ui._layout_revision {
+			_offset_x += _move.x;
+			_offset_y += _move.y;
 		}
 		if !is_undefined(self._scroll_owner) {
 			var _offset = self._scroll_owner._getLayoutOffset();
@@ -2040,12 +2105,20 @@ function LuiBase(_params = {}) constructor {
 		if _was_visible || self._intersects_clip_region {
 			self._updateScreenGrid();
 		}
+		if _was_visible != self._intersects_clip_region {
+			// A cached ancestor may gain or lose this element during culling.
+			self._invalidateAncestorCaches(true);
+		}
 
 		// On position change
 		if _position_changed {
 			self._dispatchEvent(LUI_EV_POSITION_UPDATE);
 			if _scroll_only {
-				self._is_cache_dirty = true;
+				if is_method(self._overlay_bounds) || !is_undefined(self.event_listeners[$ LUI_EV_POSITION_UPDATE]) {
+					self.invalidateCache();
+				} else if !self._is_cache_dirty && (is_undefined(self._cache_bake_clip) || !self._matchCacheBakeClip()) {
+					self._is_cache_dirty = true;
+				}
 			} else {
 				self.invalidateCache();
 			}
@@ -2155,6 +2228,7 @@ function LuiBase(_params = {}) constructor {
 		if self.is_destroyed || !self._intersects_clip_region return;
 
 		self._intersects_clip_region = false;
+		self._invalidateAncestorCaches(true);
 
 		self._updateScreenGrid();
 
@@ -2166,15 +2240,32 @@ function LuiBase(_params = {}) constructor {
 	///@desc Update element in system ui grid
 	///@ignore
 	static _updateScreenGrid = function() {
-		self._deleteFromScreenGrid();
-		self._addToScreenGrid();
+		if self.is_destroyed || is_undefined(self.main_ui) return;
+		var _metrics = self.main_ui._layout_profile_metrics;
+		var _measure = !is_undefined(_metrics);
+		var _start = _measure ? get_timer() : 0;
+		var _same_cells = self._syncScreenGridCells();
+		if !_measure return;
+
+		var _elapsed = get_timer() - _start;
+		_metrics.screen_grid_us += _elapsed;
+		_metrics.screen_grid_calls++;
+		if _same_cells {
+			_metrics.screen_grid_same_cells++;
+			_metrics.screen_grid_same_cells_us += _elapsed;
+		}
 	}
 
-	///@desc Add element in system ui grid
+	///@desc Updates grid membership when the clipped bounds cover a different set of cells.
+	///@return {Bool} Whether the existing membership was reused.
 	///@ignore
-	static _addToScreenGrid = function() {
+	static _syncScreenGridCells = function() {
+		var _cells = self._screen_grid_cell_ids;
+		var _count = array_length(_cells);
 		if !self._intersects_clip_region || !self.visible {
-			return;
+			if _count == 0 return true;
+			self._deleteFromScreenGrid();
+			return false;
 		}
 
 		var _grid = self.main_ui._screen_grid;
@@ -2186,6 +2277,27 @@ function LuiBase(_params = {}) constructor {
 		var _x_end = min(_cols - 1, floor(self._visible_bounds.x2 / LUI_GRID_SIZE));
 		var _y_end = floor(self._visible_bounds.y2 / LUI_GRID_SIZE);
 
+		// Each stored column is an ordered run of consecutive rows.
+		// Compare its endpoints against the current grid, which may have grown.
+		var _matched = 0;
+		var _same_cells = true;
+		for (var _x = _x_start; _x <= _x_end; ++_x) {
+			var _y_last = min(array_length(_grid[_x]) - 1, _y_end);
+			if _y_last < _y_start continue;
+			var _last_index = _matched + _y_last - _y_start;
+			var _column = _x * LUI_GRID_STRIDE;
+			if _last_index >= _count || _cells[_matched] != _column + _y_start
+				|| _cells[_last_index] != _column + _y_last {
+				_same_cells = false;
+				break;
+			}
+			_matched = _last_index + 1;
+		}
+		if _same_cells && _matched == _count return true;
+
+		if _count > 0 {
+			self._deleteFromScreenGrid();
+		}
 		for (var _x = _x_start; _x <= _x_end; ++_x) {
 			var _col = _grid[_x];
 			var _y_last = min(array_length(_col) - 1, _y_end);
@@ -2195,6 +2307,7 @@ function LuiBase(_params = {}) constructor {
 				array_push(self._screen_grid_cell_ids, _x * LUI_GRID_STRIDE + _y);
 			}
 		}
+		return false;
 	}
 
 	///@desc Delete element from system ui grid
@@ -2313,13 +2426,46 @@ function LuiBase(_params = {}) constructor {
 
 	// Cache invalidation
 
-	///@desc Only visual transform/alpha of this element changed: its own cache stays valid, ancestors must be rebaked
-	static _invalidateAncestorCaches = function() {
+	///@desc Compares the parent's clip in surface coordinates or records it after a bake.
+	///@ignore
+	static _matchCacheBakeClip = function(_record = false) {
+		if is_undefined(self.parent) return true;
+		var _clip = self.parent._child_clip_bounds;
+		var _pad = self.cache_padding;
+		var _left = self.x - _pad;
+		var _top = self.y - _pad;
+		var _width = ceil(self.width + _pad * 2);
+		var _height = ceil(self.height + _pad * 2);
+		var _x1 = clamp(_clip.x1 - _left, 0, _width);
+		var _y1 = clamp(_clip.y1 - _top, 0, _height);
+		var _x2 = clamp(_clip.x2 - _left, 0, _width);
+		var _y2 = clamp(_clip.y2 - _top, 0, _height);
+		var _baked = self._cache_bake_clip;
+		if _record {
+			_baked.x1 = _x1;
+			_baked.y1 = _y1;
+			_baked.x2 = _x2;
+			_baked.y2 = _y2;
+			return true;
+		}
+		return _baked.x1 == _x1 && _baked.y1 == _y1 && _baked.x2 == _x2 && _baked.y2 == _y2;
+	}
+
+	///@desc Marks ancestor caches for redraw when this element's appearance or visibility changes.
+	///@ignore
+	static _invalidateAncestorCaches = function(_visibility_change = false) {
 		if is_undefined(self.main_ui) return self;
+		var _metrics = _visibility_change ? self.main_ui._layout_profile_metrics : undefined;
+		var _measure = !is_undefined(_metrics);
+		var _start = _measure ? get_timer() : 0;
 		var _n = self.parent;
 		while (!is_undefined(_n)) {
 			_n._is_cache_dirty = true;
 			_n = _n.parent;
+		}
+		if _measure {
+			_metrics.visibility_cache_us += get_timer() - _start;
+			_metrics.visibility_cache_calls++;
 		}
 		return self;
 	}

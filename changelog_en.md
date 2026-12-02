@@ -9,7 +9,7 @@
 - Added scrollTo() for smooth or immediate programmatic scrolling.
 - The LuiWindow title has a configurable left inset through setWindowTitleInset(). It defaults to 8 pixels.
 - Padding, margin, and border accept [top, right, bottom, left] arrays. A single number still sets every side to the same value.
-- rDemoShowcase includes an interactive LimeUI catalog with a mixed stress test and a per-component scrolling benchmark.
+- rDemoShowcase includes an interactive LimeUI catalog with a mixed stress test, a per-component scrolling benchmark, and a moving-window benchmark.
 - LuiDropdown is an action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.
 - LuiComboBox supports adding and removing items after the popup is created. addItem() accepts an instance and getItem() looks up an item by name. removeItem() accepts an index, name, or instance.
 - LuiMain accepts initial width and height (or w and h) in pixels or as percentages of the GUI dimensions. The auto_fit_gui option enables automatic resizing. Call fitToGui() to resize the root once.
@@ -17,6 +17,9 @@
 
 ### Changed
 
+- Elements keep their pointer grid registration while their clipped bounds cover the same cells.
+- Dragging a fixed-size top-level LuiWindow can update its subtree geometry without recalculating the entire Flex layout.
+- LuiLayer reuses its cache during scrolling while its content and clipping stay the same. Fractional movement leaves the surface dimensions stable.
 - Idle scroll areas refresh on layout events. Smooth scrolling updates run only while an area is moving.
 - The basic debug card shows the element value, tags, and dimensions. Spacing mode adds values for all four sides and highlights gaps in the selected non-wrapping row or column. Advanced mode adds the full path and input state.
 - Margin applies to the widget's outer node, including scrollable panels and windows.
