@@ -72,7 +72,9 @@ Set display text of checkbox (render right of checkbox)
 
 Drop-down list.  
 **Available parameters:**  
-placeholder  
+placeholder
+
+`popup_max_height` caps the open list height in GUI pixels and defaults to 512. The list also fits within the root UI height. `LuiDropdown` accepts the same parameter.
 
 ## Methods
 ### `setPlaceholder`

@@ -3,6 +3,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 	// STATE
 
 	self.placeholder = _params[$ "placeholder"] ?? "";
+	self.popup_max_height = max(1, _params[$ "popup_max_height"] ?? 512);
 
 	self.items = [];
 	self.is_open = false;
@@ -200,7 +201,7 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 		var _desired_height = _count * _row_height + max(0, _count - 1) * _content_style.gap
 			+ _padding.top + _padding.bottom + _luiSpacingEdge(_panel._getLayoutBorder(_content_style), 0)
 			+ _panel._getScrollInsets().bottom;
-		var _height = min(_desired_height, _ui.height);
+		var _height = min(_desired_height, self.popup_max_height, _ui.height);
 		var _open_above = _height > _below && _top > _below;
 		if _width < 1 || _height < 1 {
 			self._closePopup();

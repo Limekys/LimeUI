@@ -3,6 +3,7 @@
 /// text
 /// color
 /// placeholder
+/// popup_max_height (default: 512 GUI pixels)
 ///@arg {Struct} [_params] Dropdown parameters
 function LuiDropdown(_params = {}) : LuiPopupList(_params) constructor {
 }

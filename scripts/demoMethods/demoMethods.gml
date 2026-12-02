@@ -307,7 +307,7 @@ function demoCheckSpacingContracts() {
 	var _second = new LuiBox({height: 32});
 	var _panel = new LuiPanel({width: 200, height: 84, scroll_y: true}).setPadding(6).setGap(4).setBorder(2)
 		.addContent([_first, _second]);
-	var _picker = new LuiComboBox({width: 180, height: 32}).addItems([
+	var _picker = new LuiComboBox({width: 180, height: 32, popup_max_height: 160}).addItems([
 		new LuiComboBoxItem({text: "First"}), new LuiComboBoxItem({text: "Second"})
 	]);
 	_ui.addContent([_button, _panel, _picker]);
@@ -392,7 +392,7 @@ function demoCheckSpacingContracts() {
 		_picker.addItem(new LuiComboBoxItem({text: $"Extra {i + 1}"}));
 	}
 	_ui._flushFlexLayout();
-	_popup_valid = _popup_valid && _popup.height <= _ui.height && _popup._getMinScrollOffset() < 0;
+	_popup_valid = _popup_valid && _popup.height == 160 && _popup._getMinScrollOffset() < 0;
 	_passed = _passed && _popup_valid;
 	show_debug_message("LimeUI spacing short and long popups: " + (_popup_valid ? "PASS" : "FAIL"));
 	_ui.destroy();

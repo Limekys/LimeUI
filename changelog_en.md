@@ -4,6 +4,7 @@
 
 ### Added
 
+- LuiComboBox and LuiDropdown support popup_max_height to cap the open list height. The default is 512 GUI pixels.
 - Added scrollTo() for smooth or immediate programmatic scrolling.
 - The LuiWindow title has a configurable left inset through setWindowTitleInset(). It defaults to 8 pixels.
 - Padding, margin, and border accept [top, right, bottom, left] arrays. A single number still sets every side to the same value.
