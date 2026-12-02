@@ -2,12 +2,14 @@
 /// Available parameters:
 /// color
 /// alpha
+/// corner_radius - corner radius in GUI pixels, defaults to 0
 ///@arg {Struct} [_params] Struct with parameters
 function LuiBox(_params = {}) : LuiBase(_params) constructor {
 	// STATE
 
 	self.color = _params[$ "color"] ?? c_black;
 	self.alpha = _params[$ "alpha"] ?? 0.5;
+	self.corner_radius = max(0, _params[$ "corner_radius"] ?? 0);
 	
 	// PUBLIC API
 
@@ -29,9 +31,14 @@ function LuiBox(_params = {}) : LuiBase(_params) constructor {
 
 	self.draw = function() {
 		var _alpha = draw_get_alpha();
+		var _radius = min(self.corner_radius, min(self.width, self.height) * 0.5);
 		draw_set_alpha(self.alpha * _alpha);
 		draw_set_color(self.color);
-		draw_rectangle(self.x, self.y, self.x + self.width, self.y + self.height, false);
+		if _radius > 0 {
+			draw_roundrect_ext(self.x, self.y, self.x + self.width, self.y + self.height, _radius, _radius, false);
+		} else {
+			draw_rectangle(self.x, self.y, self.x + self.width, self.y + self.height, false);
+		}
 		draw_set_alpha(_alpha);
 	}
 }

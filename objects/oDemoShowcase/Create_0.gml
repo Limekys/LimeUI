@@ -312,11 +312,15 @@ var _sections = [
 	},
 	{
 		title: "LuiBox",
-		description: "A colored rectangle can be solid or transparent. It can also host other elements.",
+		description: "A colored box with adjustable opacity and corner radius. It can also host other elements.",
 		build: function(_demo) {
 			return [
 				new LuiBox({height: 72, color: #38758B, alpha: 1}).centerContent().addContent(_demo._showcaseText("Solid")),
-				new LuiBox({height: 72, color: #38758B, alpha: 0.4}).centerContent().addContent(_demo._showcaseText("40% fill"))
+				new LuiBox({height: 72, color: #38758B, alpha: 0.4}).centerContent().addContent(_demo._showcaseText("40% fill")),
+				new LuiBox({height: 72, color: #38758B, alpha: 1, corner_radius: 16})
+					.centerContent().addContent(_demo._showcaseText("16 px radius")),
+				new LuiBox({height: 72, color: #38758B, alpha: 0.4, corner_radius: 64})
+					.centerContent().addContent(_demo._showcaseText("64 px radius, clamped to fit"))
 			];
 		}
 	},
@@ -686,7 +690,7 @@ var _sections = [
 // ROOT LAYOUT
 
 var _layout = new LuiRow().setFullSize();
-var _sidebar = new LuiPanel({width: "20%", height: "100%", min_width: 0, scroll_y: true}).setFlexShrink(0);
+var _sidebar = new LuiPanel({width: "20%", height: "100%", min_width: 220, scroll_y: true}).setFlexShrink(0);
 self._showcase_content = new LuiPanel({width: "80%", height: "100%", min_width: 0, scroll_y: true}).setFlexShrink(0);
 _sidebar.setPadding(8).setGap(4).setLocalStyle({color_primary: #272C3A});
 self._showcase_content.setPadding(20).setLocalStyle({color_primary: #343A4A});

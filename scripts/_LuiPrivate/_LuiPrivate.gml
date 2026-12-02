@@ -59,7 +59,7 @@ function _luiGetConstructorKeys(_class) {
 	static _widget_keys = {
 		LuiBase: [],
 		LuiAbsoluteContainer: [],
-		LuiBox: ["color", "alpha"],
+		LuiBox: ["color", "alpha", "corner_radius"],
 		LuiButton: ["text", "color"],
 		LuiCheckbox: ["value", "text", "icon_spacing"],
 		LuiColumn: [],

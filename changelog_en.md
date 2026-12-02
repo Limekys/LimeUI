@@ -4,50 +4,51 @@
 
 ### Added
 
-- LuiWindow accepts control_button_size for the width and height of its title bar buttons. The default is 32 GUI pixels.
-- LuiComboBox and LuiDropdown support popup_max_height to cap the open list height. The default is 512 GUI pixels.
-- Added scrollTo() for smooth or immediate programmatic scrolling.
-- The LuiWindow title has a configurable left inset through setWindowTitleInset(). It defaults to 8 pixels.
 - Padding, margin, and border accept [top, right, bottom, left] arrays. A single number still sets every side to the same value.
+- LuiDropdown: An action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.
+- LuiComboBox: Items can be added and removed after the popup is created. addItem() accepts an instance and getItem() looks up an item by name. removeItem() accepts an index, name, or instance.
+- LuiComboBox, LuiDropdown: The popup_max_height parameter caps the open list height. The default is 512 GUI pixels.
+- LuiMain: Initial width and height (or w and h) accept pixels or percentages of the GUI dimensions. The auto_fit_gui option enables automatic resizing. Call fitToGui() to resize the root once.
+- LuiMain: nextDebugMode() and toggleDebugGrid() control the debug overlay and grid independently for each UI instance.
+- LuiScrollArea: Added scrollTo() for smooth or immediate programmatic scrolling.
 - rDemoShowcase includes an interactive LimeUI catalog with a mixed stress test, a per-component scrolling benchmark, and a moving-window benchmark.
-- LuiDropdown is an action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.
-- LuiComboBox supports adding and removing items after the popup is created. addItem() accepts an instance and getItem() looks up an item by name. removeItem() accepts an index, name, or instance.
-- LuiMain accepts initial width and height (or w and h) in pixels or as percentages of the GUI dimensions. The auto_fit_gui option enables automatic resizing. Call fitToGui() to resize the root once.
-- nextDebugMode() and toggleDebugGrid() control the debug overlay and grid independently for each UI instance.
+- LuiBox: The corner_radius parameter sets the corner radius in GUI pixels. The default is 0.
+- LuiWindow: The control_button_size parameter sets the width and height of the title bar buttons. The default is 32 GUI pixels.
+- LuiWindow: The title has a configurable left inset through setWindowTitleInset(). It defaults to 8 pixels.
 
 ### Changed
 
+- LuiWindow: Dragging a fixed-size top-level window can update its subtree geometry without recalculating the entire Flex layout.
+- LuiWindow: Position-only moves can reuse the surface when caching is enabled through setCacheAsSurface(true).
 - Elements keep their pointer grid registration while their clipped bounds cover the same cells.
-- Dragging a fixed-size top-level LuiWindow can update its subtree geometry without recalculating the entire Flex layout.
-- LuiWindow can reuse its surface during position-only moves when caching is enabled through setCacheAsSurface(true).
-- LuiLayer reuses its cache during scrolling while its content and clipping stay the same. Fractional movement leaves the surface dimensions stable.
-- Idle scroll areas refresh on layout events. Smooth scrolling updates run only while an area is moving.
-- The basic debug card shows the element value, tags, and dimensions. Spacing mode adds values for all four sides and highlights gaps in the selected non-wrapping row or column. Advanced mode adds the full path and input state.
+- LuiLayer: Scrolling reuses the cache while the content and clipping stay the same. Fractional movement leaves the surface dimensions stable.
+- LuiScrollArea: Idle areas refresh on layout events. Smooth scrolling updates run only while an area is moving.
+- LuiScrollArea: Scrollbar space is calculated separately from the layout border, including after theme changes.
 - Margin applies to the widget's outer node, including scrollable panels and windows.
 - Composite widgets apply their own padding and gap to their content area.
 - Built-in text in buttons, inputs, LuiText, and popup lists respects padding.
-- Scrollbar space is calculated separately from the layout border, including after theme changes.
-- Removed individual item borders from the LuiComboBox popup.
-- Removed spacing between LuiComboBox items and kept the padding around the list.
-- Repeated calls to LuiComboBox.addItems() now append items, matching LuiTabs.addTabs().
-- A LuiMain created without explicit dimensions automatically follows the GUI size. The demos no longer resize the UI manually in Step events.
+- LuiMain: A root created without explicit dimensions automatically follows the GUI size. The demos no longer resize the UI manually in Step events.
+- LuiMain: Fields are grouped by subsystem. The debug settings are debug_overlay_mode and show_debug_grid. Element parameter validation uses the debug mode of the owning UI instance.
+- The basic debug card shows the element value, tags, and dimensions. Spacing mode adds values for all four sides and highlights gaps in the selected non-wrapping row or column. Advanced mode adds the full path and input state.
 - Pass easing functions directly. For example, use luiEaseOutBack in place of global.Ease.OutBack. animate() defaults to luiEaseOutQuad.
-- LuiMain fields are grouped by subsystem. The debug settings are debug_overlay_mode and show_debug_grid. Element parameter validation uses the debug mode of the owning UI instance.
+- LuiComboBox: Repeated calls to addItems() now append items, matching LuiTabs.addTabs().
+- LuiComboBox: Removed individual item borders from the popup.
+- LuiComboBox: Removed spacing between items and kept the padding around the list.
 
 ### Fixed
 
-- Scroll areas ignore small pointer movements on press so that clicking child buttons does not shift the content.
-- LuiComboBox accounts for the bottom clipping inset when sizing the popup, so the scrollbar appears only when the list needs it.
-- The deprecated setRenderRegionOffset() method applies clip insets through the element's local style.
-- Percentage dimensions on the UI root are recalculated against the current GUI size. A width of "50%" stays at half the GUI width after the window is resized.
+- LuiMain: Percentage dimensions on the UI root are recalculated against the current GUI size. A width of "50%" stays at half the GUI width after the window is resized.
+- LuiScrollArea: Small pointer movements on press are ignored so that clicking child buttons does not shift the content.
+- LuiComboBox: The popup accounts for the bottom clipping inset when sizing the list, so the scrollbar appears only when needed.
+- LuiBase: The deprecated setRenderRegionOffset() method applies clip insets through the element's local style.
 
 ### Removed
 
-- The deprecated LuiScrollPanel widget. Use LuiPanel with scroll_y: true for vertical scrolling.
-- The LUI_AUTO_NO_PADDING and LUI_STRETCH macros.
-- Unused LuiComboBox text width calculation.
+- LuiScrollPanel: Removed the deprecated widget. Use LuiPanel with scroll_y: true for vertical scrolling.
 - The LuiAdditional script and its luiRescale(), luiNextDebugMode(), and luiToggleDebugGrid() functions. LuiMain now handles sizing and debugging.
 - The global.lui_debug_mode and global.lui_debug_render_grid variables and the global.Ease struct.
+- The LUI_AUTO_NO_PADDING and LUI_STRETCH macros.
+- LuiComboBox: Removed the unused text width calculation.
 
 ## 2026.11.26 — Render system update
 
