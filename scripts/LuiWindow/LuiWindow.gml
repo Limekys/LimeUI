@@ -2,6 +2,7 @@
 /// Available parameters:
 /// title
 /// show_controls
+/// control_button_size (default: 32 GUI pixels)
 /// allow_resize
 /// scroll_x
 /// scroll_y
@@ -16,6 +17,7 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 
 	self.title = _params[$ "title"] ?? "Title";
 	self.show_controls = _params[$ "show_controls"] ?? true;
+	self.control_button_size = max(1, round(_params[$ "control_button_size"] ?? 32));
 
 	self.is_minimized = false;
 	self.window_header = undefined;
@@ -224,7 +226,7 @@ function LuiWindowHeader(_params = {}) : LuiBase(_params) constructor {
 
 	///@ignore
 	static _initControlButtons = function() {
-		var _button_size = 32; //???//
+		var _button_size = self.parent_window.control_button_size;
 		var _close_button = new LuiButton({width: _button_size, height: _button_size, text: "X", color: self.getStyle().color_semantic_error}).setPadding(0);
 
 		var _minimize_button = new LuiButton({width: _button_size, height: _button_size, text: "-"}).setPadding(0);

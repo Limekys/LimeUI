@@ -86,7 +86,7 @@ function _luiGetConstructorKeys(_class) {
 		LuiText: ["value", "text_halign", "text_valign", "overflow", "scale_to_fit"],
 		LuiToggleButton: ["text", "color", "value"],
 		LuiToggleSwitch: ["value", "text", "icon_spacing"],
-		LuiWindow: ["allow_resize", "scroll_x", "scroll_y", "title", "show_controls"],
+		LuiWindow: ["allow_resize", "scroll_x", "scroll_y", "title", "show_controls", "control_button_size"],
 		LuiWindowHeader: ["title", "show_controls"]
 	};
 	if _class == "LuiScrollThumb" return ["panel", "horizontal"];

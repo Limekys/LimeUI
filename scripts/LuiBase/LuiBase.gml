@@ -1584,7 +1584,7 @@ function LuiBase(_params = {}) constructor {
 		var _keys = self._debug_param_keys;
 		self._debug_param_keys = undefined;
 		if !LUI_DEBUG_VALIDATE_PARAMS && (is_undefined(self.main_ui) || self.main_ui.debug_overlay_mode == 0) return;
-		var _allowed = _luiGetConstructorKeys(instanceof(self)); //???// зачем нужна эта функция если можно проверять наличие переменных в стракте
+		var _allowed = _luiGetConstructorKeys(instanceof(self));
 		if is_undefined(_allowed) return;
 		for (var i = 0, n = array_length(_keys); i < n; i++) {
 			var _key = _keys[i];

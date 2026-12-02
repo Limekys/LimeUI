@@ -4,6 +4,7 @@
 
 ### Added
 
+- LuiWindow accepts control_button_size for the width and height of its title bar buttons. The default is 32 GUI pixels.
 - LuiComboBox and LuiDropdown support popup_max_height to cap the open list height. The default is 512 GUI pixels.
 - Added scrollTo() for smooth or immediate programmatic scrolling.
 - The LuiWindow title has a configurable left inset through setWindowTitleInset(). It defaults to 8 pixels.

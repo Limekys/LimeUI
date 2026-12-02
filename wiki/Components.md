@@ -574,6 +574,7 @@ A draggable window with a fixed header and an optional scrollable body.
 
 - `title`
 - `show_controls`
+- `control_button_size` — width and height of each title bar button in GUI pixels. Defaults to 32.
 - `scroll_x`
 - `scroll_y`
 - `allow_resize`
