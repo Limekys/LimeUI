@@ -31,4 +31,12 @@ if array_length(self._showcase_surface_views) > 0 {
 	}
 }
 
-self.my_ui.render();
+var _benchmark = self._showcase_benchmark;
+if !is_undefined(_benchmark) && _benchmark.running && _benchmark.sample_ready {
+	self.my_ui.render(_benchmark.metrics);
+} else {
+	self.my_ui.render();
+}
+if !is_undefined(_benchmark) {
+	_benchmark.recordFrame();
+}

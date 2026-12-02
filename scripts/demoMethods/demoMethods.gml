@@ -435,6 +435,318 @@ function demoStressTest(_tab) {
 	return _panel;
 }
 
+///@desc Returns the component fixtures shared by the Showcase stress test and scroll benchmark.
+///@ignore
+function demoShowcaseScrollCases() {
+	static _cases = [
+		{name: "LuiBase", make: function(_index, _demo) {
+			return new LuiBase().addContent(new LuiText({value: $"Base {_index}"}));
+		}},
+		{name: "LuiContainer", make: function(_index, _demo) {
+			return new LuiContainer().addContent(new LuiText({value: $"Container {_index}"}));
+		}},
+		{name: "LuiRow", make: function(_index, _demo) {
+			return new LuiRow().setGap(8).addContent([
+				new LuiBox({width: "20%", height: 28, color: #38758B, alpha: 1}),
+				new LuiText({value: $"Row {_index}", width: "60%"})
+			]);
+		}},
+		{name: "LuiColumn", make: function(_index, _demo) {
+			return new LuiColumn().setGap(4).addContent([
+				new LuiText({value: $"Column {_index}", height: 24}),
+				new LuiBox({height: 24, color: #38758B, alpha: 1})
+			]);
+		}},
+		{name: "LuiAbsoluteContainer", make: function(_index, _demo) {
+			return new LuiContainer().addContent(
+				new LuiAbsoluteContainer({x: 0, y: 0, width: "100%", height: "100%"})
+					.addContent(new LuiText({value: $"Absolute {_index}", x: 8, y: 8, width: "85%"}).setPositionAbsolute())
+			);
+		}},
+		{name: "LuiBox", make: function(_index, _demo) {
+			return new LuiBox({color: #38758B, alpha: 0.65});
+		}},
+		{name: "LuiPanel", make: function(_index, _demo) {
+			return new LuiPanel().setPadding(8).addContent(new LuiText({value: $"Panel {_index}"}));
+		}},
+		{name: "LuiScrollArea", make: function(_index, _demo) {
+			return new LuiScrollArea({scroll_y: true}).setGap(2).addContent([
+				new LuiText({value: $"Scroll area {_index}", height: 32}),
+				new LuiText({value: "Row 2", height: 32}),
+				new LuiText({value: "Row 3", height: 32}),
+				new LuiText({value: "Row 4", height: 32})
+			]);
+		}},
+		{name: "LuiLayer", make: function(_index, _demo) {
+			return new LuiContainer().addContent(
+				new LuiLayer({x: 0, y: 0, width: "100%", height: "100%"})
+					.addContent(new LuiText({value: $"Cached layer {_index}", x: 8, y: 8, width: "85%"}).setPositionAbsolute())
+			);
+		}},
+		{name: "LuiButton", make: function(_index, _demo) {
+			return new LuiButton({text: $"Button {_index}"});
+		}},
+		{name: "LuiCheckbox", make: function(_index, _demo) {
+			return new LuiCheckbox({text: $"Checkbox {_index}", value: _index mod 2 == 0});
+		}},
+		{name: "LuiToggleButton", make: function(_index, _demo) {
+			return new LuiToggleButton({text: $"Toggle {_index}", value: _index mod 2 == 0});
+		}},
+		{name: "LuiToggleSwitch", make: function(_index, _demo) {
+			return new LuiToggleSwitch({text: $"Switch {_index}", value: _index mod 2 == 0});
+		}},
+		{name: "LuiInput", make: function(_index, _demo) {
+			return new LuiInput({placeholder: $"Input {_index}", value: _index mod 2 == 0 ? "Editable text" : ""});
+		}},
+		{name: "LuiSlider", make: function(_index, _demo) {
+			return new LuiSlider({value: _index mod 101, rounding: 1});
+		}},
+		{name: "LuiText", make: function(_index, _demo) {
+			return new LuiText({value: $"Text sample {_index}", overflow: LUI_TEXT_OVERFLOW.WrapScale});
+		}},
+		{name: "LuiImage", make: function(_index, _demo) {
+			return new LuiImage({value: sHamburger, alpha: _index mod 2 == 0 ? 1 : 0.65});
+		}},
+		{name: "LuiImageButton", make: function(_index, _demo) {
+			return new LuiImageButton({value: sBoxDemo}).addEvent(LUI_EV_CLICK, function(_e) {
+				_e.setColor(_e.color_blend == c_white ? #8DDDC9 : c_white);
+				_e.invalidateCache();
+			});
+		}},
+		{name: "LuiSurface", make: function(_index, _demo) {
+			var _view = new LuiSurface();
+			array_push(_demo._showcase_surface_views, _view);
+			return _view;
+		}},
+		{name: "LuiProgressBar", make: function(_index, _demo) {
+			return new LuiProgressBar({value: _index mod 101, display_value: true});
+		}},
+		{name: "LuiProgressRing", make: function(_index, _demo) {
+			return new LuiProgressRing({value: _index mod 101, display_value: true});
+		}},
+		{name: "LuiComboBox", make: function(_index, _demo) {
+			return new LuiComboBox({placeholder: $"ComboBox {_index}"}).addItems([
+				new LuiComboBoxItem({text: "First"}), new LuiComboBoxItem({text: "Second"})
+			]);
+		}},
+		{name: "LuiComboBoxItem", make: function(_index, _demo) {
+			return new LuiComboBoxItem({text: $"ComboBox item {_index}"});
+		}},
+		{name: "LuiDropdown", make: function(_index, _demo) {
+			return new LuiDropdown({text: $"Actions {_index}"}).addItem(
+				new LuiDropdownItem({text: "Show alert"}).addEvent(LUI_EV_CLICK, function(_e) {
+					_e.main_ui.alert({text: "Dropdown action from a test row."});
+				})
+			);
+		}},
+		{name: "LuiDropdownItem", make: function(_index, _demo) {
+			return new LuiDropdownItem({text: $"Dropdown item {_index}"});
+		}},
+		{name: "LuiTabs", make: function(_index, _demo) {
+			return new LuiTabs({tab_height: 32}).addTabs([
+				new LuiTab({text: "First"}).addContent(new LuiText({value: $"Tab page {_index}"})),
+				new LuiTab({text: "Second"}).addContent(new LuiText({value: "Second page"}))
+			]);
+		}}
+	];
+	return _cases;
+}
+
+///@ignore
+function demoBuildShowcaseStressTest(_demo) {
+	var _cases = demoShowcaseScrollCases();
+	var _case_count = array_length(_cases);
+	var _rows = array_create(250);
+	for (var i = 0; i < array_length(_rows); i++) {
+		var _cells = [];
+		for (var j = 0; j < 4; j++) {
+			var _index = i * 4 + j;
+			var _case = _cases[_index mod _case_count];
+			array_push(_cells, _case.make(_index + 1, _demo));
+		}
+		array_push(_cells, [0.25, 0.25, 0.25, 0.25]);
+		_rows[i] = new LuiRow({height: 80 + (i mod 3) * 8}).setFlexShrink(0).setGap(8).addContent(_cells);
+	}
+	var _panel = new LuiPanel({height: clamp(_demo.my_ui.height * 0.55, 180, 480), scroll_y: true})
+		.setPadding(8).setGap(8).addContent(_rows);
+	return [
+		new LuiRow().setGap(8).addContent([
+			new LuiButton({text: "Spawn windows"}).setData("demo", _demo).addEvent(LUI_EV_CLICK, function(_e) {
+				var _ui = _e.main_ui;
+				var _demo = _e.getData("demo");
+				for (var i = 0; i < 3; i++) {
+					var _window = new LuiWindow({title: $"Stress window {i + 1}", width: 280, height: 180,
+						x: _ui.width * 0.3 + i * 32, y: _ui.height * 0.2 + i * 32, allow_resize: true, scroll_y: true});
+					_window.addContent([
+						new LuiText({value: "Drag or resize the window."}),
+						new LuiInput({placeholder: "Window input"}),
+						new LuiCheckbox({text: "Window checkbox"})
+					]);
+					_ui.addContent(_window);
+					array_push(_demo._showcase_stress_windows, _window);
+				}
+			}),
+			new LuiButton({text: "Open modal alert"}).addEvent(LUI_EV_CLICK, function(_e) {
+				_e.main_ui.alert({text: "Stress-test alert"});
+			})
+		]),
+		_panel
+	];
+}
+
+///@desc Drives the Showcase scroll benchmark with one fixed-size batch per component.
+///@ignore
+function DemoShowcaseScrollBenchmark(_demo) constructor {
+	// STATE
+
+	self.running = false;
+	self.metrics = {};
+	self.sample_ready = false;
+	self._demo = _demo;
+	self._cases = demoShowcaseScrollCases();
+	self._case_index = -1;
+	self._load_next = false;
+	self._warmup_frames = 0;
+	self._sample_frames = 180;
+	self._samples = 0;
+	self._totals = {};
+	self._results = [];
+
+	self._panel = new LuiPanel({height: clamp(_demo.my_ui.height * 0.42, 144, 360), scroll_y: true})
+		.setGap(0).setPadding(8).setMouseIgnoreAll();
+	self._status = _demo._showcaseText("Ready", 38);
+	self._results_panel = new LuiColumn().setGap(4);
+	self._start_button = new LuiButton({text: "Start benchmark"}).setData("benchmark", self)
+		.addEvent(LUI_EV_CLICK, function(_e) {
+			_e.getData("benchmark").start();
+		});
+	self._stop_button = new LuiButton({text: "Stop benchmark"}).setData("benchmark", self).deactivate()
+		.addEvent(LUI_EV_CLICK, function(_e) {
+			_e.getData("benchmark").stop();
+		});
+	self.page = [
+		new LuiRow().setGap(8).addContent([self._start_button, self._stop_button]),
+		self._status, self._panel, self._results_panel
+	];
+
+	// BENCHMARK CONTROLS
+
+	static start = function() {
+		if self.running return;
+		self.running = true;
+		self._case_index = -1;
+		self._load_next = true;
+		self._warmup_frames = 0;
+		self._results = [];
+		self._results_panel.destroyContent();
+		self._start_button.deactivate();
+		self._stop_button.activate();
+	}
+
+	static stop = function() {
+		if !self.running return;
+		self._finish("Stopped");
+	}
+
+	// FRAME MEASUREMENT
+
+	static prepareFrame = function() {
+		self.sample_ready = false;
+		if !self.running return false;
+		if self._load_next {
+			self._loadCase();
+			return false;
+		}
+		if self._warmup_frames > 0 || !self._panel._intersects_clip_region return false;
+
+		var _end = self._panel._getMinScrollOffset();
+		var _fraction = (self._samples + 1) / self._sample_frames;
+		self._panel.scrollTo(undefined, _end * _fraction, true);
+		self.sample_ready = true;
+		return true;
+	}
+
+	static recordFrame = function() {
+		if !self.running return;
+		if self._warmup_frames > 0 {
+			self._warmup_frames--;
+			return;
+		}
+		if !self.sample_ready return;
+		self.sample_ready = false;
+
+		var _metrics = self.metrics;
+		var _totals = self._totals;
+		_totals.tree += _metrics.tree_us;
+		_totals.layout += _metrics.layout_us;
+		_totals.cache += _metrics.cache_us;
+		_totals.draw += _metrics.draw_us;
+		_totals.bakes += _metrics.bakes;
+		self._samples++;
+		if self._samples == self._sample_frames {
+			self._recordResult();
+			if self._case_index + 1 == array_length(self._cases) {
+				self._finish("Complete");
+			} else {
+				self._load_next = true;
+			}
+		}
+	}
+
+	// BATCHES AND RESULTS
+
+	///@ignore
+	static _loadCase = function() {
+		self._case_index++;
+		self._load_next = false;
+		self._warmup_frames = 12;
+		self._samples = 0;
+		self._totals = {tree: 0, layout: 0, cache: 0, draw: 0, bakes: 0};
+		self._demo._showcase_surface_views = [];
+		self._panel.destroyContent();
+		self._panel.scrollTo(undefined, 0, true);
+
+		var _case = self._cases[self._case_index];
+		var _rows = array_create(100);
+		for (var i = 0; i < array_length(_rows); i++) {
+			_rows[i] = _case.make(i + 1, self._demo).setHeight(80).setFlexShrink(0);
+		}
+		self._panel.addContent(_rows);
+		var _number = self._case_index + 1;
+		var _count = array_length(self._cases);
+		self._status.setText($"Measuring {_case.name} ({_number}/{_count})");
+	}
+
+	///@ignore
+	static _recordResult = function() {
+		var _totals = self._totals;
+		var _divisor = self._samples * 1000;
+		var _tree = string_format(_totals.tree / _divisor, 1, 3);
+		var _layout = string_format(_totals.layout / _divisor, 1, 3);
+		var _cache = string_format(_totals.cache / _divisor, 1, 3);
+		var _draw = string_format(_totals.draw / _divisor, 1, 3);
+		var _total = string_format((_totals.tree + _totals.layout + _totals.cache + _totals.draw) / _divisor, 1, 3);
+		var _case = self._cases[self._case_index];
+		var _line = $"{_case.name} — {_total} ms total | tree {_tree} | layout {_layout} | cache {_cache} | draw {_draw} | bakes {_totals.bakes}";
+		array_push(self._results, _line);
+		show_debug_message($"[Showcase benchmark] {_line}");
+	}
+
+	///@ignore
+	static _finish = function(_status) {
+		self.running = false;
+		self.sample_ready = false;
+		self._start_button.activate();
+		self._stop_button.deactivate();
+		var _complete = array_length(self._results);
+		var _count = array_length(self._cases);
+		self._status.setText($"{_status} — {_complete}/{_count} types measured");
+		for (var i = 0; i < _complete; i++) {
+			self._results_panel.addContent(self._demo._showcaseText(self._results[i], 52));
+		}
+	}
+}
+
 function demoTestAnim1() {
 	var _panel = my_panel;
 	_panel.setCacheAsSurface(true);

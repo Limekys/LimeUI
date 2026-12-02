@@ -9,7 +9,7 @@
 - Added scrollTo() for smooth or immediate programmatic scrolling.
 - The LuiWindow title has a configurable left inset through setWindowTitleInset(). It defaults to 8 pixels.
 - Padding, margin, and border accept [top, right, bottom, left] arrays. A single number still sets every side to the same value.
-- rDemoShowcase now includes an interactive catalog of LimeUI components, widgets, and framework features.
+- rDemoShowcase includes an interactive LimeUI catalog with a mixed stress test and a per-component scrolling benchmark.
 - LuiDropdown is an action menu styled like the previous LuiComboBox popup. Each LuiDropdownItem runs its own handler and the menu label stays the same.
 - LuiComboBox supports adding and removing items after the popup is created. addItem() accepts an instance and getItem() looks up an item by name. removeItem() accepts an index, name, or instance.
 - LuiMain accepts initial width and height (or w and h) in pixels or as percentages of the GUI dimensions. The auto_fit_gui option enables automatic resizing. Call fitToGui() to resize the root once.

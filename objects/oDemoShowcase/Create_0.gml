@@ -49,6 +49,8 @@ self._showcase_surface = -1;
 self._showcase_surface_views = [];
 self._showcase_active_button = undefined;
 self._showcase_bound_value = false;
+self._showcase_benchmark = undefined;
+self._showcase_stress_windows = [];
 
 // PAGE HELPERS
 
@@ -74,6 +76,11 @@ self._showcaseOpenPage = function(_button) {
 
 	var _page = _button.getData("page");
 	var _content = self._showcase_content;
+	self._showcase_benchmark = undefined;
+	for (var i = 0; i < array_length(self._showcase_stress_windows); i++) {
+		self._showcase_stress_windows[i].destroy();
+	}
+	self._showcase_stress_windows = [];
 	self._showcase_surface_views = [];
 	_content.destroyContent();
 	_content.scrollTo(undefined, 0, true);
@@ -610,6 +617,23 @@ var _sections = [
 				_status,
 				_demo._showcaseText("In the advanced overlay, use Page Up and Page Down to inspect overlapping elements.", 54)
 			];
+		}
+	},
+	{group: "TESTS"},
+	{
+		title: "Stress test",
+		description: "Scroll through 1,000 mixed samples and interact with the widgets. Floating windows and modal alerts open separately.",
+		build: function(_demo) {
+			return demoBuildShowcaseStressTest(_demo);
+		}
+	},
+	{
+		title: "Benchmark",
+		description: "Scroll through 100 elements per type. Keep the preview in view. Results report average UI CPU time per frame after warm-up.",
+		build: function(_demo) {
+			var _benchmark = new DemoShowcaseScrollBenchmark(_demo);
+			_demo._showcase_benchmark = _benchmark;
+			return _benchmark.page;
 		}
 	}
 ];
