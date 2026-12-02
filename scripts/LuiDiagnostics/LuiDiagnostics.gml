@@ -118,6 +118,9 @@ function _luiDrawCursorInspector(_ui) {
 	}
 	var _selected = _hits[_index].element;
 	draw_set_font(fDebug);
+	if _ui.debug_overlay_mode >= 2 {
+		_luiRenderDebugGap(_selected.getContainer());
+	}
 	draw_set_alpha(0.95);
 	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);
@@ -128,6 +131,96 @@ function _luiDrawCursorInspector(_ui) {
 		draw_rectangle(_bounds.x1, _bounds.y1, _bounds.x2, _bounds.y2, true);
 	}
 	_luiDrawDebugText(_mouse_x + 24, _mouse_y + 24, _text + "\n\n" + _detail);
+}
+
+///@ignore
+function _luiGetDebugGapMargin(_node, _edge) {
+	var _margin = flexpanel_node_style_get_margin(_node, _edge);
+	return _margin.unit == flexpanel_unit.point && !is_nan(_margin.value) ? _margin.value : 0;
+}
+
+///@desc Highlights the configured gap between adjacent items in one unwrapped Flex container.
+///@ignore
+function _luiRenderDebugGap(_container) {
+	var _children = _container.content;
+	var _end = array_length(_children);
+	if _end < 2 || is_undefined(_container.flex_node) return;
+	var _flex = _container.flex_node;
+	var _gap = flexpanel_node_style_get_gap(_flex, flexpanel_gutter.all_gutters);
+	if !(_gap > 0) || flexpanel_node_style_get_flex_wrap(_flex) != flexpanel_wrap.no_wrap return;
+
+	var _direction = flexpanel_node_style_get_flex_direction(_flex);
+	var _horizontal = _direction == flexpanel_flex_direction.row || _direction == flexpanel_flex_direction.row_reverse;
+	var _reverse = _direction == flexpanel_flex_direction.row_reverse || _direction == flexpanel_flex_direction.column_reverse;
+	var _start_edge = _horizontal ? flexpanel_edge.left : flexpanel_edge.top;
+	var _end_edge = _horizontal ? flexpanel_edge.right : flexpanel_edge.bottom;
+	var _clip = _container._child_clip_bounds;
+	var _border = _luiReadDebugSpacing(_flex, flexpanel_node_style_get_border);
+	var _padding = _luiReadDebugSpacing(_flex, flexpanel_node_style_get_padding);
+	var _left = max(_container.x + _border.left + _padding.left, _clip.x1);
+	var _top = max(_container.y + _border.top + _padding.top, _clip.y1);
+	var _right = min(_container.x + _container.width - _border.right - _padding.right, _clip.x2);
+	var _bottom = min(_container.y + _container.height - _border.bottom - _padding.bottom, _clip.y2);
+	if _left >= _right || _top >= _bottom return;
+
+	var _first = 0;
+	var _owner = _container._scroll_owner;
+	if !is_undefined(_owner) && is_array(_owner._scroll_rows)
+		&& _owner._scroll_row_count == _end && _owner._scroll_layout_revision == _container.main_ui._layout_revision {
+		_first = _owner._visible_row_start;
+		_end = _owner._visible_row_end_exclusive;
+	}
+
+	var _previous_edge = undefined;
+	var _label_center = undefined;
+	draw_set_color(#5EE49B);
+	draw_set_alpha(0.55);
+	for (var i = _first; i < _end; i++) {
+		var _child = _children[i];
+		if _child.is_destroyed || _child._position_type == flexpanel_position_type.absolute continue;
+		if !_child.visible || !_child._intersects_clip_region {
+			if flexpanel_node_style_get_display(_child.flex_node) == flexpanel_display.none continue;
+			// A hidden item can still occupy space in Flex.
+			_previous_edge = undefined;
+			continue;
+		}
+
+		var _position = _horizontal ? _child.x : _child.y;
+		var _size = _horizontal ? _child.width : _child.height;
+		var _start = _position - _luiGetDebugGapMargin(_child.flex_node, _start_edge);
+		var _end_position = _position + _size + _luiGetDebugGapMargin(_child.flex_node, _end_edge);
+		var _prior = _previous_edge;
+		_previous_edge = _reverse ? _start : _end_position;
+		if is_undefined(_prior) continue;
+
+		var _after = _reverse ? _end_position : _prior;
+		var _before = _reverse ? _prior : _start;
+		if _after >= _before continue;
+
+		// Center the configured gap when justify-content distributes more space.
+		var _width = min(_gap, _before - _after);
+		var _mid = (_after + _before) / 2;
+		var _from = max(_mid - _width / 2, _horizontal ? _left : _top);
+		var _to = min(_mid + _width / 2, _horizontal ? _right : _bottom);
+		if _from >= _to continue;
+		if is_undefined(_label_center) {
+			_label_center = (_from + _to) / 2;
+		}
+		if _horizontal {
+			draw_rectangle(_from, _top, _to, _bottom, false);
+		} else {
+			draw_rectangle(_left, _from, _right, _to, false);
+		}
+	}
+	if !is_undefined(_label_center) {
+		draw_set_alpha(0.95);
+		draw_set_color(#0B291C);
+		draw_set_halign(fa_center);
+		draw_set_valign(fa_middle);
+		var _label_x = _horizontal ? _label_center : (_left + _right) / 2;
+		var _label_y = _horizontal ? (_top + _bottom) / 2 : _label_center;
+		draw_text(_label_x, _label_y, "gap");
+	}
 }
 
 ///@desc Builds detailed information for the selected element

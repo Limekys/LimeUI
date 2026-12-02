@@ -16,7 +16,7 @@
 ### Changed
 
 - Idle scroll areas refresh on layout events. Smooth scrolling updates run only while an area is moving.
-- The basic debug card shows the element value, tags, and dimensions. Spacing mode adds values for all four sides and the gap. Advanced mode adds the full path and input state.
+- The basic debug card shows the element value, tags, and dimensions. Spacing mode adds values for all four sides and highlights gaps in the selected non-wrapping row or column. Advanced mode adds the full path and input state.
 - Margin applies to the widget's outer node, including scrollable panels and windows.
 - Composite widgets apply their own padding and gap to their content area.
 - Built-in text in buttons, inputs, LuiText, and popup lists respects padding.
