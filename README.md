@@ -31,6 +31,8 @@ LimeUI includes a variety of UI components to build flexible interfaces:
 - LuiCheckbox
 - LuiComboBox
 - LuiComboBoxItem
+- LuiDropdown
+- LuiDropdownItem
 - LuiImageButton
 - LuiInput
 - LuiSlider
@@ -57,7 +59,6 @@ LimeUI includes a variety of UI components to build flexible interfaces:
 # In development:
 The following components are planned for future releases:
 - LuiRadioButton
-- LuiDropdown
 - LuiVideoPlayer
 - LuiColorPicker
 - LuiExpander

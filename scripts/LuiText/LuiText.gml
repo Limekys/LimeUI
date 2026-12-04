@@ -1,7 +1,7 @@
 /// @title LuiText
 /// @category Display
 /// @pass true
-/// @enum LuiTextOverflow
+/// @enum LUI_TEXT_OVERFLOW
 /// @pass false
 enum LUI_TEXT_OVERFLOW {
 	Clip,       // Clip and add "..." at the end
@@ -20,7 +20,7 @@ enum LUI_TEXT_OVERFLOW {
 /// - value
 /// - text_halign
 /// - text_valign
-/// - overflow (LuiTextOverflow enum)
+/// - overflow - LUI_TEXT_OVERFLOW mode. Clip (default) truncates with an ellipsis, Wrap wraps words, Scale shrinks the text to fit without wrapping, and WrapScale wraps then shrinks to fit the available bounds.
 /// - scale_to_fit (deprecated)
 ///@arg {Struct} [_params] Struct with parameters
 function LuiText(_params = {}) : LuiBase(_params) constructor {

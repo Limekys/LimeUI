@@ -11,7 +11,7 @@ Just a text.  Inherits from [LuiBase](foundations-luibase).
   - value
   - text_halign
   - text_valign
-  - overflow (LuiTextOverflow enum)
+  - overflow - LUI_TEXT_OVERFLOW mode. Clip (default) truncates with an ellipsis, Wrap wraps words, Scale shrinks the text to fit without wrapping, and WrapScale wraps then shrinks to fit the available bounds.
   - scale_to_fit (deprecated)
  
 

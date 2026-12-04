@@ -87,11 +87,13 @@ Returns:  This element
 
 </div>
 
-### `getContainer()` → **{undefined}**
+### `getContainer()` → **{Struct}**
 
 <div class="tome-function">
 
 Change getContainer function for compatibility with setFlex... functions 
+
+Returns:  The element that receives user content
 
 </div>
 

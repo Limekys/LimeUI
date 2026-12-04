@@ -30,6 +30,7 @@ function LuiTabs(_params = {}) : LuiBase(_params) constructor {
 
 	/// @method getContainer()
 	///@desc Returns the container that holds the tab pages.
+	///@return {Struct} The element that receives user content
 	self.getContainer = function() {
 		self._initPagesHost();
 		return self._pages_host.getContainer();
@@ -305,6 +306,7 @@ function LuiTab(_params = {}) : LuiButton(_params) constructor {
 
 	/// @method getContainer()
 	///@desc Change getContainer function for compatibility with setFlex... functions
+	///@return {Struct} The element that receives user content
 	self.getContainer = function() {
 		self._initContainer();
 		return self.container;

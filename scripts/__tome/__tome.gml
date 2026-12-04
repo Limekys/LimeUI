@@ -2164,35 +2164,34 @@ function __tomeUpdateDocsifyFiles(){
 #region /// @func __tomeGenerateSidebar()
 /// @desc Generates the sidebar for the doc site
 function __tomeGenerateSidebar(){
-    var _sideBarMarkdownString = "";
-    _sideBarMarkdownString += "-    [Home](README)\n\n---\n\n";
-    
-    var _categoriesNames = Tome.__data.categories.names;
-    var _i = 0;
-    
-    repeat(array_length(_categoriesNames)){
-        var _currentCategory = _categoriesNames[_i];
-        
-        _sideBarMarkdownString += $"**{_currentCategory}**\n\n";			
-        
-        var _currentCategoryArray = Tome.__data.categories.map[$ _currentCategory];
-        var _j = 0;
-        
-        repeat(array_length(_currentCategoryArray)){
+	var _top_level_links = Tome.__data.config[$ "topLevelSidebarLinks"] ?? [];
+	var _top_level_markdown = "-    [Home](README)\n";
+	var _category_markdown = "";
+	var _category_names = Tome.__data.categories.names;
 
-            var _item = _currentCategoryArray[_j];
+	for (var i = 0; i < array_length(_category_names); i++) {
+		var _category = _category_names[i];
+		var _items = Tome.__data.categories.map[$ _category];
+		var _links = "";
 
-            if (_item._link != ""){
-                _sideBarMarkdownString += $"-    [{_item._title}]({_item._link})\n";
-            }
+		for (var j = 0; j < array_length(_items); j++) {
+			var _item = _items[j];
+			if _item._link == "" continue;
 
-            _j++;
-        }
-        _sideBarMarkdownString += "\n---\n\n";
-        _i++;
-    }   
-    
-    __tomeUpdateFile($"{__tomeFileGetFinalDocPath()}_sidebar.md", _sideBarMarkdownString); 
+			var _link = $"-    [{_item._title}]({_item._link})\n";
+			if array_contains(_top_level_links, _item._link) {
+				_top_level_markdown += _link;
+			} else {
+				_links += _link;
+			}
+		}
+
+		if _links != "" {
+			_category_markdown += $"**{_category}**\n\n{_links}\n---\n\n";
+		}
+	}
+
+	__tomeUpdateFile($"{__tomeFileGetFinalDocPath()}_sidebar.md", _top_level_markdown + "\n---\n\n" + _category_markdown);
 }
 #endregion // __tomeGenerateSidebar
 

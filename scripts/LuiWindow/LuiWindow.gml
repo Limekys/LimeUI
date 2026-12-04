@@ -98,6 +98,7 @@ function LuiWindow(_params = {}) : LuiBase(_params) constructor {
 
 	/// @method getContainer()
 	///@desc Change getContainer function for compatibility with setFlex... functions
+	///@return {Struct} The element that receives user content
 	self.getContainer = function() {
 		self._initWindowContainer();
 		return self.window_container.getContainer();

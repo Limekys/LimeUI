@@ -25,11 +25,13 @@ Panel with tabs  Inherits from [LuiBase](foundations-luibase).
 
 </div>
 
-### `getContainer()` → **{undefined}**
+### `getContainer()` → **{Struct}**
 
 <div class="tome-function">
 
 Returns the container that holds the tab pages. 
+
+Returns:  The element that receives user content
 
 </div>
 
@@ -179,11 +181,13 @@ Tab, used for LuiTabs.  Inherits from [LuiButton](controls-luibutton).
 
 </div>
 
-### `getContainer()` → **{undefined}**
+### `getContainer()` → **{Struct}**
 
 <div class="tome-function">
 
 Change getContainer function for compatibility with setFlex... functions 
+
+Returns:  The element that receives user content
 
 </div>
 

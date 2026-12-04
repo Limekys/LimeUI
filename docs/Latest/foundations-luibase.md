@@ -58,7 +58,7 @@ Returns:  This element
 
 </div>
 
-### `getData([_key])` → **{undefined}**
+### `getData([_key])` → **{Any}**
 
 <div class="tome-function">
 
@@ -68,6 +68,8 @@ Get data struct or specified value from it
 |-----------|-----------|---------|
 | [_key] | {string} | variable name |
 
+
+Returns:  The data struct when no key is given, or the value stored under the requested key
 
 </div>
 
@@ -148,11 +150,13 @@ Returns:  This element
 
 </div>
 
-### `getContainer()` → **{undefined}**
+### `getContainer()` → **{Struct}**
 
 <div class="tome-function">
 
 Get container element 
+
+Returns:  The element that receives user content
 
 </div>
 
@@ -171,27 +175,33 @@ Returns:  This element
 
 </div>
 
-### `getContent()` → **{undefined}**
+### `getContent()` → **{Array}**
 
 <div class="tome-function">
 
 Get content array 
 
+Returns:  The children of the content container
+
 </div>
 
-### `getFirst()` → **{undefined}**
+### `getFirst()` → **{Struct}**
 
 <div class="tome-function">
 
 Returns the first user content element. 
 
+Returns:  The first child, if present
+
 </div>
 
-### `getLast()` → **{undefined}**
+### `getLast()` → **{Struct}**
 
 <div class="tome-function">
 
 Returns the last user content element. 
+
+Returns:  The last child, if present
 
 </div>
 
@@ -199,11 +209,14 @@ Returns the last user content element.
 
 <div class="tome-function">
 
-Added elements into container of these element 
+Adds one or more children to this element's content container. 	 Append an array of Flex weights as the last item to assign one weight per child in order.
+ 	 For example, `row.addContent([first, second, [0.3, 0.7]])` adds two children with weights 0.3 and 0.7.
+ 	 Final sizes also depend on available space and the children's size constraints.
+ 
 
 | Parameter | Datatype | Purpose |
 |-----------|-----------|---------|
-| elements | {Any} |  |
+| elements | {Struct<span class="tome-type-separator"> *or* </span>Array} | One LimeUI element or an array of elements with optional trailing Flex weights |
 
 
 Returns:  This element
@@ -214,11 +227,12 @@ Returns:  This element
 
 <div class="tome-function">
 
-Adds content directly to this element, bypassing its redirected content container. 
+Adds content directly to this element, bypassing its redirected content container. 	 Supports the same optional trailing array of Flex weights as addContent().
+ 
 
 | Parameter | Datatype | Purpose |
 |-----------|-----------|---------|
-| elements | {Any} | Element or array of elements |
+| elements | {Struct<span class="tome-type-separator"> *or* </span>Array} | One LimeUI element or an array of elements with optional trailing Flex weights |
 
 
 Returns:  This element
@@ -227,7 +241,7 @@ Returns:  This element
 
 !> **This method is deprecated**: 
 
-### `addContentOriginal(elements)` → **{undefined}**
+### `addContentOriginal(elements)` → **{Struct}**
 
 <div class="tome-function">
 
@@ -237,6 +251,8 @@ Use addContentDirect() to add content directly.
 |-----------|-----------|---------|
 | elements |  |  |
 
+
+Returns:  This element
 
 </div>
 
@@ -342,7 +358,7 @@ Returns:  This element
 
 </div>
 
-### `setPosX([_x])` → **{undefined}**
+### `setPosX([_x])` → **{Struct}**
 
 <div class="tome-function">
 
@@ -353,9 +369,11 @@ Set flexpanel(element) X position
 | [_x] | {real} | left = X |
 
 
+Returns:  This element
+
 </div>
 
-### `setPosY([_y])` → **{undefined}**
+### `setPosY([_y])` → **{Struct}**
 
 <div class="tome-function">
 
@@ -366,9 +384,11 @@ Sets the requested top position.
 | [_y] | {Real} | Top position |
 
 
+Returns:  This element
+
 </div>
 
-### `setPosR([_r])` → **{undefined}**
+### `setPosR([_r])` → **{Struct}**
 
 <div class="tome-function">
 
@@ -379,9 +399,11 @@ Sets the requested right position.
 | [_r] | {Real} | Right position |
 
 
+Returns:  This element
+
 </div>
 
-### `setPosB([_b])` → **{undefined}**
+### `setPosB([_b])` → **{Struct}**
 
 <div class="tome-function">
 
@@ -391,6 +413,8 @@ Sets the requested bottom position.
 |-----------|-----------|---------|
 | [_b] | {Real} | Bottom position |
 
+
+Returns:  This element
 
 </div>
 
@@ -427,7 +451,7 @@ Returns:  This element
 
 </div>
 
-### `setWidth([_width])` → **{undefined}**
+### `setWidth([_width])` → **{Struct}**
 
 <div class="tome-function">
 
@@ -438,9 +462,11 @@ Sets width in pixels or as a percentage of the Flex containing block.
 | [_width] | {Real<span class="tome-type-separator"> *or* </span>String} | Pixel size or a string such as "50%" |
 
 
+Returns:  This element
+
 </div>
 
-### `setHeight([_height])` → **{undefined}**
+### `setHeight([_height])` → **{Struct}**
 
 <div class="tome-function">
 
@@ -450,6 +476,8 @@ Sets height in pixels or as a percentage of the Flex containing block.
 |-----------|-----------|---------|
 | [_height] | {Real<span class="tome-type-separator"> *or* </span>String} | Pixel size or a string such as "50%" |
 
+
+Returns:  This element
 
 </div>
 
@@ -469,11 +497,13 @@ Returns:  This element
 
 </div>
 
-### `setFullSize()` → **{undefined}**
+### `setFullSize()` → **{Struct}**
 
 <div class="tome-function">
 
 Sets both dimensions to 100% of the Flex containing block. 
+
+Returns:  This element
 
 </div>
 
@@ -555,7 +585,7 @@ Returns:  This element
 
 </div>
 
-### `setMargin(_margin)` → **{undefined}**
+### `setMargin(_margin)` → **{Struct}**
 
 <div class="tome-function">
 
@@ -566,9 +596,11 @@ Sets the outer margin of this element.
 | _margin | {Real<span class="tome-type-separator"> *or* </span>Array<Real>} | Uniform value or [top, right, bottom, left] |
 
 
+Returns:  This element
+
 </div>
 
-### `setPadding(_padding)` → **{undefined}**
+### `setPadding(_padding)` → **{Struct}**
 
 <div class="tome-function">
 
@@ -579,9 +611,11 @@ Sets the inset between the element's layout border and its content.
 | _padding | {Real<span class="tome-type-separator"> *or* </span>Array<Real>} | Uniform value or [top, right, bottom, left] |
 
 
+Returns:  This element
+
 </div>
 
-### `setGap(_gap)` → **{undefined}**
+### `setGap(_gap)` → **{Struct}**
 
 <div class="tome-function">
 
@@ -592,9 +626,11 @@ Sets the space between children in this element's content layout.
 | _gap | {real} |  |
 
 
+Returns:  This element
+
 </div>
 
-### `setBorder(_border)` → **{undefined}**
+### `setBorder(_border)` → **{Struct}**
 
 <div class="tome-function">
 
@@ -604,6 +640,8 @@ Reserves space for a layout border. Frame sprites are configured in the theme.
 |-----------|-----------|---------|
 | _border | {Real<span class="tome-type-separator"> *or* </span>Array<Real>} | Uniform value or [top, right, bottom, left] |
 
+
+Returns:  This element
 
 </div>
 
@@ -731,43 +769,53 @@ Returns:  This element
 
 </div>
 
-### `alignCenter()` → **{undefined}**
+### `alignCenter()` → **{Struct}**
 
 <div class="tome-function">
 
 Centers this element in the free space available on both axes in its Flex parent. 
 
+Returns:  This element
+
 </div>
 
-### `alignLeft()` → **{undefined}**
+### `alignLeft()` → **{Struct}**
 
 <div class="tome-function">
 
 Aligns this element to the left in its Flex parent. 
 
+Returns:  This element
+
 </div>
 
-### `alignRight()` → **{undefined}**
+### `alignRight()` → **{Struct}**
 
 <div class="tome-function">
 
 Aligns this element to the right in its Flex parent. 
 
+Returns:  This element
+
 </div>
 
-### `alignTop()` → **{undefined}**
+### `alignTop()` → **{Struct}**
 
 <div class="tome-function">
 
 Aligns this element to the top in its Flex parent. 
 
+Returns:  This element
+
 </div>
 
-### `alignBottom()` → **{undefined}**
+### `alignBottom()` → **{Struct}**
 
 <div class="tome-function">
 
 Aligns this element to the bottom in its Flex parent. 
+
+Returns:  This element
 
 </div>
 
@@ -796,20 +844,24 @@ Returns:  This element
 
 </div>
 
-### `getStyle()` → **{undefined}**
+### `getStyle()` → **{Struct.LuiStyle}**
 
 <div class="tome-function">
 
 Returns the effective style (inherited style + class rules + local overrides). 	 The result is cached and rebuilt only when the style is marked dirty.
  
 
+Returns:  The effective style
+
 </div>
 
-### `getMainStyle()` → **{undefined}**
+### `getMainStyle()` → **{Struct.LuiStyle<span class="tome-type-separator"> *or* </span>Undefined}**
 
 <div class="tome-function">
 
 Returns the inheritable style without local overrides 
+
+Returns:  The inherited style source, if assigned
 
 </div>
 
@@ -914,7 +966,7 @@ Returns:  This element
 
 !> **This method is deprecated**: 
 
-### `setVisibilitySwitching(_allow)` → **{undefined}**
+### `setVisibilitySwitching(_allow)` → **{Struct}**
 
 <div class="tome-function">
 
@@ -924,6 +976,8 @@ Use allowVisibilityChanges() to control whether visibility can change.
 |-----------|-----------|---------|
 | _allow |  |  |
 
+
+Returns:  This element
 
 </div>
 
@@ -1027,57 +1081,69 @@ Returns:  This element
 
 </div>
 
-### `isMouseHovered()` → **{undefined}**
+### `isMouseHovered()` → **{Bool}**
 
 <div class="tome-function">
 
 Returns true if the mouse is hovered over this element 
 
+Returns:  Whether the element is the current hover target
+
 </div>
 
-### `isPointerInsideBounds()` → **{undefined}**
+### `isPointerInsideBounds()` → **{Bool}**
 
 <div class="tome-function">
 
 Tests the pointer against this visible element's own bounds. 
 
+Returns:  Whether the pointer is inside the element bounds
+
 </div>
 
-### `isPointerInsideClippedBounds()` → **{undefined}**
+### `isPointerInsideClippedBounds()` → **{Bool}**
 
 <div class="tome-function">
 
 Tests this element and all its clipping ancestors against the pointer. 
 
+Returns:  Whether the pointer is inside the visible, clipped bounds
+
 </div>
 
 !> **This method is deprecated**: 
 
-### `isMouseHoveredChilds()` → **{undefined}**
+### `isMouseHoveredChilds()` → **{Bool}**
 
 <div class="tome-function">
 
 Returns whether this element or one of its descendants is hovered. 
 
+Returns:  Whether the element or a descendant is hovered
+
 </div>
 
 !> **This method is deprecated**: 
 
-### `isMouseHoveredExc()` → **{undefined}**
+### `isMouseHoveredExc()` → **{Bool}**
 
 <div class="tome-function">
 
 Use isPointerInsideBounds() to test this element's bounds. 
 
+Returns:  Whether the pointer is inside this element
+
 </div>
 
 !> **This method is deprecated**: 
 
-### `isMouseHoveredParents()` → **{undefined}**
+### `isMouseHoveredParents()` → **{Bool}**
 
 <div class="tome-function">
 
 Use isPointerInsideClippedBounds() to include clipping ancestors. 
+
+Returns:  Whether the pointer is inside the clipped bounds
 
 </div>
 
@@ -1111,11 +1177,13 @@ Returns:  This element
 
 </div>
 
-### `bringToFront()` → **{undefined}**
+### `bringToFront()` → **{Struct}**
 
 <div class="tome-function">
 
 Brings the element to the front by setting a new maximum z value 
+
+Returns:  This element
 
 </div>
 
@@ -1199,11 +1267,13 @@ Returns:  This element
 
 !> **This method is deprecated**: 
 
-### `updateMainUiSurface()` → **{undefined}**
+### `updateMainUiSurface()` → **{Struct}**
 
 <div class="tome-function">
 
 Use invalidateCache() after changing rendered content. 
+
+Returns:  This element
 
 </div>
 
@@ -1240,11 +1310,13 @@ Returns:  The element itself for chaining
 
 </div>
 
-### `update()` → **{undefined}**
+### `update()` → **{Bool}**
 
 <div class="tome-function">
 
 This function updates all nested elements 
+
+Returns:  False in the base implementation
 
 </div>
 
@@ -1268,7 +1340,7 @@ Returns:  This element
 
 !> **This method is deprecated**: 
 
-### `updateMainUiFlex([_update_parent])` → **{undefined}**
+### `updateMainUiFlex([_update_parent])` → **{Struct}**
 
 <div class="tome-function">
 
@@ -1278,6 +1350,8 @@ Use requestFlexLayout() to request a layout pass.
 |-----------|-----------|---------|
 | [_update_parent] | {Bool} | Legacy argument retained for compatibility |
 
+
+Returns:  This element
 
 </div>
 

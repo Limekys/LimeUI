@@ -5,14 +5,17 @@ function tomeSetup() {
 	Tome.site.setDescription("Documentation for the LimeUI framework for GameMaker.");
 	Tome.site.setLatestVersion("Latest");
 	Tome.site.setHomepage(_project_path + "datafiles/Tome/Home.md", true);
+	Tome.site.setConfigProperty("topLevelSidebarLinks", ["guides-philosophy"]);
 	Tome.site.addNavbarLink("https://github.com/Limekys/LimeUI", "GitHub");
 	Tome.site.addNavbarLink("https://github.com/Limekys/LimeUI/releases", "Releases");
 
 	var _guide_path = _project_path + "datafiles/Tome/guides/";
-	Tome.site.addRaw(_guide_path + "Layout.md", "Layout", "Guides");
+	Tome.site.addRaw(_guide_path + "GettingStarted.md", "Getting started", "Guides");
+	Tome.site.addRaw(_guide_path + "AddingElements.md", "Adding elements", "Guides");
+	Tome.site.addRaw(_guide_path + "EventsListener.md", "Events listener", "Guides");
 	Tome.site.addRaw(_guide_path + "Styles.md", "Styles", "Guides");
-	Tome.site.addRaw(_guide_path + "EventsAndDialogs.md", "Events and dialogs", "Guides");
 	Tome.site.addRaw(_guide_path + "CreatingAComponent.md", "Creating a component", "Guides");
+	Tome.site.addRaw(_guide_path + "Philosophy.md", "Philosophy", "Guides");
 
 	Tome.site.add("LuiMain");
 	Tome.site.add("LuiBase");

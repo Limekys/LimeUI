@@ -1,33 +1,81 @@
-Extend [LuiBase](foundations-luibase) for a new element or subclass an existing control to reuse its behavior and layout. For example, [LuiSlider](controls-luislider) extends [LuiProgressBar](display-luiprogressbar).
+Start with composition when a widget can be built from existing controls. The settings screen in [Adding elements](guides-adding-elements) is a row of buttons. Use inheritance when a reusable component needs its own behavior, state, or drawing.
 
-## Extend an existing control
+## Component structure
+You can design your components however you like, but I prefer to stick to this structure for each component. Each component inherits from `LuiBase` directly or through another component.
 
 ```gml
-///@desc A label for audio settings.
+///@desc Component description.
 /// Available parameters:
-/// value - label text
-///@arg {Struct} [_params] Label parameters
-function LuiAudioLabel(_params = {}) : LuiText(_params) constructor {
+/// indicator_active
+///@arg {Struct} [_params] Struct with parameters
+function LuiComponent(_params = {}) : LuiBase(_params) constructor {
+	// STATE
+
+	self._indicator_active = _params[$ "indicator_active"] ?? true;
+
 	// PUBLIC API
 
-	///@desc Updates the label with a percentage.
-	///@arg {Real} _percent Percentage from 0 to 100
-	///@return {Struct} This label
-	static setVolumeLabel = function(_percent) {
-		self.setText($"Music volume: {_percent}%");
+	///@desc Change whether the indicator is highlighted.
+	///@arg {Bool} _active Whether to highlight the indicator
+	///@return {Struct} This component
+	static setIndicatorActive = function(_active) {
+		self._indicator_active = _active;
+		self.invalidateCache();
 		return self;
 	}
+
+	// INTERNALS
+
+	///@ignore
+	static _indicatorColor = function() {
+		return self._indicator_active ? self.getStyle().color_accent : self.getStyle().color_deactivated;
+	}
+
+	// UPDATE AND DRAW
+
+	self.draw = function() {
+		var _color = self._indicatorColor();
+		draw_rectangle_color(self.x, self.y, self.x + self.width, self.y + self.height,
+			_color, _color, _color, _color, false);
+	}
+
+	// EVENT HANDLERS
+
+	self.addEvent(LUI_EV_CREATE, function(_e) {
+		// Initialize resources that require an attached element.
+	});
+
+	self.addEvent(LUI_EV_DESTROY, function(_e) {
+		// Release resources owned by the component.
+	});
 }
 ```
 
-Attach it like any other element.
-
+## Inheritance
+You can inherit components from each other, as implemented, for example, with LuiSlider, which inherits from LuiProgressBar. The inherited component naturally inherits all parent variables, as well as its events, so there is no need to call the logic in the events of the inherited component.
 ```gml
-ui.addContent(new LuiAudioLabel().setVolumeLabel(70));
+function LuiSlider(_params = {}) : LuiProgressBar(_params) constructor {
+    ...
+}
 ```
 
-## Organize a larger component
+## Custom container
+A widget can redirect its content to an inner container, as `LuiPanel` does when scrolling is enabled. Use `setContainer()` to choose where `addContent()` sends children. Attach the inner container with `addContentDirect()` so it becomes an actual child of the widget.
 
-Initialize state at the start of the constructor and group public methods, internal methods, update and draw logic, and event handlers in that order. Use `LUI_EV_CREATE` for work that requires an attached element, `LUI_EV_SIZE_UPDATE` for calculations that depend on layout, and `LUI_EV_DESTROY` to release resources the component owns.
+```gml
+function LuiCustomContainer(_params = {}) : LuiBase(_params) constructor {
+	var _body = new LuiColumn();
+	self.setContainer(_body);
+	self.addContentDirect(_body);
+}
+```
 
-Declare shared methods with `static`. Assign overridable callbacks such as `draw` on `self`. If an override needs to call the inherited implementation, capture it with `method(...)` before replacing it. In a custom `draw()`, read the effective style with `self.getStyle()` and respect the current alpha from `draw_get_alpha()`.
+Use the custom container in your settings screen. The Audio button is added to its inner column.
+
+```gml
+var _group = new LuiCustomContainer({width: 240});
+_group.addContent(new LuiButton({text: "Audio", height: 32}));
+game_ui.addContent(_group);
+```
+
+For built-in scrolling, use `new LuiPanel({scroll_y: true})`.

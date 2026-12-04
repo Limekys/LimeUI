@@ -261,6 +261,7 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	/// @method isInputAllowed(_element)
 	///@desc Returns whether a widget can handle input with the current modal open.
 	///@arg {Struct} _element Widget requesting input
+	///@return {Bool} Whether the element can receive input
 	static isInputAllowed = function(_element) {
 		if self.is_destroyed || !self.visible || self.deactivated || _element.is_destroyed || !_element.visible || _element.deactivated return false;
 		var _modal = self._activeModal();
@@ -268,7 +269,13 @@ function LuiMain(_params = {}) : LuiBase() constructor {
 	}
 
 	/// @method animate(target_element, property, end_value, duration, [easing_func])
-	///@desc Create animation for any variables of target element
+	///@desc Animates a numeric property on an element. Replaces an existing animation of the same property.
+	///@arg {Struct.LuiBase} target_element Element to animate
+	///@arg {String} property Name of the property
+	///@arg {Real} end_value Target value
+	///@arg {Real} duration Duration in seconds
+	///@arg {Function} [easing_func] Easing function, defaults to luiEaseOutQuad
+	///@return {Struct.LuiTween} The new animation
 	static animate = function(target_element, property, end_value, duration, easing_func = luiEaseOutQuad) {
 
 		// Delete previous if found to exlude animation conflicts

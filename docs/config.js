@@ -1,9 +1,10 @@
 const config = {
-	"name": "LimeUI",
+	"topLevelSidebarLinks": ["guides-philosophy"],
 	"themeColor": "#FFFFFF",
-	"description": "Documentation for the LimeUI framework for GameMaker.",
 	"favicon": "assets/docsIcon.png",
 	"executeScript": "false",
+	"name": "LimeUI",
 	"otherVersions": [],
+	"description": "Documentation for the LimeUI framework for GameMaker.",
 	"latestVersion": "Latest"
 };

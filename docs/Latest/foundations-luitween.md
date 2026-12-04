@@ -21,7 +21,7 @@ A Tween object that handles animating a single property of an element.
 
 </div>
 
-### `update(delta_time)` → **{undefined}**
+### `update(delta_time)` → **{Bool}**
 
 <div class="tome-function">
 
@@ -29,8 +29,10 @@ Updates the animation state. Returns true if still running.
 
 | Parameter | Datatype | Purpose |
 |-----------|-----------|---------|
-| delta_time |  |  |
+| delta_time | {Real} | Frame delta in seconds |
 
+
+Returns:  True while the animation is running
 
 </div>
 

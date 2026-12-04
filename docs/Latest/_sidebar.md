@@ -1,12 +1,14 @@
 -    [Home](README)
+-    [Philosophy](guides-philosophy)
 
 ---
 
 **Guides**
 
--    [Layout](guides-layout)
+-    [Getting started](guides-getting-started)
+-    [Adding elements](guides-adding-elements)
+-    [Events listener](guides-events-listener)
 -    [Styles](guides-styles)
--    [Events and dialogs](guides-events-and-dialogs)
 -    [Creating a component](guides-creating-a-component)
 
 ---

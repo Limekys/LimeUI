@@ -19,6 +19,8 @@ function LuiTween(target_element, property, end_value, duration, easing_func) co
 
 	/// @method update(delta_time)
 	///@desc Updates the animation state. Returns true if still running.
+	///@arg {Real} delta_time Frame delta in seconds
+	///@return {Bool} True while the animation is running
 	static update = function(delta_time) {
 		// Increment time
 		self.elapsed_time += delta_time;

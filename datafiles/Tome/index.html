@@ -210,6 +210,31 @@
 			// SET META DESCRIPTION
 			document.querySelector('meta[name="description"]').setAttribute('content', config.description);
 
+			const movedGuides = new Map([
+				['guides-layout', 'guides-adding-elements'],
+				['guides-events-and-dialogs', 'guides-events-listener'],
+				['README?id=adding-elements', 'guides-adding-elements'],
+				['README?id=creating-a-component', 'guides-creating-a-component'],
+				['README?id=events-listener', 'guides-events-listener'],
+				['README?id=styles', 'guides-styles'],
+				['README?id=philosophy', 'guides-philosophy'],
+			]);
+
+			function redirectMovedGuide() {
+				const match = /^#\/latest\/([^/?]+)\/?(?:\?id=([^&]+))?/i.exec(location.hash);
+				if (!match) return;
+
+				const route = match[1];
+				const key = route === 'README' && match[2] ? route + '?id=' + match[2] : route;
+				const target = movedGuides.get(key);
+				if (target) {
+					history.replaceState(null, '', '#/' + config.latestVersion + '/' + target);
+				}
+			}
+
+			redirectMovedGuide();
+			window.addEventListener('hashchange', redirectMovedGuide);
+
 			/* DOCSIFY CONFIG */
 			window.$docsify = {
 				executeScript: config.executeScript == "true",

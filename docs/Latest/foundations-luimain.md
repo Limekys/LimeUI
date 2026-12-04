@@ -118,7 +118,7 @@ Returns:
 
 </div>
 
-### `isInputAllowed(_element)` → **{undefined}**
+### `isInputAllowed(_element)` → **{Bool}**
 
 <div class="tome-function">
 
@@ -129,22 +129,26 @@ Returns whether a widget can handle input with the current modal open.
 | _element | {Struct} | Widget requesting input |
 
 
+Returns:  Whether the element can receive input
+
 </div>
 
-### `animate(target_element, property, end_value, duration, [easing_func])` → **{undefined}**
+### `animate(target_element, property, end_value, duration, [easing_func])` → **{Struct.LuiTween}**
 
 <div class="tome-function">
 
-Create animation for any variables of target element 
+Animates a numeric property on an element. Replaces an existing animation of the same property. 
 
 | Parameter | Datatype | Purpose |
 |-----------|-----------|---------|
-| target_element |  |  |
-| property |  |  |
-| end_value |  |  |
-| duration |  |  |
-| [easing_func] |  |  |
+| target_element | {Struct.LuiBase} | Element to animate |
+| property | {String} | Name of the property |
+| end_value | {Real} | Target value |
+| duration | {Real} | Duration in seconds |
+| [easing_func] | {Function} | Easing function, defaults to luiEaseOutQuad |
 
+
+Returns:  The new animation
 
 </div>
 
