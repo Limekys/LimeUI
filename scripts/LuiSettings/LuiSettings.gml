@@ -1,5 +1,5 @@
 //Info
-#macro LIMEUI_VERSION "2026.12.02"
+#macro LIMEUI_VERSION "2026.12.02_a"
 
 //System (Do not change!)
 #macro LUI_AUTO_NAME					""		// Auto element name

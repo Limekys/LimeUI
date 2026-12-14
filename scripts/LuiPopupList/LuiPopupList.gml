@@ -4,6 +4,12 @@
 /// @func LuiPopupList([_params])
 ///@desc Shared implementation and public methods inherited by LuiComboBox and LuiDropdown.
 /// Inherits from [LuiButton](controls-luibutton).
+///
+/// Available parameters:
+///
+/// - placeholder
+/// - popup_max_height (default: 512 GUI pixels)
+///@arg {Struct} [_params] Struct with parameters
 function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 	// STATE
 
@@ -404,6 +410,11 @@ function LuiPopupList(_params = {}) : LuiButton(_params) constructor {
 /// @func LuiPopupListItem([_params])
 ///@desc Shared item implementation inherited by LuiComboBoxItem and LuiDropdownItem.
 /// Inherits from [LuiButton](controls-luibutton).
+///
+/// Available parameters:
+///
+/// No additional parameters.
+///@arg {Struct} [_params] Struct with parameters
 function LuiPopupListItem(_params = {}) : LuiButton(_params) constructor {
 	// STATE
 
